@@ -1,0 +1,114 @@
+import '@servicenow/sdk/global'
+import {
+    Table,
+    ReferenceColumn,
+    ChoiceColumn,
+    MultiLineTextColumn,
+    Form,
+    Formatter,
+    default_view,
+} from '@servicenow/sdk/core'
+
+// The adviser's work item. Extends Task for number, state, assignment, work notes and SLAs.
+export const x_2252533_gabay_at_risk_case = Table({
+    name: 'x_2252533_gabay_at_risk_case',
+    label: 'At-Risk Case',
+    extends: 'task',
+    audit: true,
+    autoNumber: { prefix: 'GCS', number: 1000, numberOfDigits: 7 },
+    schema: {
+        student: ReferenceColumn({
+            label: 'Student',
+            referenceTable: 'x_2252533_gabay_student',
+            mandatory: true,
+        }),
+        latest_snapshot: ReferenceColumn({
+            label: 'Latest snapshot',
+            referenceTable: 'x_2252533_gabay_risk_snapshot',
+        }),
+        source: ChoiceColumn({
+            label: 'Source',
+            dropdown: 'dropdown_without_none',
+            default: 'auto',
+            choices: {
+                auto: { label: 'Automatic scan', sequence: 10 },
+                faculty: { label: 'Faculty concern', sequence: 20 },
+                self: { label: 'Self-referral', sequence: 30 },
+            },
+        }),
+        risk_level: ChoiceColumn({
+            label: 'Risk level',
+            dropdown: 'dropdown_with_none',
+            choices: {
+                low: { label: 'Low', sequence: 10 },
+                medium: { label: 'Medium', sequence: 20 },
+                high: { label: 'High', sequence: 30 },
+            },
+        }),
+        ai_summary: MultiLineTextColumn({ label: 'AI summary', maxLength: 4000 }),
+        ai_recommendations: MultiLineTextColumn({ label: 'AI recommendations', maxLength: 4000 }),
+        ai_status: ChoiceColumn({
+            label: 'AI status',
+            dropdown: 'dropdown_without_none',
+            default: 'pending',
+            choices: {
+                pending: { label: 'Pending', sequence: 10 },
+                generated: { label: 'Generated', sequence: 20 },
+                fallback: { label: 'Fallback (template)', sequence: 30 },
+                error: { label: 'Error', sequence: 40 },
+            },
+        }),
+        adviser_decision: ChoiceColumn({
+            label: 'Adviser decision',
+            dropdown: 'dropdown_with_none',
+            choices: {
+                confirmed: { label: 'Confirmed', sequence: 10 },
+                dismissed: { label: 'Dismissed', sequence: 20 },
+                needs_info: { label: 'Needs more info', sequence: 30 },
+            },
+        }),
+        dismissal_reason: MultiLineTextColumn({ label: 'Dismissal reason', maxLength: 1000 }),
+    },
+})
+
+Form({
+    table: 'x_2252533_gabay_at_risk_case',
+    view: default_view,
+    sections: [
+        {
+            caption: 'Case',
+            content: [
+                {
+                    layout: 'two-column',
+                    leftElements: [
+                        { field: 'number', type: 'table_field' },
+                        { field: 'student', type: 'table_field' },
+                        { field: 'source', type: 'table_field' },
+                        { field: 'risk_level', type: 'table_field' },
+                        { field: 'latest_snapshot', type: 'table_field' },
+                    ],
+                    rightElements: [
+                        { field: 'state', type: 'table_field' },
+                        { field: 'assigned_to', type: 'table_field' },
+                        { field: 'ai_status', type: 'table_field' },
+                        { field: 'adviser_decision', type: 'table_field' },
+                    ],
+                },
+                {
+                    layout: 'one-column',
+                    elements: [
+                        { field: 'short_description', type: 'table_field' },
+                        { field: 'ai_summary', type: 'table_field' },
+                        { field: 'ai_recommendations', type: 'table_field' },
+                        { field: 'dismissal_reason', type: 'table_field' },
+                        { field: 'work_notes', type: 'table_field' },
+                    ],
+                },
+                {
+                    layout: 'one-column',
+                    elements: [{ type: 'formatter', formatterRef: Formatter.Activities_Filtered }],
+                },
+            ],
+        },
+    ],
+})
