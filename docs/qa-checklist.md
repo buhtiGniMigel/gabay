@@ -199,3 +199,41 @@ or ID, only the record number and a link.
   the app, check it is still 2. Set it back to 10080.
 
 <!-- Phase 7b to 7d tests are added as those parts are built (see docs/phase7-plan.md). -->
+
+## Phase 8: Uploads are the only student data
+
+Status: built 2026-11-29, **not yet verified on the PDI**. Design: docs/upload-plan.md. Sample files:
+`docs/samples/` (60 fake students, made by `node scripts/make-samples.mjs`). Test Faculty owns IT-2A,
+**Test Faculty B** (`gabay.faculty.b`) owns CS-2A.
+
+- [ ] **8.1 Page access.** Impersonate **Test Faculty**, open `/sp?id=x_2252533_gabay_upload`. Expect the page
+  "Upload class records" with three template buttons, the upload form and "Your uploads". Impersonate
+  **Juan Dela Cruz** and **Test Adviser A**: the page is not available to them.
+- [ ] **8.2 Templates.** As Test Faculty, click each template button. Each downloads an .xlsx with a
+  **Template** sheet (column names + one EXAMPLE-001 row) and an **Instructions** sheet.
+- [ ] **8.3 Example row is rejected.** Upload the roster template unchanged. Expect Status Complete, 1 line,
+  1 rejected: "This is the template's example row (EXAMPLE-001). Delete it from your file."
+- [ ] **8.4 Roster upload.** As Test Faculty, Template = Class roster, upload `docs/samples/roster-it-2a.csv`.
+  The batch shows **Processing**, then **Complete** by itself: 134 lines, 0 rejected, students 30.
+- [ ] **8.5 Attendance before roster is refused.** As **Test Faculty B**, upload `attendance-cs-2a.csv`
+  before its roster. Every line is rejected: "Student GBY-0031 is not on any uploaded roster. Upload the class
+  roster first." (Then upload `roster-cs-2a.csv`, `attendance-cs-2a.csv`, `assessments-cs-2a.csv` as Faculty B.)
+- [ ] **8.6 Bad rows.** As Test Faculty, Template = Assessments, upload `docs/samples/bad-rows.csv`. Expect
+  3 rejected, with **Show rejected lines**: line 2 "Student GBY-9999 is not on any uploaded roster...",
+  line 3 "Score 25 is more than the max score 20.", line 4 "CS 211 CS-2A belongs to another instructor...".
+  Nothing else changed (0 created, 0 updated).
+- [ ] **8.7 Re-upload does not duplicate.** Upload `roster-it-2a.csv` again. Expect 0 created, 0 updated,
+  134 unchanged, students 0 created. The enrollment count for IT-2A stays the same.
+- [ ] **8.8 Re-upload updates.** Change one status in an attendance file (e.g. present to excused), upload it.
+  Expect exactly 1 updated; that record shows the new status.
+- [ ] **8.9 Blank AI consent = no consent.** Upload a roster line with ai_consent blank for a new student.
+  The Student record has **AI consent** unticked.
+- [ ] **8.10 Users.** Open `sys_user.list`, user name starts with `gby.student.`: 59 users, each with the
+  GABAY student role, no password. Juan's student record uses the existing `gabay.student.juan` account.
+- [ ] **8.11 Admin view.** As **Test GABAY Admin**, **GABAY > Upload Batches** lists every upload with totals;
+  a batch form shows the Import set and "Loaded with". Faculty see only their own uploads on the portal.
+- [ ] **8.12 Rebuild risk history.** As admin, **GABAY > Open At-Risk Cases** > **Rebuild risk history** (list
+  header). Expect a message with 8 weekly snapshots per student (Fridays Oct 9 to Nov 27 for the sample
+  data). `x_2252533_gabay_risk_snapshot.list` for GBY-0001 shows those 8 Fridays. No case is created.
+- [ ] **8.13 Same cases as the seed.** Run risk scan now. Expect the same 25 students with open cases as
+  before the wipe (`node scripts/score-snapshot.mjs --as-of 2026-11-28 --compare docs/samples/before-wipe.txt`).

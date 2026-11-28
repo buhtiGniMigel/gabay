@@ -64,8 +64,10 @@ GabayUpload.prototype = {
 
     // Saves the uploaded file on a new Upload Batch (Status = Processing) and queues it.
     // Runs as the person uploading. Returns { ok, batchId, number } or { ok: false, error }.
-    createBatch: function (type, term, fileName, base64, userId) {
+    // options.queue = false: do not fire the event (scripts/run-upload.mjs then calls process() itself).
+    createBatch: function (type, term, fileName, base64, userId, options) {
         userId = userId || gs.getUserID();
+        options = options || {};
         if (!this.canUpload(userId)) return { ok: false, error: 'Only faculty and GABAY admins can upload class records.' };
         if (!GabayUpload.TEMPLATES[type]) return { ok: false, error: 'Pick a template: class roster, attendance or assessments.' };
         term = (term || '').trim() || GabayUpload.DEFAULT_TERM;
@@ -92,7 +94,7 @@ GabayUpload.prototype = {
             this._finish(b, 'failed', 'The file could not be saved on the upload batch.');
             return { ok: false, error: 'The file could not be saved. Please try again.' };
         }
-        gs.eventQueue('x_2252533_gabay.upload.queued', b, type, userId);
+        if (options.queue !== false) gs.eventQueue('x_2252533_gabay.upload.queued', b, type, userId);
         return { ok: true, batchId: id, number: b.getValue('number') };
     },
 
