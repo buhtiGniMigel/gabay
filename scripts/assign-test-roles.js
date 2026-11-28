@@ -1,4 +1,4 @@
-// Assign GABAY roles to the 7 fake test users. Safe to re-run (skips existing grants).
+// Assign GABAY roles to the 8 fake test users. Safe to re-run (skips existing grants).
 // Run in GLOBAL scope:  now-sdk exec --file scripts/assign-test-roles.js --scope global --auth pdi
 // Why a script: ServiceNow does not install user-role grants (sys_user_has_role) from an app package.
 
@@ -7,6 +7,7 @@ var GRANTS = [
     ['gabay.adviser.b', 'x_2252533_gabay.adviser'],
     ['gabay.counselor', 'x_2252533_gabay.counselor'],
     ['gabay.faculty', 'x_2252533_gabay.faculty'],
+    ['gabay.faculty.b', 'x_2252533_gabay.faculty'], // Phase 8
     ['gabay.student.juan', 'x_2252533_gabay.student'],
     ['gabay.program.head', 'x_2252533_gabay.program_head'],
     ['gabay.admin', 'x_2252533_gabay.admin'],

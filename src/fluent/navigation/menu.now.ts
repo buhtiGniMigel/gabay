@@ -65,6 +65,23 @@ export const moduleProgramStats = Record({
     },
 })
 
+// Phase 8: every teacher upload, with totals and rejected lines (admins). Faculty use the portal page.
+export const moduleUploadBatches = Record({
+    $id: Now.ID['module_upload_batches'],
+    table: 'sys_app_module',
+    data: {
+        title: 'Upload Batches',
+        application: gabayMenu,
+        link_type: 'LIST',
+        name: 'x_2252533_gabay_upload_batch',
+        filter: 'ORDERBYDESCsys_created_on',
+        hint: 'Class roster, attendance and assessment uploads: status, totals and rejected lines',
+        roles: ['x_2252533_gabay.admin'],
+        active: true,
+        order: 800,
+    },
+})
+
 // Phase 7b: one link per dashboard (Platform Analytics). Dashboard permissions decide who can open it;
 // the module roles only decide who sees the link. Sys_ids are the par_dashboard records in
 // src/fluent/dashboards/dashboards.now.ts (see src/fluent/generated/keys.ts).

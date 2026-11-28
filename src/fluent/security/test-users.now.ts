@@ -52,6 +52,20 @@ export const facultyUser = Record({
     },
 })
 
+// Phase 8: a second instructor, so each class has its own owner. Test Faculty uploads and teaches IT-2A;
+// Test Faculty B uploads and teaches CS-2A. An upload for the other's section is rejected.
+export const facultyUserB = Record({
+    $id: Now.ID['user_faculty_b'],
+    table: 'sys_user',
+    data: {
+        user_name: 'gabay.faculty.b',
+        first_name: 'Test Faculty',
+        last_name: 'B',
+        email: 'gabay.faculty.b@example.com',
+        active: true,
+    },
+})
+
 export const studentJuan = Record({
     $id: Now.ID['user_student_juan'],
     table: 'sys_user',
