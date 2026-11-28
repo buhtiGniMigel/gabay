@@ -53,8 +53,16 @@ function counselorReferrals(): GlideRecord {
     const ref = new GlideRecord('x_2252533_gabay_referral')
     ref.setWorkflow(false)
     ref.addQuery('assigned_to', gs.getUserID())
+    ref.addQuery('sent_on', 'ISNOTEMPTY') // drafts stay with the adviser
     ref.query()
     return ref
+}
+
+function counselorReferralIds(): string[] {
+    const ids: string[] = []
+    const ref = counselorReferrals()
+    while (ref.next()) ids.push(ref.getUniqueValue())
+    return ids
 }
 
 function counselorStudentIds(): string[] {
@@ -121,7 +129,7 @@ export function filterReferral(current: GlideRecord): void {
     if (!shouldFilter()) return
     const c: Condition[] = []
     if (isAdviser()) c.push(['at_risk_case.student.adviser', '=', gs.getUserID()])
-    if (isCounselor()) c.push(['assigned_to', '=', gs.getUserID()])
+    if (isCounselor()) c.push(['sys_id', 'IN', idList(counselorReferralIds())])
     applyOr(current, c)
 }
 

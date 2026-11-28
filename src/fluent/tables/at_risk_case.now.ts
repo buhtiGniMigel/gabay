@@ -68,6 +68,14 @@ export const x_2252533_gabay_at_risk_case = Table({
             },
         }),
         dismissal_reason: MultiLineTextColumn({ label: 'Dismissal reason', maxLength: 1000 }),
+        // Adviser's pick when confirming (required for 'confirmed'); the referral is created for this service.
+        selected_service: ReferenceColumn({
+            label: 'Selected service',
+            referenceTable: 'x_2252533_gabay_support_svc',
+            referenceQualCondition: 'active=true',
+        }),
+        // Sent to the AI referral-note drafter after names and IDs are removed.
+        adviser_comment: MultiLineTextColumn({ label: 'Adviser comment for the referral', maxLength: 1000 }),
     },
 })
 
@@ -100,6 +108,8 @@ Form({
                         { field: 'short_description', type: 'table_field' },
                         { field: 'ai_summary', type: 'table_field' },
                         { field: 'ai_recommendations', type: 'table_field' },
+                        { field: 'selected_service', type: 'table_field' },
+                        { field: 'adviser_comment', type: 'table_field' },
                         { field: 'dismissal_reason', type: 'table_field' },
                         { field: 'work_notes', type: 'table_field' },
                     ],

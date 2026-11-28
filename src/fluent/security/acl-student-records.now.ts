@@ -13,6 +13,7 @@ const ADVISER_VIA_ENROLLMENT = "answer = String(current.enrollment.student.advis
 const COUNSELOR_HAS_REFERRAL_FOR_STUDENT = `
 var ref = new GlideRecord('x_2252533_gabay_referral');
 ref.addQuery('assigned_to', gs.getUserID());
+ref.addQuery('sent_on', 'ISNOTEMPTY'); // only referrals the adviser has sent
 ref.addQuery('at_risk_case.student', current.getUniqueValue());
 ref.setLimit(1);
 ref.query();

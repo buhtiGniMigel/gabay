@@ -25,6 +25,7 @@ GabayAI.prototype = {
     // ------------------------------------------------------------------ public
 
     run: function (featureKey, caseId, options) {
+        if (featureKey === 'referral_note') return this.generateReferralNote(caseId, options || {});
         if (featureKey !== 'case_summary') return { status: 'unsupported', message: 'Unknown feature ' + featureKey };
         return this.generateCaseSummary(caseId, options || {});
     },
@@ -56,30 +57,30 @@ GabayAI.prototype = {
         key = null;
 
         if (call.httpStatus === 429 || call.httpStatus === 503) { // rate limited / model overloaded: transient
-            this._log(c, promptVersion, ctx, call.raw || call.error, call.latency, 'error');
-            if (this._errorCount(c) >= this.MAX_ATTEMPTS) {
+            this._log(c, promptVersion, ctx, 'All models busy: ' + call.route.join(', ') + '\n' + (call.raw || call.error), call.latency, 'error', call.route.join(' | '));
+            if (this._errorCount(c.getUniqueValue(), 'case_summary') >= this.MAX_ATTEMPTS) {
                 return this._fallback(c, ctx, promptVersion, null, 'Gemini busy (HTTP ' + call.httpStatus + ') ' + this.MAX_ATTEMPTS + ' times.');
             }
             if (c.getValue('ai_status') !== 'pending') { c.setValue('ai_status', 'pending'); this._save(c); }
             return { status: 'retry', message: 'Gemini busy (HTTP ' + call.httpStatus + '); will retry.' };
         }
         if (call.error) {
-            this._log(c, promptVersion, ctx, call.error + (call.raw ? '\n' + call.raw : ''), call.latency, 'error');
+            this._log(c, promptVersion, ctx, call.error + (call.raw ? '\n' + call.raw : ''), call.latency, 'error', call.model);
             return this._fallback(c, ctx, promptVersion, null, call.error);
         }
 
         var parsed = this._validate(call.text, ctx);
         if (parsed.error) {
-            this._log(c, promptVersion, ctx, parsed.error + '\n' + call.text, call.latency, 'error');
+            this._log(c, promptVersion, ctx, parsed.error + '\n' + call.text, call.latency, 'error', call.model);
             return this._fallback(c, ctx, promptVersion, null, parsed.error);
         }
 
-        this._log(c, promptVersion, ctx, call.text, call.latency, 'success');
+        this._log(c, promptVersion, ctx, call.text, call.latency, 'success', call.model);
         c.setValue('ai_summary', parsed.summary);
         c.setValue('ai_recommendations', this._formatRecs(parsed.recommendations) +
             (parsed.dropped.length ? '\n\n(Removed, not an active service: ' + parsed.dropped.join(', ') + ')' : ''));
         c.setValue('ai_status', 'generated');
-        c.work_notes = 'AI summary generated (' + ctx.model + ', prompt v' + promptVersion +
+        c.work_notes = 'AI summary generated (' + call.model + (call.route.length > 1 ? ' after ' + call.route.slice(0, -1).join(', ') : '') + ', prompt v' + promptVersion +
             '). AI-generated: review before use.';
         if (!this._save(c)) return { status: 'error', message: 'AI output received but the case update failed.' };
         return { status: 'generated', message: 'OK in ' + call.latency + ' ms' };
@@ -106,9 +107,149 @@ GabayAI.prototype = {
             done.push(r.status);
             if (r.status === 'queued' || r.status === 'retry') break; // budget gone or rate limited: next run
         }
+        // Then referral notes (AI feature #3), within the same time and rate budget.
+        var stop = done.length && (done[done.length - 1] === 'queued' || done[done.length - 1] === 'retry');
+        var rq = new GlideRecord(this.P + 'referral');
+        rq.addQuery('ai_status', 'pending');
+        rq.addQuery('active', true);
+        rq.addQuery('sys_created_on', '<=', cutoff.getValue());
+        rq.orderBy('sys_created_on');
+        rq.query();
+        var refs = [];
+        while (rq.next()) refs.push(rq.getUniqueValue());
+        var refDone = 0;
+        for (var j = 0; j < refs.length && !stop; j++) {
+            if (new Date().getTime() - started > this.WORKER_TIME_BUDGET_MS) break;
+            var rr = this.generateReferralNote(refs[j], {});
+            done.push('ref:' + rr.status);
+            refDone++;
+            if (rr.status === 'queued' || rr.status === 'retry') break;
+        }
+        var pending = (queue.length + refs.length) - done.length;
         if (done.length) gs.info('GABAY AI worker: ' + done.length + ' processed (' + done.join(', ') + '), ' +
-            (queue.length - done.length) + ' still pending');
-        return { processed: done.length, pending: queue.length - done.length, results: done };
+            pending + ' still pending');
+        return { processed: done.length, pending: pending, results: done };
+    },
+
+    // ------------------------------------------------------------------ feature #3: referral note
+
+    // Drafts the adviser-to-counselor handoff note into ai_draft_note, and pre-fills final_note
+    // when the adviser has not written one yet. Returns the same statuses as generateCaseSummary.
+    generateReferralNote: function (refId, options) {
+        var r = new GlideRecord(this.P + 'referral');
+        if (!r.get(refId)) return { status: 'missing', message: 'Referral not found' };
+        if (!options.force && r.getValue('ai_status') !== 'pending') {
+            return { status: 'skipped', message: 'ai_status is ' + r.getValue('ai_status') };
+        }
+        var c = r.at_risk_case.getRefRecord();
+        if (!c.isValidRecord()) return { status: 'missing', message: 'Referral has no case' };
+
+        var caseCtx = this._buildContext(c);
+        var svc = r.service.getRefRecord();
+        var service = svc.isValidRecord() ? { name: svc.getValue('name'), description: svc.getValue('description') || '',
+            eligibility: svc.getValue('eligibility') || '' } : { name: '', description: '', eligibility: '' };
+        var ctx = {
+            feature: 'referral_note', caseId: c.getUniqueValue(), consent: caseCtx.consent, models: caseCtx.models,
+            services: [], rules: caseCtx.rules,
+            payload: {
+                referral_token: 'R-' + new GlideDigest().getSHA256Hex(r.getUniqueValue()).substring(0, 8).toLowerCase(),
+                service: service,
+                case_summary: this._redact(c.getValue('ai_summary') || '', c),
+                current: caseCtx.payload.current,
+                adviser_comment: this._redact(c.getValue('adviser_comment') || '', c),
+            },
+        };
+        var prompt = this._activePrompt('referral_note');
+        var pv = prompt ? prompt.version : null;
+
+        if (!ctx.consent) return this._fallbackNote(r, ctx, pv, 'fallback', 'Student has not given AI consent.');
+        if (!prompt) return this._fallbackNote(r, ctx, null, 'fallback', 'No active AI Prompt for referral_note.');
+        var key = gs.getProperty(this.PROP + 'api_key', '');
+        if (!key) return this._fallbackNote(r, ctx, pv, 'fallback', 'Gemini API key property is empty.');
+        if (!options.ignoreBudget && this.callsInLastMinute() >= this.MAX_CALLS_PER_MINUTE) {
+            return { status: 'queued', message: 'Rate budget used up; the referral stays pending for the queue worker.' };
+        }
+
+        var call = this._callGemini(key, prompt, ctx);
+        key = null;
+        if (call.httpStatus === 429 || call.httpStatus === 503) {
+            this._log(r, pv, ctx, 'All models busy: ' + call.route.join(', ') + '\n' + (call.raw || call.error), call.latency, 'error', call.route.join(' | '));
+            if (this._errorCount(ctx.caseId, 'referral_note') >= this.MAX_ATTEMPTS) {
+                return this._fallbackNote(r, ctx, pv, null, 'Gemini busy (HTTP ' + call.httpStatus + ') ' + this.MAX_ATTEMPTS + ' times.');
+            }
+            return { status: 'retry', message: 'Gemini busy (HTTP ' + call.httpStatus + '); will retry.' };
+        }
+        if (call.error) {
+            this._log(r, pv, ctx, call.error + (call.raw ? '\n' + call.raw : ''), call.latency, 'error', call.model);
+            return this._fallbackNote(r, ctx, pv, null, call.error);
+        }
+        var note = null;
+        try { note = JSON.parse(call.text).note; } catch (e) { note = null; }
+        if (typeof note !== 'string' || note.replace(/\s/g, '').length < 40) {
+            this._log(r, pv, ctx, 'Model output has no usable note.\n' + call.text, call.latency, 'error', call.model);
+            return this._fallbackNote(r, ctx, pv, null, 'Model output has no usable note.');
+        }
+        this._log(r, pv, ctx, call.text, call.latency, 'success', call.model);
+        return this._saveNote(r, note.trim(), 'generated', 'AI referral note drafted (' + call.model + ', prompt v' + pv +
+            '). AI-generated: review and edit the final note before sending.');
+    },
+
+    onReferralCreated: function (refId) {
+        var since = new GlideDateTime();
+        since.addSeconds(-this.WORKER_MIN_AGE_SECONDS);
+        var ga = new GlideAggregate(this.P + 'referral');
+        ga.addQuery('ai_status', 'pending');
+        ga.addQuery('sys_created_on', '>=', since.getValue());
+        ga.addAggregate('COUNT');
+        ga.query();
+        var recent = ga.next() ? parseInt(ga.getAggregate('COUNT'), 10) : 0;
+        if (recent > 1) return { status: 'queued', message: recent + ' new pending referrals; left to the worker.' };
+        return this.generateReferralNote(refId, {});
+    },
+
+    _fallbackNote: function (r, ctx, pv, logStatus, reason) {
+        var p = ctx.payload, cur = p.current;
+        var note = 'Good day. I am referring a student to ' + (p.service.name || 'your service') + '.' +
+            (cur ? ' As of the latest risk scan, attendance is ' + this._pct(cur.attendance_rate_pct) + ', the average score is ' +
+                this._pct(cur.avg_score_pct) + ', with ' + cur.missed_submissions + ' missed submission(s) and a ' + cur.trend + ' trend.' : '') +
+            (p.adviser_comment ? ' Adviser comment: ' + p.adviser_comment : '') +
+            ' Could you please schedule an initial session and update this referral with the outcome? Thank you.';
+        if (logStatus) this._log(r, pv, ctx, 'Fallback: ' + reason + '\n\n' + note, 0, logStatus);
+        return this._saveNote(r, note, 'fallback', 'Template referral note used (no AI): ' + reason);
+    },
+
+    _saveNote: function (r, note, status, workNote) {
+        r.setValue('ai_draft_note', note);
+        if (!r.getValue('final_note')) r.setValue('final_note', note); // adviser edits this before sending
+        r.setValue('ai_status', status);
+        r.work_notes = workNote;
+        if (!this._save(r)) return { status: 'error', message: 'Note built but the referral update failed.' };
+        return { status: status, message: workNote };
+    },
+
+    // Remove the student's name, user name, email and student ID from free text before it leaves the PDI.
+    _redact: function (text, c) {
+        if (!text) return '';
+        var out = String(text);
+        var student = c.student.getRefRecord();
+        if (!student.isValidRecord()) return out;
+        var user = student.user.getRefRecord();
+        var ids = [student.getValue('student_id')];
+        var names = [];
+        if (user.isValidRecord()) {
+            ids.push(user.getValue('user_name'), user.getValue('email'));
+            names.push(user.getValue('name'), user.getValue('first_name'), user.getValue('last_name'));
+        }
+        var esc = function (s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };
+        var swap = function (list, replacement) {
+            list.sort(function (a, b) { return (b || '').length - (a || '').length; }); // full name before parts
+            for (var i = 0; i < list.length; i++) {
+                if (list[i] && list[i].length >= 2) out = out.replace(new RegExp(esc(list[i]), 'gi'), replacement);
+            }
+        };
+        swap(ids, '[student ID]');
+        swap(names, 'the student');
+        return out;
     },
 
     // Async business rule entry point: only handles a lone new case. Bulk creation (the nightly scan)
@@ -124,6 +265,14 @@ GabayAI.prototype = {
         var recent = ga.next() ? parseInt(ga.getAggregate('COUNT'), 10) : 0;
         if (recent > 1) return { status: 'queued', message: recent + ' new pending cases; left to the worker.' };
         return this.generateCaseSummary(caseId, {});
+    },
+
+    // Comma-separated x_2252533_gabay.gemini.model, tried in order.
+    modelList: function () {
+        var raw = gs.getProperty(this.PROP + 'model', 'gemini-3.6-flash').split(',');
+        var out = [];
+        for (var i = 0; i < raw.length; i++) { var m = raw[i].trim(); if (m && out.indexOf(m) < 0) out.push(m); }
+        return out.length ? out : ['gemini-3.6-flash'];
     },
 
     callsInLastMinute: function () {
@@ -199,7 +348,7 @@ GabayAI.prototype = {
         var consent = student.isValidRecord() && (student.getValue('ai_consent') === '1' || student.getValue('ai_consent') === 'true');
         return {
             payload: payload, services: services, rules: rules, consent: consent,
-            model: gs.getProperty(this.PROP + 'model', 'gemini-3.8-flash'),
+            models: this.modelList(),
         };
     },
 
@@ -228,7 +377,7 @@ GabayAI.prototype = {
         } catch (e2) { /* schema without that path: validation still filters names */ }
 
         var body = {
-            model: ctx.model,
+            model: '',
             system_instruction: prompt.system,
             input: JSON.stringify(ctx.payload),
             response_format: { type: 'text', mime_type: 'application/json', schema: schema },
@@ -239,6 +388,24 @@ GabayAI.prototype = {
             store: false,
         };
 
+        // Model fallback list: on 429 (rate limited) or 503 (overloaded) try the next model before
+        // counting the attempt as failed. Each model has its own free-tier quota.
+        var route = [], totalLatency = 0, last = null;
+        for (var m = 0; m < ctx.models.length; m++) {
+            body.model = ctx.models[m];
+            last = this._callOnce(key, body);
+            totalLatency += last.latency || 0;
+            route.push(ctx.models[m] + ' -> ' + (last.httpStatus || (last.error ? 'error' : '?')));
+            last.model = ctx.models[m];
+            if (last.httpStatus !== 429 && last.httpStatus !== 503) break;
+        }
+        last.route = route;
+        last.latency = totalLatency;
+        return last;
+    },
+
+    // One HTTP call to one model.
+    _callOnce: function (key, body) {
         var started = new Date().getTime();
         try {
             var rm = new sn_ws.RESTMessageV2();
@@ -262,16 +429,15 @@ GabayAI.prototype = {
             }
             var obj = JSON.parse(raw);
             if (obj.status && obj.status !== 'completed') {
-                return { error: 'Interaction status ' + obj.status, raw: this._clip(raw, 2000), latency: latency };
+                return { httpStatus: code, error: 'Interaction status ' + obj.status, raw: this._clip(raw, 2000), latency: latency };
             }
             var text = this._extractText(obj);
-            if (!text) return { error: 'No text in response', raw: this._clip(raw, 2000), latency: latency };
+            if (!text) return { httpStatus: code, error: 'No text in response', raw: this._clip(raw, 2000), latency: latency };
             return { httpStatus: code, text: text, latency: latency };
         } catch (ex) {
             return { error: 'Call failed: ' + ex, latency: new Date().getTime() - started };
         }
     },
-
     // Interactions API: steps[type=model_output].content[type=text].text
     // (also accepts the older generateContent shape, in case the endpoint property is switched)
     _extractText: function (obj) {
@@ -369,15 +535,16 @@ GabayAI.prototype = {
 
     // ------------------------------------------------------------------ log and helpers
 
-    _log: function (c, promptVersion, ctx, output, latency, status) {
+    // model: the model that actually answered (or, when all were busy, the route that was tried).
+    _log: function (c, promptVersion, ctx, output, latency, status, model) {
         var l = new GlideRecord(this.P + 'ai_log');
         l.initialize();
-        l.setValue('at_risk_case', c.getUniqueValue());
-        l.setValue('feature', 'case_summary');
+        l.setValue('at_risk_case', ctx.caseId || c.getUniqueValue());
+        l.setValue('feature', ctx.feature || 'case_summary');
         if (promptVersion) l.setValue('prompt_version', promptVersion);
         l.setValue('redacted_input', this._clip(JSON.stringify(ctx.payload), 8000));
         l.setValue('output', this._clip(String(output || ''), 8000));
-        l.setValue('model', status === 'fallback' ? 'rule-based template' : ctx.model);
+        l.setValue('model', status === 'fallback' ? 'rule-based template' : this._clip(String(model || ''), 100));
         l.setValue('latency_ms', latency || 0);
         l.setValue('status', status);
         if (!l.insert()) gs.error('GabayAI: AI Log insert failed for case ' + c.getValue('number') + ': ' + l.getLastErrorMessage());
@@ -390,9 +557,10 @@ GabayAI.prototype = {
         return false;
     },
 
-    _errorCount: function (c) {
+    _errorCount: function (caseId, feature) {
         var ga = new GlideAggregate(this.P + 'ai_log');
-        ga.addQuery('at_risk_case', c.getUniqueValue());
+        ga.addQuery('at_risk_case', caseId);
+        ga.addQuery('feature', feature);
         ga.addQuery('status', 'error');
         ga.addAggregate('COUNT');
         ga.query();

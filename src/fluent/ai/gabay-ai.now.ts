@@ -27,8 +27,10 @@ Property({
     $id: Now.ID['prop_gemini_model'],
     name: 'x_2252533_gabay.gemini.model',
     type: 'string',
-    value: 'gemini-3.6-flash', // 3.8 Flash returned 503 "high demand" on 2026-11-28; switch back by changing this
-    description: 'Gemini model ID used by GabayAI.',
+    // Tried in order; on 429/503 GabayAI moves to the next. Each model has its own free-tier quota.
+    // 3.6 first: 3.8 Flash returned 503 "high demand" on 2026-11-28.
+    value: 'gemini-3.6-flash,gemini-3.8-flash,gemini-3.5-flash-lite',
+    description: 'Comma-separated Gemini model IDs, tried in order. On HTTP 429 or 503 GabayAI tries the next one.',
     roles: { read: [gabay_admin], write: [gabay_admin] },
 })
 Property({

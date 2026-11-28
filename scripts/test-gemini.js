@@ -1,16 +1,17 @@
-// Connectivity test for Gemini. Sends ONE tiny request with no student data, writes nothing,
-// and prints only the HTTP status, interaction status, model, token usage and the short reply.
+// Connectivity test for Gemini. Sends ONE tiny request per model in the fallback list (no student
+// data), writes nothing, and prints only HTTP status, interaction status, token usage and the reply.
 // It never prints the API key or the request headers.
 // Run in the GABAY scope:  now-sdk exec --file scripts/test-gemini.js --auth pdi
+// PASS = the first model that GabayAI would use (or a later one, after a 429/503) answers correctly.
 
 var PROP = 'x_2252533_gabay.gemini.';
 var key = gs.getProperty(PROP + 'api_key', '');
-if (!key) {
-    gs.info('FAIL: ' + PROP + 'api_key is empty (or not readable in this scope).');
-} else {
-    gs.info('Key property is set (' + key.length + ' characters). Calling ' + gs.getProperty(PROP + 'model') + '...');
+var ai = new x_2252533_gabay.GabayAI();
+var models = ai.modelList();
+
+function tryModel(model) {
     var body = {
-        model: gs.getProperty(PROP + 'model', 'gemini-3.8-flash'),
+        model: model,
         system_instruction: 'Reply with JSON only.',
         input: 'Return {"ok": true, "word": "kumusta"}.',
         response_format: {
@@ -29,24 +30,34 @@ if (!key) {
     if (rev) rm.setRequestHeader('Api-Revision', rev);
     rm.setHttpTimeout(parseInt(gs.getProperty(PROP + 'timeout_ms', '60000'), 10));
     rm.setRequestBody(JSON.stringify(body));
-    key = null;
     var t0 = new Date().getTime();
     var resp = rm.execute();
     var ms = new Date().getTime() - t0;
     var code = resp.getStatusCode();
     var raw = resp.getBody() || '';
-    gs.info('HTTP ' + code + ' in ' + ms + ' ms' + (resp.haveError() ? ' | error: ' + resp.getErrorMessage() : ''));
+    var ok = false, detail = '';
     try {
         var obj = JSON.parse(raw);
-        var text = new x_2252533_gabay.GabayAI()._extractText(obj);
-        gs.info('status=' + obj.status + ' model=' + obj.model + ' usage=' + JSON.stringify(obj.usage || {}));
-        gs.info('reply text: ' + text);
-        if (obj.error || obj.errors) gs.info('error body: ' + JSON.stringify(obj.error || obj.errors).substring(0, 1500));
-        var replyOk = false;
-        try { replyOk = JSON.parse(text).ok === true; } catch (e2) { replyOk = false; }
-        gs.info(code === 200 && replyOk ? 'PASS' : 'FAIL (need HTTP 200 and a JSON reply with ok=true)');
+        var text = ai._extractText(obj);
+        try { ok = code === 200 && JSON.parse(text).ok === true; } catch (e2) { ok = false; }
+        detail = ok ? 'reply ' + text.replace(/\s+/g, ' ') + ' | tokens ' + (obj.usage ? obj.usage.total_tokens : '?')
+            : 'body ' + raw.substring(0, 300).replace(/\s+/g, ' ');
     } catch (e) {
-        gs.info('Response is not JSON. First 1500 chars: ' + raw.substring(0, 1500));
-        gs.info('FAIL');
+        detail = (resp.haveError() ? resp.getErrorMessage() + ' | ' : '') + 'non-JSON body ' + raw.substring(0, 200);
     }
+    gs.info('  ' + model + ': HTTP ' + code + ' in ' + ms + ' ms, ' + (ok ? 'OK' : 'not OK') + ' | ' + detail);
+    return { ok: ok, code: code };
+}
+
+if (!key) {
+    gs.info('FAIL: ' + PROP + 'api_key is empty (or not readable in this scope).');
+} else {
+    gs.info('Key property is set (' + key.length + ' characters). Model list: ' + models.join(', '));
+    var answeredBy = '';
+    for (var i = 0; i < models.length; i++) {
+        var r = tryModel(models[i]);
+        if (r.ok && !answeredBy) answeredBy = models[i];
+    }
+    key = null;
+    gs.info(answeredBy ? 'PASS (GabayAI would use ' + answeredBy + ')' : 'FAIL (no model in the list answered correctly)');
 }

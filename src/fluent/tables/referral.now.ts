@@ -4,6 +4,7 @@ import {
     ReferenceColumn,
     ChoiceColumn,
     MultiLineTextColumn,
+    DateTimeColumn,
     Form,
     Formatter,
     default_view,
@@ -40,6 +41,20 @@ export const x_2252533_gabay_referral = Table({
             },
         }),
         outcome_notes: MultiLineTextColumn({ label: 'Outcome notes', maxLength: 4000 }),
+        // AI feature #3 (referral note drafter) status, like the case's ai_status.
+        ai_status: ChoiceColumn({
+            label: 'AI status',
+            dropdown: 'dropdown_without_none',
+            default: 'pending',
+            choices: {
+                pending: { label: 'Pending', sequence: 10 },
+                generated: { label: 'Generated', sequence: 20 },
+                fallback: { label: 'Fallback (template)', sequence: 30 },
+                error: { label: 'Error', sequence: 40 },
+            },
+        }),
+        // Set by 'Send to counselor'. Counselors only see referrals that have been sent.
+        sent_on: DateTimeColumn({ label: 'Sent to counselor on' }),
     },
 })
 
@@ -60,7 +75,9 @@ Form({
                     rightElements: [
                         { field: 'state', type: 'table_field' },
                         { field: 'assigned_to', type: 'table_field' },
+                        { field: 'sent_on', type: 'table_field' },
                         { field: 'due_date', type: 'table_field' },
+                        { field: 'ai_status', type: 'table_field' },
                         { field: 'outcome', type: 'table_field' },
                     ],
                 },

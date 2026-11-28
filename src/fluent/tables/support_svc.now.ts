@@ -4,6 +4,7 @@ import {
     StringColumn,
     MultiLineTextColumn,
     BooleanColumn,
+    ReferenceColumn,
     Form,
     default_view,
 } from '@servicenow/sdk/core'
@@ -22,6 +23,8 @@ export const x_2252533_gabay_support_svc = Table({
         eligibility: MultiLineTextColumn({ label: 'Eligibility', maxLength: 1000 }),
         contact: StringColumn({ label: 'Contact', maxLength: 200 }),
         active: BooleanColumn({ label: 'Active', default: true }),
+        // Receives referrals for this service.
+        counselor: ReferenceColumn({ label: 'Counselor', referenceTable: 'sys_user' }),
     },
 })
 
@@ -40,6 +43,7 @@ Form({
                     ],
                     rightElements: [
                         { field: 'contact', type: 'table_field' },
+                        { field: 'counselor', type: 'table_field' },
                         { field: 'active', type: 'table_field' },
                     ],
                 },

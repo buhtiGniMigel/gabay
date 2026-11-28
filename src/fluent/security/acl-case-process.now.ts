@@ -12,13 +12,15 @@ import { adviser, counselor, gabay_admin } from './roles.now'
 
 const ADVISER_VIA_STUDENT = "answer = String(current.student.adviser) == gs.getUserID();"
 const ADVISER_VIA_CASE = "answer = String(current.at_risk_case.student.adviser) == gs.getUserID();"
-const COUNSELOR_ASSIGNED = "answer = String(current.assigned_to) == gs.getUserID();"
+// Counselors only see a referral once the adviser has sent it (drafts stay with the adviser).
+const COUNSELOR_ASSIGNED = "answer = String(current.assigned_to) == gs.getUserID() && !current.sent_on.nil();"
 const COUNSELOR_SHARED_NOTE = `
 answer = false;
 if (String(current.visibility) == 'shared') {
     var ref = new GlideRecord('x_2252533_gabay_referral');
     ref.addQuery('at_risk_case', current.getValue('at_risk_case'));
     ref.addQuery('assigned_to', gs.getUserID());
+    ref.addQuery('sent_on', 'ISNOTEMPTY');
     ref.setLimit(1);
     ref.query();
     answer = ref.hasNext();
@@ -63,6 +65,8 @@ Acl({ $id: Now.ID['acl_ref_service_write'], type: 'record', table: T_REF, field:
 Acl({ $id: Now.ID['acl_ref_final_note_write'], type: 'record', table: T_REF, field: 'final_note', operation: 'write', roles: [gabay_admin, adviser] })
 Acl({ $id: Now.ID['acl_ref_assigned_to_write'], type: 'record', table: T_REF, field: 'assigned_to', operation: 'write', roles: [gabay_admin, adviser] })
 Acl({ $id: Now.ID['acl_ref_ai_draft_write'], type: 'record', table: T_REF, field: 'ai_draft_note', operation: 'write', roles: [gabay_admin], description: 'AI field: read-only except GABAY admin and system' })
+Acl({ $id: Now.ID['acl_ref_ai_status_write'], type: 'record', table: T_REF, field: 'ai_status', operation: 'write', roles: [gabay_admin], description: 'AI field: read-only except GABAY admin and system' })
+Acl({ $id: Now.ID['acl_ref_sent_on_write'], type: 'record', table: T_REF, field: 'sent_on', operation: 'write', roles: [gabay_admin], description: 'Set only by the Send to counselor action' })
 // Task field ACLs require itil; grant GABAY roles on this table instead
 Acl({ $id: Now.ID['acl_ref_work_notes_read'], type: 'record', table: T_REF, field: 'work_notes', operation: 'read', roles: [gabay_admin, adviser, counselor] })
 Acl({ $id: Now.ID['acl_ref_work_notes_write'], type: 'record', table: T_REF, field: 'work_notes', operation: 'write', roles: [gabay_admin, adviser, counselor] })

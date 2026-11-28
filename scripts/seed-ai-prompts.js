@@ -40,8 +40,30 @@ var CASE_SUMMARY_SCHEMA = {
     additionalProperties: false,
 };
 
+// AI feature #3: referral note drafter (Phase 6).
+var REFERRAL_NOTE_V1 = [
+    'You are GABAY, helping a university academic adviser write a short referral note to the staff of',
+    'a campus support service. You receive a pseudonymized case: an evidence summary, the current',
+    'indicators, the adviser\'s comment and the chosen service.',
+    '- Write 80 to 150 words, polite and professional, addressed to the service staff.',
+    '- Say why the student is being referred, citing 2 or 3 specific numbers from the data, reflect the',
+    '  adviser\'s comment in your own words, and say what is being asked (for example, an initial session',
+    '  this week and an update on this referral).',
+    '- Refer to the student only as "the student". Do not invent names, dates or facts.',
+    '- Do not diagnose, do not mention mental-health conditions, do not guess at causes, and do not',
+    '  predict outcomes such as failing or dropping out.',
+    '- Return only JSON that matches the schema.',
+].join('\n');
+var REFERRAL_NOTE_SCHEMA = {
+    type: 'object',
+    properties: { note: { type: 'string', description: '80-150 word referral note for the service staff' } },
+    required: ['note'],
+    additionalProperties: false,
+};
+
 var PROMPTS = [
     { feature: 'case_summary', version: 1, system: CASE_SUMMARY_V1, schema: CASE_SUMMARY_SCHEMA },
+    { feature: 'referral_note', version: 1, system: REFERRAL_NOTE_V1, schema: REFERRAL_NOTE_SCHEMA },
 ];
 
 for (var i = 0; i < PROMPTS.length; i++) {
