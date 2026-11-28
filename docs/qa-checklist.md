@@ -159,8 +159,9 @@ or ID, only the record number and a link.
   Notifications**, search `GABAY -`: expect 5 active notifications. **Service Level Management > SLA
   Definitions**: "GABAY - Adviser review: 3 business days", schedule 8-5 weekdays excluding holidays.
   **User Administration > Groups > GABAY Program Heads**: member Test Program Head.
-- [ ] **6.15 Demo timing.** Set `x_2252533_gabay.followup_minutes` = **2** for the demo (a redeploy
-  sets it back to 10080).
+- [ ] **6.15 Demo timing.** Set `x_2252533_gabay.followup_minutes` = **2** for the demo. The property is
+  not shipped with the app (created once by `scripts/create-followup-property.js`), so a redeploy keeps
+  your value. Set it back to 10080 after the demo.
 - [ ] **6.16 Case ready email.** After a risk scan creates a case and its AI status becomes Generated or
   Fallback, the email log has "GABAY: case GCS... is ready for your review" to the assigned adviser.
 - [ ] **6.17 Referral sent email.** After test 6.6 (Send to counselor): "GABAY: new referral GRF... for
@@ -179,4 +180,22 @@ or ID, only the record number and a link.
   without `--preview`. Within a minute the email log has "GABAY escalation: case GCS... not reviewed
   within 3 business days" to the GABAY Program Heads group, showing program and adviser name only.
 
-<!-- Phase 7 tests are added as those parts are built. -->
+## Phase 7a: Program stats (counts only)
+
+- [ ] **7.1 Job.** As admin, **System Definition > Scheduled Jobs**, search `GABAY`: "GABAY - Nightly
+  program stats" is **active**, daily at 03:00 Asia/Manila. To run it now: open it > **Execute Now**.
+- [ ] **7.2 Rows.** Open **GABAY > Program Stats**. Expect one row per program for today (BS Information
+  Technology and BS Computer Science), Active students 30 each. Risk high + medium + low + not scored =
+  Active students. Running the job again the same day updates the rows: still one row per program.
+- [ ] **7.3 No personal data.** Open a Program Stats row. Only a program name, dates and numbers: no
+  student, case, referral, name or ID field anywhere on the form or in the list's column picker.
+- [ ] **7.4 Program head reads stats only.** Impersonate **Test Program Head**. The **GABAY** menu shows
+  only **Program Stats**; the rows are visible and read-only (no New button, fields not editable).
+  Open `x_2252533_gabay_student.list`, `x_2252533_gabay_at_risk_case.list`,
+  `x_2252533_gabay_referral.list` and `x_2252533_gabay_risk_snapshot.list`: all empty.
+- [ ] **7.5 Advisers cannot read stats.** Impersonate **Test Adviser A**: no Program Stats module, and
+  `x_2252533_gabay_program_stat.list` is empty.
+- [ ] **7.6 Follow-up setting survives a deploy.** Set `x_2252533_gabay.followup_minutes` = 2, redeploy
+  the app, check it is still 2. Set it back to 10080.
+
+<!-- Phase 7b to 7d tests are added as those parts are built (see docs/phase7-plan.md). -->

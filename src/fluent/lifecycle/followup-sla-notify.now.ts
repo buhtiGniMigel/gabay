@@ -1,6 +1,5 @@
 import '@servicenow/sdk/global'
-import { Property, Record, Sla, BusinessRule, EmailNotification } from '@servicenow/sdk/core'
-import { gabay_admin } from '../security/roles.now'
+import { Record, Sla, BusinessRule, EmailNotification } from '@servicenow/sdk/core'
 
 // Phase 6 step 2: follow-up timing, adviser-review SLA with escalation, and the 5 notifications.
 // Outgoing email is off on the PDI (glide.email.smtp.active = false): notifications are written to the
@@ -8,16 +7,10 @@ import { gabay_admin } from '../security/roles.now'
 // the record, where ACLs decide what each person may see.
 
 // ---------- follow-up timing ----------
-// Read by GabayLifecycle.nextFollowUp() when a referral is sent and after each reminder. For the demo,
-// set it to 2 in System Properties. Note: a redeploy resets it to the value below.
-Property({
-    $id: Now.ID['prop_followup_minutes'],
-    name: 'x_2252533_gabay.followup_minutes',
-    type: 'integer',
-    value: 10080, // 7 days. For a demo, set it to 2 in System Properties (a redeploy resets it).
-    description: 'Minutes between referral follow-up reminders to the counselor (10080 = 7 days; use 2 for a demo).',
-    roles: { read: [gabay_admin], write: [gabay_admin] },
-})
+// x_2252533_gabay.followup_minutes (10080 = 7 days) is read by GabayLifecycle.nextFollowUp() when a
+// referral is sent and after each reminder. It is NOT shipped with the app, like the Gemini API key:
+// scripts/create-followup-property.js creates it once, so a redeploy never resets a demo value such
+// as 2. If the property is missing, nextFollowUp() falls back to 10080.
 
 // ---------- events (scope + suffix must stay within 40 characters) ----------
 export const followupReminderEvent = Record({
