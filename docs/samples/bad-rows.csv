@@ -1,0 +1,4 @@
+student_id,course_code,section,type,title,score,max_score,due_date,submitted,submitted_on
+GBY-9999,IT 211,IT-2A,quiz,Quiz 4,15,20,2026-11-20,Y,2026-11-20 09:00:00
+GBY-0001,IT 211,IT-2A,quiz,Quiz 4,25,20,2026-11-20,Y,2026-11-20 09:00:00
+GBY-0031,CS 211,CS-2A,quiz,Quiz 4,18,20,2026-11-20,Y,2026-11-20 09:00:00
