@@ -1,0 +1,134 @@
+import { gs, GlideRecord } from '@servicenow/glide'
+
+// Before-query business rule logic. ACLs decide whether a user may see a row;
+// these filters add the same restriction to the query itself, so lists, reports
+// and counts only contain the user's rows (no "rows removed by security" gaps).
+//
+// They are skipped for GABAY admin / system admin and for non-interactive sessions
+// (scheduled jobs and flows run as system and need every row). ACLs still apply
+// to any non-interactive user session such as REST calls.
+
+const ADMIN = 'x_2252533_gabay.admin'
+const ADVISER = 'x_2252533_gabay.adviser'
+const COUNSELOR = 'x_2252533_gabay.counselor'
+const NONE = '-1' // a sys_id that never exists: matches nothing
+
+type Condition = [field: string, operator: string, value: string]
+
+function shouldFilter(): boolean {
+    if (!gs.getSession().isInteractive()) return false
+    // hasRole is also true for the platform 'admin' role
+    return !gs.hasRole(ADMIN)
+}
+
+function isAdviser(): boolean {
+    return gs.hasRole(ADVISER)
+}
+
+function isCounselor(): boolean {
+    return gs.hasRole(COUNSELOR)
+}
+
+// OR together every condition the user qualifies for. No conditions = no rows.
+function applyOr(current: GlideRecord, conditions: Condition[]): void {
+    if (conditions.length === 0) {
+        current.addQuery('sys_id', NONE)
+        return
+    }
+    const first = conditions[0]
+    const qc = current.addQuery(first[0], first[1], first[2])
+    for (let i = 1; i < conditions.length; i++) {
+        const c = conditions[i]
+        qc.addOrCondition(c[0], c[1], c[2])
+    }
+}
+
+function idList(ids: string[]): string {
+    return ids.length > 0 ? ids.join(',') : NONE
+}
+
+// Referrals assigned to the current counselor. setWorkflow(false) skips the
+// referral query rule so this lookup cannot recurse.
+function counselorReferrals(): GlideRecord {
+    const ref = new GlideRecord('x_2252533_gabay_referral')
+    ref.setWorkflow(false)
+    ref.addQuery('assigned_to', gs.getUserID())
+    ref.query()
+    return ref
+}
+
+function counselorStudentIds(): string[] {
+    const ids: string[] = []
+    const ref = counselorReferrals()
+    while (ref.next()) {
+        const studentId = String(ref.getElement('at_risk_case.student'))
+        if (studentId && ids.indexOf(studentId) < 0) ids.push(studentId)
+    }
+    return ids
+}
+
+function counselorCaseIds(): string[] {
+    const ids: string[] = []
+    const ref = counselorReferrals()
+    while (ref.next()) {
+        const caseId = ref.getValue('at_risk_case')
+        if (caseId && ids.indexOf(caseId) < 0) ids.push(caseId)
+    }
+    return ids
+}
+
+// Shared notes on cases where the counselor holds a referral.
+function counselorSharedNoteIds(): string[] {
+    const ids: string[] = []
+    const caseIds = counselorCaseIds()
+    if (caseIds.length === 0) return ids
+    const note = new GlideRecord('x_2252533_gabay_case_note')
+    note.setWorkflow(false)
+    note.addQuery('at_risk_case', 'IN', caseIds.join(','))
+    note.addQuery('visibility', 'shared')
+    note.query()
+    while (note.next()) ids.push(note.getUniqueValue())
+    return ids
+}
+
+// ---------- one exported function per table ----------
+
+export function filterStudent(current: GlideRecord): void {
+    if (!shouldFilter()) return
+    const c: Condition[] = []
+    if (isAdviser()) c.push(['adviser', '=', gs.getUserID()])
+    if (isCounselor()) c.push(['sys_id', 'IN', idList(counselorStudentIds())])
+    applyOr(current, c)
+}
+
+export function filterByStudentAdviser(current: GlideRecord): void {
+    // Enrollment, Risk Snapshot, At-Risk Case: rows whose student is the adviser's advisee
+    if (!shouldFilter()) return
+    const c: Condition[] = []
+    if (isAdviser()) c.push(['student.adviser', '=', gs.getUserID()])
+    applyOr(current, c)
+}
+
+export function filterByEnrollmentAdviser(current: GlideRecord): void {
+    // Attendance, Assessment
+    if (!shouldFilter()) return
+    const c: Condition[] = []
+    if (isAdviser()) c.push(['enrollment.student.adviser', '=', gs.getUserID()])
+    applyOr(current, c)
+}
+
+export function filterReferral(current: GlideRecord): void {
+    if (!shouldFilter()) return
+    const c: Condition[] = []
+    if (isAdviser()) c.push(['at_risk_case.student.adviser', '=', gs.getUserID()])
+    if (isCounselor()) c.push(['assigned_to', '=', gs.getUserID()])
+    applyOr(current, c)
+}
+
+export function filterCaseNote(current: GlideRecord): void {
+    if (!shouldFilter()) return
+    const c: Condition[] = []
+    if (isAdviser()) c.push(['at_risk_case.student.adviser', '=', gs.getUserID()])
+    if (isCounselor()) c.push(['sys_id', 'IN', idList(counselorSharedNoteIds())])
+    applyOr(current, c)
+}
