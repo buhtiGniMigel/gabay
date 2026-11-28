@@ -2,6 +2,11 @@
 
 Status: **APPROVED 2026-11-29, in progress.** Restore point: tag `before-upload-only` on `2d6012a` (pushed).
 
+Progress 2026-11-29: wipe done (the 59 `gby.student.*` users were deleted by hand in the PDI, because
+`sys_user` does not allow deletes from other scopes). Sample files uploaded (UPB0001016-0021, 0 rejected),
+risk history rebuilt, scan run with the AI queue worker off: 25 open cases (GCS0001029-0053), all scores
+identical to `docs/samples/before-wipe.txt` (see `after-upload.txt`). No Gemini calls yet.
+
 Approved answers (these override the table below where they differ):
 - D1 yes (done). D3 yes (Test Faculty B owns CS-2A). D4 yes, default `1st Sem AY 2026-2027`. D6 yes.
 - D2 yes, but a **blank `ai_consent` = no consent** (template, no Gemini call). The sample files carry an
