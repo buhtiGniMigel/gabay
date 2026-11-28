@@ -1,0 +1,151 @@
+# GABAY manual QA checklist
+
+For a groupmate testing GABAY on the PDI (https://dev392788.service-now.com) without having seen the
+project before. Work top to bottom. Every test says **who to be**, **where to click**, and **what you
+should see**. Tick each box; if a result differs, note the step number and what you saw.
+
+All data is fake. Student IDs start with `GBY-`. "Juan Dela Cruz" (GBY-0001) is the demo student.
+
+## 0. Before you start
+
+**0.1 Log in** as the PDI admin (ask the project owner for access; never share passwords in chat).
+
+**0.2 How to impersonate a test user**
+1. Click your profile picture (top right) > **Impersonate user**.
+2. Type the user's name (table below) and pick it.
+3. To go back: profile picture > **End impersonation**.
+
+| Name in the picker | Role | Used for |
+|---|---|---|
+| Test Adviser A | Adviser | Advisees in BSIT IT-2A (includes Juan, GBY-0001) |
+| Test Adviser B | Adviser | Advisees in BSCS CS-2A |
+| Test Counselor | Counselor | Receives referrals for every service |
+| Test Faculty | Faculty | Teaches all enrollments; raises concerns (Phase 7c) |
+| Juan Dela Cruz | Student | The demo student (user name `gabay.student.juan`) |
+| Test Program Head | Program head | Program-level stats only (Phase 7) |
+| Test GABAY Admin | GABAY admin | Full GABAY access, runs scans |
+
+Test users have no passwords; impersonation is the only way to "be" them.
+
+**0.3 How to open a list.** Type the list name in the navigator filter (top left, "Filter") and press
+Enter, for example `x_2252533_gabay_student.list`. Or use the **GABAY** menu in the navigator.
+
+**0.4 Before a demo:** reset Juan only (keeps everyone else's cases and AI summaries):
+`node scripts/reset-demo.mjs --student GBY-0001 --preview`, then without `--preview`, then click
+**Run risk scan now** (test 4.4).
+
+---
+
+## Phase 2: Roles and access
+
+- [ ] **2.1 Roles exist.** As admin, open **User Administration > Roles**, filter Name starts with
+  `x_2252533_gabay`. Expect 6 roles: adviser, counselor, faculty, student, program_head, admin.
+- [ ] **2.2 Test users have roles.** As admin, **User Administration > Users**, search `gabay.`.
+  Open each of the 7 users > **Roles** tab. Expect exactly the role in the table in 0.2.
+- [ ] **2.3 Adviser sees only own advisees.** Impersonate **Test Adviser A**. Open
+  `x_2252533_gabay_student.list`. Expect 30 students, all section IT-2A, adviser Test Adviser A.
+  Expect **no** message like "rows removed by security constraints".
+- [ ] **2.4 Other adviser.** Impersonate **Test Adviser B**, same list. Expect 30 students, all CS-2A.
+  Juan (GBY-0001) is **not** there.
+- [ ] **2.5 Faculty, student and program head see no student records.** Impersonate each of
+  **Test Faculty**, **Juan Dela Cruz**, **Test Program Head**, open the same list. Expect an empty list
+  (or "No records to display").
+- [ ] **2.6 Counselor sees only referred students.** Impersonate **Test Counselor**, open the student
+  list. Expect only students with a referral that has been **sent** to the counselor (none until test
+  6.6). Open a student if one appears: the **AI consent** field must not be visible.
+- [ ] **2.7 AI fields are read-only to advisers.** Impersonate **Test Adviser A**, open Juan's case
+  (see 4.5). **AI summary**, **AI recommendations** and **AI status** cannot be edited.
+- [ ] **2.8 Config is admin-only to edit.** As **Test Adviser A**, open
+  `x_2252533_gabay_risk_rule.list`: rules are visible but not editable. Open
+  `x_2252533_gabay_ai_prompt.list` and `x_2252533_gabay_ai_log.list`: expect empty lists (admin only).
+
+## Phase 3: Seed data
+
+- [ ] **3.1 Services.** As admin, open `x_2252533_gabay_support_svc.list`. Expect 10 active services
+  (Peer Tutoring, Guidance and Counseling, Academic Advising, ...), each with **Counselor** = Test
+  Counselor.
+- [ ] **3.2 Students.** Open `x_2252533_gabay_student.list`. Expect 60 rows GBY-0001 to GBY-0060.
+  Group by **Adviser**: 30 and 30.
+- [ ] **3.3 Juan.** Open **GBY-0001**. User = Juan Dela Cruz, Adviser = Test Adviser A, Program = BS
+  Information Technology, AI consent ticked.
+- [ ] **3.4 Juan's decline is visible in raw data.** Open `x_2252533_gabay_attendance.list`, filter
+  **Enrollment > Student > Student ID = GBY-0001**, sort by Class date. Expect mostly Present in
+  October and more Absent in November. Repeat on `x_2252533_gabay_assessment.list`: later items have
+  lower scores or Submitted = false.
+
+## Phase 4: Risk engine
+
+- [ ] **4.1 Rules.** Open `x_2252533_gabay_risk_rule.list`. Expect 4 active rules; Weights add up to
+  100 (30 + 25 + 25 + 20).
+- [ ] **4.2 Weekly history.** Open `x_2252533_gabay_risk_snapshot.list`, filter Student = GBY-0001,
+  sort by Computed on. Expect 8 snapshots, one per week, score rising to 100, trend declining. Open the
+  newest one: **Triggered rules** lists each rule with the actual value.
+- [ ] **4.3 Jobs.** **System Definition > Scheduled Jobs**, search `GABAY`. "GABAY - Nightly risk
+  scan" is **inactive** (on purpose); "GABAY - AI queue worker" is **active**.
+- [ ] **4.4 Run risk scan now.** As **Test GABAY Admin** (or admin), open **GABAY > Open At-Risk
+  Cases**. Click **Run risk scan now** in the list header **without selecting any rows**. Confirm the
+  pop-up. Expect a message like "Risk scan done for 60 students ... Cases created: N" and the list
+  reloads. Running it twice in a row creates **no** duplicate cases.
+- [ ] **4.5 Default sort.** **GABAY > Open At-Risk Cases** lists **1 - Critical** first, then
+  2 - High, 3 - Moderate; within a priority, higher Risk score first.
+- [ ] **4.6 Case contents.** Open Juan's case. Expect Risk level High, Risk score 100, Priority
+  1 - Critical, Assigned to Test Adviser A, Source Automatic scan, and a description listing his
+  indicators and the triggered rules.
+- [ ] **4.7 Button is admin-only.** Impersonate **Test Adviser A**, open the case list: **Run risk scan
+  now** is not shown.
+
+## Phase 5: AI summary and recommendations
+
+- [ ] **5.1 Juan's AI summary.** As admin, open Juan's case. **AI status** = Generated. **AI summary**
+  is 3-5 sentences citing his numbers (attendance, average score, missed submissions, trend) and calls
+  him only "the student". **AI recommendations** lists 1-3 services, each from the Support Services
+  list, with a one-line reason.
+- [ ] **5.2 Label.** Juan's case **Work notes** include "AI-generated: review before use".
+- [ ] **5.3 No-consent student gets the template.** Open the case of **GBY-0037** (no AI consent).
+  AI status = Fallback (template); work note "Rule-based summary used (no AI): Student has not given AI
+  consent."
+- [ ] **5.4 AI Log.** Open `x_2252533_gabay_ai_log.list`. Open Juan's latest **case_summary** row:
+  status success, model (for example gemini-3.6-flash), latency in ms. In **Redacted input** search for
+  "Juan", "Dela Cruz" and "GBY-0001": none should appear (only a token like `C-3edfc093`).
+- [ ] **5.5 Generate AI summary button.** As admin on any case, click **Generate AI summary**. Expect
+  "AI summary generated" (or "Queued" if the per-minute limit was reached). Impersonate Test Adviser A:
+  the button is not shown.
+- [ ] **5.6 Settings.** Open `sys_properties.list`, search `x_2252533_gabay.gemini`. Expect 7
+  properties; **api_key** shows only an encrypted value; **model** is a comma-separated list.
+
+## Phase 6 step 1: Adviser decision and referral
+
+Use **Juan's case** as **Test Adviser A** unless a step says otherwise.
+
+- [ ] **6.1 Dismiss needs a reason.** Set **Adviser decision** = Dismissed, leave **Dismissal reason**
+  empty, Save. Expect an error "A dismissal reason is required..." and the case does not change.
+- [ ] **6.2 Confirm needs a service.** Set **Adviser decision** = Confirmed with **Selected service**
+  empty, Save. Expect "Select an active support service before confirming the case."
+- [ ] **6.3 Confirm.** Pick **Selected service** = Peer Tutoring, write an **Adviser comment** (you may
+  include Juan's name on purpose), set **Adviser decision** = Confirmed, Save. Expect State = Work in
+  Progress.
+- [ ] **6.4 Referral is created.** Wait about a minute, open `x_2252533_gabay_referral.list`. Expect
+  exactly **one** referral for Juan's case: Service Peer Tutoring, Assigned to Test Counselor, State
+  Open, AI status Generated, **Final note** pre-filled, Sent to counselor on empty.
+- [ ] **6.5 Draft hidden from counselor.** Impersonate **Test Counselor**, open the referral list.
+  Juan's referral is **not** listed.
+- [ ] **6.6 Send.** Back as **Test Adviser A**, open the referral, edit **Final note**, click **Send to
+  counselor**. Expect "Referral sent to Test Counselor", Sent to counselor on filled, State Work in
+  Progress.
+- [ ] **6.7 Counselor sees it.** Impersonate **Test Counselor**: the referral is listed. Juan also
+  appears in `x_2252533_gabay_student.list` (without the AI consent field).
+- [ ] **6.8 Redaction in the AI Log.** As admin, open the AI Log row with Feature **Referral note
+  draft** for Juan's case. In **Redacted input**, the adviser comment shows "the student" and
+  "[student ID]" instead of the name or ID you typed.
+- [ ] **6.9 Outcome closes things.** As **Test Counselor**, set **Outcome** = Resolved, Save. Expect
+  the referral State Closed Complete. As admin, Juan's case State = Closed Complete.
+- [ ] **6.10 Acceptance metrics.** As admin, AI Log: Juan's **case_summary** row has **User action**
+  accepted (if Peer Tutoring was among the AI recommendations) or edited; the **referral_note** row has
+  accepted (final note unchanged) or edited.
+- [ ] **6.11 No referral without confirmation.** As admin, try **New** on the referral list for a case
+  with no decision. Expect "Referrals can only be created after the adviser confirms the case".
+- [ ] **6.12 Flow is visible.** Open **Flow Designer** (navigator: Flow Designer), find **GABAY -
+  Adviser decision: create referral** > **Executions**. Expect a completed run for test 6.3.
+- [ ] **6.13 Reset Juan** for the next tester (see 0.4).
+
+<!-- Phase 6 step 2 and Phase 7 tests are added as those parts are built. -->
