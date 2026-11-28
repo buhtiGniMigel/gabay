@@ -72,6 +72,7 @@ RiskScoringEngine.prototype = {
                 continue; // never open a case without its snapshot
             }
             summary[snap.created ? 'snapshotsCreated' : 'snapshotsUpdated']++;
+            this.markLatestSnapshot(s.id, snap.id);
             if (createCases) {
                 var c = this._syncCase(s, snap.id, asOf, ind, res);
                 if (c === 'created') summary.casesCreated++;
@@ -277,6 +278,22 @@ RiskScoringEngine.prototype = {
         gr.setValue('triggered_rules', res.text);
         var id = exists ? gr.update() : gr.insert(); // both return the sys_id, or null when blocked
         return { id: id || null, created: !exists };
+    },
+
+    // Point Student.latest_snapshot at this snapshot unless the student already points at a newer one
+    // (backfills write older days). Public so the Phase 7b backfill script can reuse it.
+    markLatestSnapshot: function (studentId, snapId) {
+        var st = new GlideRecord(this.P + 'student');
+        if (!st.get(studentId)) return false;
+        var cur = st.getValue('latest_snapshot');
+        if (cur === snapId) return false;
+        if (cur) {
+            var a = new GlideRecord(this.P + 'risk_snapshot');
+            var b = new GlideRecord(this.P + 'risk_snapshot');
+            if (a.get(cur) && b.get(snapId) && a.getValue('computed_on') > b.getValue('computed_on')) return false;
+        }
+        st.setValue('latest_snapshot', snapId);
+        return !!st.update();
     },
 
     // Open case: update it. No open case and medium/high: create one, unless a case already

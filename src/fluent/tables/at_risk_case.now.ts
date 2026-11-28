@@ -5,6 +5,7 @@ import {
     ChoiceColumn,
     MultiLineTextColumn,
     IntegerColumn,
+    DateTimeColumn,
     Form,
     Formatter,
     default_view,
@@ -70,6 +71,9 @@ export const x_2252533_gabay_at_risk_case = Table({
                 needs_info: { label: 'Needs more info', sequence: 30 },
             },
         }),
+        // Phase 7b: when the adviser first recorded a decision (confirmed, dismissed or needs info).
+        // Set by the "GABAY - Validate adviser decision" rule; feeds "median days to adviser review".
+        decided_on: DateTimeColumn({ label: 'Decided on', readOnly: true }),
         dismissal_reason: MultiLineTextColumn({ label: 'Dismissal reason', maxLength: 1000 }),
         // Adviser's pick when confirming (required for 'confirmed'); the referral is created for this service.
         selected_service: ReferenceColumn({
@@ -105,6 +109,7 @@ Form({
                         { field: 'assigned_to', type: 'table_field' },
                         { field: 'ai_status', type: 'table_field' },
                         { field: 'adviser_decision', type: 'table_field' },
+                        { field: 'decided_on', type: 'table_field' },
                     ],
                 },
                 {

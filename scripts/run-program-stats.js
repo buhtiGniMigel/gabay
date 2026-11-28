@@ -12,6 +12,7 @@ for (var i = 0; i < r.rows.length; i++) {
         ', low ' + x.risk_low + ', not scored ' + x.not_scored + ', declining ' + x.declining + ')' +
         ' | cases open ' + x.cases_open + ', awaiting review ' + x.cases_awaiting_review + ', needs info ' + x.cases_needs_info +
         ', opened 7d ' + x.cases_opened_7d + ', confirmed ' + x.cases_confirmed + ', dismissed ' + x.cases_dismissed +
+        ', reviewed ' + x.cases_reviewed + ' (median ' + (x.median_review_days === null ? '-' : x.median_review_days) + ' days)' +
         ' | referrals open ' + x.referrals_open + ', overdue ' + x.referrals_overdue +
         ', resolved ' + x.outcome_resolved + ', ongoing ' + x.outcome_ongoing + ', declined ' + x.outcome_declined +
         ', no show ' + x.outcome_no_show);
@@ -40,3 +41,14 @@ rows.addAggregate('COUNT');
 rows.query();
 var n = rows.next() ? parseInt(rows.getAggregate('COUNT'), 10) : 0;
 gs.info('check one row per program for ' + r.statDate + ': ' + n + ' rows vs ' + r.programs + ' programs -> ' + (n === r.programs ? 'PASS' : 'FAIL'));
+
+// Phase 7b: exactly one "latest" row per program, all dated today (dashboards read is_latest=true).
+var latest = new GlideAggregate('x_2252533_gabay_program_stat');
+latest.addQuery('is_latest', true);
+latest.groupBy('stat_date');
+latest.addAggregate('COUNT');
+latest.query();
+var latestDates = [];
+while (latest.next()) latestDates.push(latest.getValue('stat_date') + ' x' + latest.getAggregate('COUNT'));
+gs.info('check latest rows: ' + latestDates.join(', ') + ' -> ' +
+    (latestDates.length === 1 && latestDates[0] === r.statDate + ' x' + r.programs ? 'PASS' : 'FAIL'));

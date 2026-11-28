@@ -26,6 +26,8 @@ Acl({ $id: Now.ID['acl_student_read_adviser'], type: 'record', table: T_STUDENT,
 Acl({ $id: Now.ID['acl_student_read_counselor'], type: 'record', table: T_STUDENT, operation: 'read', roles: [counselor], script: COUNSELOR_HAS_REFERRAL_FOR_STUDENT, description: 'Counselor reads students who have a referral assigned to them' })
 Acl({ $id: Now.ID['acl_student_read_fields'], type: 'record', table: T_STUDENT, field: '*', operation: 'read', roles: [gabay_admin, adviser, counselor], description: 'Basic student fields' })
 Acl({ $id: Now.ID['acl_student_read_ai_consent'], type: 'record', table: T_STUDENT, field: 'ai_consent', operation: 'read', roles: [gabay_admin, adviser], description: 'AI consent is not basic info: hidden from counselors' })
+// Phase 7b: the risk pointer is for advisers and admins, not counselors (same rule as ai_consent)
+Acl({ $id: Now.ID['acl_student_read_latest_snap'], type: 'record', table: T_STUDENT, field: 'latest_snapshot', operation: 'read', roles: [gabay_admin, adviser], description: 'Risk snapshot pointer: hidden from counselors' })
 Acl({ $id: Now.ID['acl_student_write'], type: 'record', table: T_STUDENT, operation: 'write', roles: [gabay_admin] })
 Acl({ $id: Now.ID['acl_student_write_fields'], type: 'record', table: T_STUDENT, field: '*', operation: 'write', roles: [gabay_admin] })
 Acl({ $id: Now.ID['acl_student_create'], type: 'record', table: T_STUDENT, operation: 'create', roles: [gabay_admin] })

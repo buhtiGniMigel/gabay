@@ -5,6 +5,8 @@ import {
     DateColumn,
     DateTimeColumn,
     IntegerColumn,
+    DecimalColumn,
+    BooleanColumn,
     Form,
     default_view,
 } from '@servicenow/sdk/core'
@@ -21,6 +23,8 @@ export const x_2252533_gabay_program_stat = Table({
         stat_date: DateColumn({ label: 'Stats date (Manila)', mandatory: true }),
         program: StringColumn({ label: 'Program', maxLength: 100, mandatory: true }),
         computed_on: DateTimeColumn({ label: 'Computed on' }),
+        // Phase 7b: true only on each program's newest row, so dashboards can show "now" without a date filter.
+        is_latest: BooleanColumn({ label: 'Latest', default: false }),
 
         // Students (latest Risk Snapshot of each active student)
         active_students: IntegerColumn({ label: 'Active students', min: 0 }),
@@ -37,6 +41,9 @@ export const x_2252533_gabay_program_stat = Table({
         cases_opened_7d: IntegerColumn({ label: 'Cases opened, last 7 days', min: 0 }),
         cases_confirmed: IntegerColumn({ label: 'Cases confirmed (all time)', min: 0 }),
         cases_dismissed: IntegerColumn({ label: 'Cases dismissed (all time)', min: 0 }),
+        // Phase 7b: case opened -> adviser's first decision (Decided on), over all reviewed cases.
+        cases_reviewed: IntegerColumn({ label: 'Cases reviewed (all time)', min: 0 }),
+        median_review_days: DecimalColumn({ label: 'Median days to adviser review' }),
 
         // Referrals (sent to a counselor)
         referrals_open: IntegerColumn({ label: 'Referrals open', min: 0 }),
@@ -61,7 +68,10 @@ Form({
                         { field: 'program', type: 'table_field' },
                         { field: 'stat_date', type: 'table_field' },
                     ],
-                    rightElements: [{ field: 'computed_on', type: 'table_field' }],
+                    rightElements: [
+                        { field: 'computed_on', type: 'table_field' },
+                        { field: 'is_latest', type: 'table_field' },
+                    ],
                 },
             ],
         },
@@ -97,6 +107,8 @@ Form({
                         { field: 'cases_opened_7d', type: 'table_field' },
                         { field: 'cases_confirmed', type: 'table_field' },
                         { field: 'cases_dismissed', type: 'table_field' },
+                        { field: 'cases_reviewed', type: 'table_field' },
+                        { field: 'median_review_days', type: 'table_field' },
                     ],
                 },
             ],

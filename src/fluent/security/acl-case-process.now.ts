@@ -44,6 +44,8 @@ Acl({ $id: Now.ID['acl_case_journal_read'], type: 'record', table: T_CASE, field
 // AI output is read-only for advisers (they accept/edit through UI actions in a later phase)
 Acl({ $id: Now.ID['acl_case_ai_summary_write'], type: 'record', table: T_CASE, field: 'ai_summary', operation: 'write', roles: [gabay_admin], description: 'AI field: read-only except GABAY admin and system' })
 Acl({ $id: Now.ID['acl_case_ai_recs_write'], type: 'record', table: T_CASE, field: 'ai_recommendations', operation: 'write', roles: [gabay_admin], description: 'AI field: read-only except GABAY admin and system' })
+// Phase 7b: set by the decision rule only, so review-time stats can't be edited by hand
+Acl({ $id: Now.ID['acl_case_decided_on_write'], type: 'record', table: T_CASE, field: 'decided_on', operation: 'write', roles: [gabay_admin], description: 'Decision time: read-only except GABAY admin and system' })
 Acl({ $id: Now.ID['acl_case_ai_status_write'], type: 'record', table: T_CASE, field: 'ai_status', operation: 'write', roles: [gabay_admin], description: 'AI field: read-only except GABAY admin and system' })
 
 // ---------- Referral ----------

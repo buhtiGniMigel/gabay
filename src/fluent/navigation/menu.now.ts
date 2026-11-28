@@ -64,3 +64,53 @@ export const moduleProgramStats = Record({
         order: 900,
     },
 })
+
+// Phase 7b: one link per dashboard (Platform Analytics). Dashboard permissions decide who can open it;
+// the module roles only decide who sees the link. Sys_ids are the par_dashboard records in
+// src/fluent/dashboards/dashboards.now.ts (see src/fluent/generated/keys.ts).
+const DASHBOARD_URL = '/now/platform-analytics-workspace/dashboards/params/edit/false/sys-id/'
+
+export const moduleProgramDashboard = Record({
+    $id: Now.ID['module_dash_program'],
+    table: 'sys_app_module',
+    data: {
+        title: 'Program Overview Dashboard',
+        application: gabayMenu,
+        link_type: 'DIRECT',
+        query: `${DASHBOARD_URL}0a7a0bf273824e769119f807e0e17599`,
+        hint: 'Risk levels, new cases, review time and referral outcomes per program (counts only)',
+        roles: ['x_2252533_gabay.program_head', 'x_2252533_gabay.admin'],
+        active: true,
+        order: 50,
+    },
+})
+
+export const moduleAdviserDashboard = Record({
+    $id: Now.ID['module_dash_adviser'],
+    table: 'sys_app_module',
+    data: {
+        title: 'My Caseload Dashboard',
+        application: gabayMenu,
+        link_type: 'DIRECT',
+        query: `${DASHBOARD_URL}6414e4b77fb048579ed2548193f36abd`,
+        hint: 'Your open cases, follow-ups past due and advisees whose trend is declining',
+        roles: ['x_2252533_gabay.adviser', 'x_2252533_gabay.admin'],
+        active: true,
+        order: 60,
+    },
+})
+
+export const moduleAiDashboard = Record({
+    $id: Now.ID['module_dash_ai'],
+    table: 'sys_app_module',
+    data: {
+        title: 'AI Governance Dashboard',
+        application: gabayMenu,
+        link_type: 'DIRECT',
+        query: `${DASHBOARD_URL}78329dbbfdfc485d8a4fef2d8c1b18af`,
+        hint: 'AI calls per day, adviser actions on AI drafts, fallback rate and response time',
+        roles: ['x_2252533_gabay.admin'],
+        active: true,
+        order: 70,
+    },
+})

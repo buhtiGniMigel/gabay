@@ -4,13 +4,23 @@ Phase 7 makes GABAY presentable to each audience. It is split into four parts, o
 Build only the part the prompt asks for. The design source is docs/plan.md ("Dashboards", "Service
 Portal", "Adviser Workspace").
 
-Status: **7a done** (2026-11-28). 7b, 7c, 7d not started.
+Status: **7a done**, **7b done** (2026-11-28). 7c, 7d not started.
 
 Ground rules for every part:
 - Fake data only. Program heads never see a student name, ID or case.
 - Stop and ask before: global scope, deleting data, real email, more than 10 Gemini calls.
 - If Fluent cannot build something (dashboards, UI Builder, portal pages), say so and give
   click-by-click PDI steps instead.
+
+## Design brief (all of Phase 7)
+
+- ServiceNow's native look. No gradients, glow, or glassmorphism.
+- One accent color (blue, `alert--info` #0079CC and its tints). Red / orange / yellow only for risk
+  levels (high / medium / low).
+- No sparkle icons or "AI-powered" badges.
+- Chart titles state the finding, not the metric name; the metric goes in the chart description.
+  Sorted bars over pies. Max 4 charts per dashboard (a single number tile or a record list is not a chart).
+- Plain, human copy. Helpful empty states that say why it is empty and what fills it.
 
 ---
 
@@ -34,7 +44,41 @@ either a `decided_on` field on the case or reading `task_sla`, which needs a cro
 heads see all programs (one test program head); per-program filtering would need a program field on
 the user or group.
 
-## 7b. Dashboards (Platform Analytics; likely UI steps, not Fluent)
+## 7b. Dashboards (DONE, built in Fluent)
+
+Fluent SDK 4.14.3 has a `Dashboard` API (par_dashboard), so all three dashboards are code in
+`src/fluent/dashboards/dashboards.now.ts`, with a GABAY menu link each. No UI steps needed.
+
+Data changes made for 7b:
+- At-Risk Case **Decided on** (`decided_on`): set by the "Validate adviser decision" rule the first time
+  the adviser records any decision. Kept if the case later goes back to the adviser. Admin-only write.
+- Program Stats: `cases_reviewed`, `median_review_days` (case opened -> Decided on, all reviewed cases)
+  and `is_latest` (true only on each program's newest row; dashboards read `is_latest=true`).
+- Student **Latest snapshot** (`latest_snapshot`): kept current by the risk scan, so the adviser
+  dashboard can filter "latest trend is declining". Hidden from counselors.
+- Fixed in ProgramStats: `addQuery('sent_on', 'ISNOTEMPTY')` matched nothing (two-argument form means
+  "equals the text ISNOTEMPTY"), so referral counts and outcomes were always 0. Now `addNotNullQuery`.
+- `scripts/backfill-phase7b.js`: one-time fill of Decided on (from the case audit history) and Latest
+  snapshot. Re-runnable.
+
+**Before the demo, re-read every finding-style title** against the data (titles were written on
+2026-11-28 from 60 students, 25 cases, 1 decision, 1 referral, 30 AI calls on one day):
+| Dashboard | Title | True while |
+| --- | --- | --- |
+| Program overview | About a third of students in each program are high risk | high / active is about 1/3 per program |
+| Program overview | Every program opened new cases this week | every program has cases_opened_7d > 0 |
+| Program overview | Advisers have reviewed only a few cases so far | cases_reviewed is small |
+| Program overview | The only referral closed so far was resolved | exactly one outcome, resolved |
+| AI governance | So far the AI has run on test days, not daily work | AI calls on only a few days |
+| AI governance | Most AI drafts are still waiting for an adviser to act | most AI Log rows have no user action |
+| AI governance | About 3 in 4 AI calls succeed; the rest used the template or failed | success is about 75% |
+| AI governance | Successful AI calls answer in a few seconds | avg latency of successes under about 5 s |
+
+Found in 7b, NOT fixed (outside 7b, needs a decision): the same two-argument `ISNOTEMPTY` bug in
+`src/server/security/query-filters.ts` (counselor referral lookup, so counselors may see no referrals
+through the query rule) and `scripts/reset-demo.js` (full reset without a student matches no cases).
+
+Original 7b brief:
 
 1. **Program chair** (role program_head), from Program Stats only:
    students by risk level per program (latest stat_date), cases opened per week (cases_opened_7d over

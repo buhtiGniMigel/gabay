@@ -33,6 +33,11 @@ GabayLifecycle.prototype = {
         if (before === 'dismissed' && now !== 'dismissed') {
             return 'This case was dismissed and is closed. A new risk scan will open a new case if needed.';
         }
+        // First decision of any kind = the adviser reviewed the case. Kept if the case later goes back
+        // to the adviser (needs info, then a new note), so the stat measures time to FIRST review.
+        if (!before && now && !current.getValue('decided_on')) {
+            current.setValue('decided_on', new GlideDateTime().getValue());
+        }
         if (now === 'confirmed') {
             var svc = current.selected_service.getRefRecord();
             if (!svc.isValidRecord() || svc.getValue('active') !== '1') {
