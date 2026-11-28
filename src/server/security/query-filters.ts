@@ -188,5 +188,7 @@ export function filterCaseNote(current: GlideRecord): void {
     const c: Condition[] = []
     if (isAdviser()) c.push(['at_risk_case.student.adviser', '=', gs.getUserID()])
     if (isCounselor()) c.push(['sys_id', 'IN', idList(counselorSharedNoteIds())])
+    // Portal: a student or faculty member's own concern added to a case that was already open
+    if (isFaculty() || isStudent()) c.push(['author', '=', gs.getUserID()])
     applyOr(current, c)
 }

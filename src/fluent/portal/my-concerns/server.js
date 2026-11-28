@@ -19,13 +19,33 @@
     c.orderByDesc('opened_at');
     c.setLimit(25);
     c.query();
-    while (c.next()) {
-        var open = c.getValue('active') === '1' || c.getValue('active') === 'true';
+    while (c.next()) add(c, c.getValue('concern_category'), c.getValue('opened_at'));
+
+    // Concerns added to a student's case that was already open (one open case per student):
+    // the faculty member's own Case Notes with source = faculty. Only the case's student and
+    // open/closed flag are read.
+    var n = new GlideRecord(P + 'case_note');
+    n.addQuery('author', gs.getUserID());
+    n.addQuery('source', 'faculty');
+    n.orderByDesc('sys_created_on');
+    n.setLimit(25);
+    n.query();
+    while (n.next()) {
+        var nc = new GlideRecord(P + 'at_risk_case');
+        nc.setWorkflow(false); // the case was not opened by this faculty member
+        if (nc.get(n.getValue('at_risk_case'))) add(nc, n.getValue('concern_category'), n.getValue('sys_created_on'));
+    }
+    data.concerns.sort(function (a, b) { return a.at < b.at ? 1 : -1; });
+    data.concerns = data.concerns.slice(0, 25);
+
+    function add(caseGr, category, when) {
+        var open = caseGr.getValue('active') === '1' || caseGr.getValue('active') === 'true';
         data.concerns.push({
-            student: c.student.user.getDisplayValue() || c.student.getDisplayValue(),
-            studentId: c.student.student_id.toString(),
-            topic: TOPIC[c.getValue('concern_category')] || 'Concern',
-            sent: new GlideDateTime(c.getValue('opened_at')).getLocalDate().getByFormat('MMM d, yyyy'),
+            at: when,
+            student: caseGr.student.user.getDisplayValue() || caseGr.student.getDisplayValue(),
+            studentId: caseGr.student.student_id.toString(),
+            topic: TOPIC[category] || 'Concern',
+            sent: new GlideDateTime(when).getLocalDate().getByFormat('MMM d, yyyy'),
             status: open ? 'With the adviser' : 'Closed',
             open: open,
         });

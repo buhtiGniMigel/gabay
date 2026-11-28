@@ -54,4 +54,22 @@
     fc.addQuery('source', 'faculty');
     fc.query();
     gs.info('Test Faculty: concerns raised so far = ' + fc.getRowCount());
+
+    // --- One open case per student: what a portal submission would do (lookup only, no writes) ---
+    var portal = new x_2252533_gabay.GabayPortal();
+    var noCase = '';
+    var st = new GlideRecord(P + 'student');
+    st.addQuery('active', true);
+    st.orderBy('student_id');
+    st.query();
+    while (st.next() && !noCase) { if (!portal.findOpenCase(st.getUniqueValue())) noCase = st.getUniqueValue(); }
+    var checks = [s.getUniqueValue(), noCase];
+    for (var i = 0; i < checks.length; i++) {
+        if (!checks[i]) continue;
+        var who = new GlideRecord(P + 'student');
+        who.get(checks[i]);
+        var open = portal.findOpenCase(checks[i]);
+        gs.info('Portal submission for ' + who.getValue('student_id') + ' would ' +
+            (open ? 'ATTACH to open case ' + open.getValue('number') + ' (source ' + open.getValue('source') + ')' : 'open a NEW case'));
+    }
 })();

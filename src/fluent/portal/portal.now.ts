@@ -1,6 +1,7 @@
 import '@servicenow/sdk/global'
 import {
     Record,
+    ScriptInclude,
     CatalogItemRecordProducer,
     SelectBoxVariable,
     MultiLineTextVariable,
@@ -19,6 +20,17 @@ import { student, faculty, gabay_admin } from '../security/roles.now'
 // Baseline instance records (queried on dev392788, 2026-11-28)
 const SERVICE_CATALOG = 'e0d08b13c3330100c8b837659bba8fb4' // sc_catalog "Service Catalog"
 const SC_CAT_ITEM_WIDGET = '3c29786e87133200e0ef0cf888cb0bdf' // sp_widget "SC Catalog Item" (widget-sc-cat-item-v2)
+
+// One open case per student: the producers call this to add a submission to an open case.
+ScriptInclude({
+    $id: Now.ID['si_gabay_portal'],
+    name: 'GabayPortal',
+    apiName: 'x_2252533_gabay.GabayPortal',
+    accessibleFrom: 'package_private',
+    active: true,
+    description: 'Portal intake: adds a faculty concern or self-referral to the student\'s open case instead of opening a second one.',
+    script: Now.include('../../server/portal/GabayPortal.server.js'),
+})
 
 // ---------- who may see each form (user criteria; GABAY admin included for testing) ----------
 export const ucStudents = Record({

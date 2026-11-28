@@ -114,8 +114,13 @@ Fluent 4.14.3 has SPPage, SPWidget and CatalogItemRecordProducer, so everything 
   classes, and field ACLs on student_id / user / section for the lookup. No case or referral ACLs for
   students or faculty: the widgets read server-side and show only whitelisted fields.
 - Each portal case gets an AI summary like any new case: 1 Gemini call if the student has AI consent.
-- Open decision: the nightly scan updates the student's NEWEST active case, which may now be a portal case;
-  an older scan case for the same student then stops being updated. Merge into one case, or keep separate?
+- One open case per student (decided 2026-11-28): if the student already has an open case, a portal
+  submission is added to it as an adviser-only Case Note (Portal source, Concern category), the new source is
+  listed in the case's **Also raised by**, a work note is added, and a needs-info case goes back to Open. No
+  second case, so no extra AI call. Script include `GabayPortal`; the portal message is the same either way.
+  The nightly scan already updates the one open case, so scan and portal now agree.
+- Urgent-help note on both intro pages: 911, all NCMH lines, Tawag Paglaum-Centro Bisaya and the guidance
+  office (both placeholders until filled in the page intro instance options in Portal Designer).
 
 Original 7c brief:
 

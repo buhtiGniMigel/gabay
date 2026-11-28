@@ -71,15 +71,41 @@
         c.setLimit(10);
         c.query();
         while (c.next()) {
-            var open = c.getValue('active') === '1' || c.getValue('active') === 'true';
-            data.requests.push({
-                topic: TOPIC[c.getValue('concern_category')] || 'Support request',
-                sent: day(c.getValue('opened_at')),
-                status: open ? 'Received' : 'Closed',
-                note: open ? 'Your adviser will reach out to you soon.' : 'Your adviser has followed up on this request.',
-            });
+            addRequest(c.getValue('concern_category'), c.getValue('opened_at'), isActive(c));
         }
+
+        // Requests added to a case that was already open (one open case per student): the student's
+        // own Case Notes with source = self. Only the case's open/closed flag is read for the status.
+        var n = new GlideRecord(P + 'case_note');
+        n.addQuery('author', me);
+        n.addQuery('source', 'self');
+        n.orderByDesc('sys_created_on');
+        n.setLimit(10);
+        n.query();
+        while (n.next()) {
+            var nc = new GlideRecord(P + 'at_risk_case');
+            nc.setWorkflow(false); // the case may not be one the student opened; read its active flag only
+            var caseOpen = nc.get(n.getValue('at_risk_case')) && isActive(nc);
+            addRequest(n.getValue('concern_category'), n.getValue('sys_created_on'), caseOpen);
+        }
+        data.requests.sort(function (a, b) { return a.at < b.at ? 1 : -1; });
+        data.requests = data.requests.slice(0, 10);
     }
+
+    function isActive(gr) {
+        return gr.getValue('active') === '1' || gr.getValue('active') === 'true';
+    }
+
+    function addRequest(category, when, open) {
+        data.requests.push({
+            at: when,
+            topic: TOPIC[category] || 'Support request',
+            sent: day(when),
+            status: open ? 'Received' : 'Closed',
+            note: open ? 'Your adviser will reach out to you soon.' : 'Your adviser has followed up on this request.',
+        });
+    }
+
 
     // Campus services anyone can use
     var svc = new GlideRecord(P + 'support_svc');

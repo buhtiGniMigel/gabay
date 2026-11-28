@@ -4,6 +4,7 @@ import {
     ReferenceColumn,
     ChoiceColumn,
     MultiLineTextColumn,
+    StringColumn,
     IntegerColumn,
     DateTimeColumn,
     Form,
@@ -38,6 +39,9 @@ export const x_2252533_gabay_at_risk_case = Table({
                 self: { label: 'Self-referral', sequence: 30 },
             },
         }),
+        // Phase 7c: one open case per student. A later portal submission from a different source is
+        // added as a Case Note and its source is listed here; 'source' keeps the first one.
+        additional_sources: StringColumn({ label: 'Also raised by', maxLength: 200, readOnly: true }),
         // Phase 7c: what the portal form was about (faculty concern or self-referral). Empty for scan cases.
         concern_category: ChoiceColumn({
             label: 'Concern category',
@@ -111,6 +115,7 @@ Form({
                         { field: 'number', type: 'table_field' },
                         { field: 'student', type: 'table_field' },
                         { field: 'source', type: 'table_field' },
+                        { field: 'additional_sources', type: 'table_field' },
                         { field: 'concern_category', type: 'table_field' },
                         { field: 'risk_level', type: 'table_field' },
                         { field: 'risk_score', type: 'table_field' },

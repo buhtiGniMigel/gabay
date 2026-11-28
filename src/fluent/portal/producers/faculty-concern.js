@@ -11,6 +11,21 @@
     }
 
     var topic = producer.concern_topic.getDisplayValue() || 'Concern';
+
+    // One open case per student: add this concern to the open case instead of opening a second one.
+    // The message is the same either way, so faculty never learn whether a case already existed.
+    var portal = new x_2252533_gabay.GabayPortal();
+    var open = portal.findOpenCase(s.getUniqueValue());
+    if (open) {
+        if (portal.attach(open, 'faculty', String(producer.concern_topic), topic, producer.concern_details)) {
+            gs.addInfoMessage('Thank you. Your concern was sent to the student\'s adviser.');
+        } else {
+            gs.addErrorMessage('Sorry, your concern could not be sent. Please try again, or contact the adviser directly.');
+        }
+        producer.portal_redirect = '?id=x_2252533_gabay_raise_concern';
+        current.setAbortAction(true); // no second case
+        return;
+    }
     current.setValue('student', s.getUniqueValue());
     current.setValue('source', 'faculty');
     current.setValue('concern_category', String(producer.concern_topic));
