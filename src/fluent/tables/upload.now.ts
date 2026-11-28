@@ -80,6 +80,9 @@ export const x_2252533_gabay_upload_batch = Table({
             },
         }),
         finished_on: DateTimeColumn({ label: 'Finished on', readOnly: true }),
+        // One-time ID from scripts/run-upload.mjs: if the CLI sends the same script twice, the second copy
+        // finds this batch and does nothing (prevents two loads of one file running at the same time).
+        request_id: StringColumn({ label: 'Request ID', maxLength: 40, readOnly: true }),
     },
 })
 

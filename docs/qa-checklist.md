@@ -202,7 +202,12 @@ or ID, only the record number and a link.
 
 ## Phase 8: Uploads are the only student data
 
-Status: built 2026-11-29, **not yet verified on the PDI**. Design: docs/upload-plan.md. Sample files:
+Status: built and deployed 2026-11-29. **Verified by script** on the test term "TEST upload"
+(`scripts/run-upload.mjs`, same GabayUpload code as the portal): 8.3, 8.4, 8.5 (wording for a known
+student: "GBY-0031 is not on the roster for CS 211 CS-2A ..."), 8.6, 8.7, 8.8 (with an .xlsx file using
+real Excel date cells), the background event path (UPB0001014), instructors = uploader, submitted_on
+stored as UTC (21:47 Manila = 13:47 UTC). Portal UI checks (8.1, 8.2, 8.11) and 8.9, 8.10, 8.12, 8.13 are
+still to do. Design: docs/upload-plan.md. Sample files:
 `docs/samples/` (60 fake students, made by `node scripts/make-samples.mjs`). Test Faculty owns IT-2A,
 **Test Faculty B** (`gabay.faculty.b`) owns CS-2A.
 

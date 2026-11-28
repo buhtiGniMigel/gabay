@@ -79,7 +79,14 @@ GabayUpload.prototype = {
         if (base64.length * 0.75 > this.MAX_FILE_BYTES) return { ok: false, error: 'The file is larger than 5 MB. Split it by section.' };
 
         var b = new GlideRecord(this.P + 'upload_batch');
+        if (options.requestId) {
+            if (b.get('request_id', options.requestId)) {
+                return { ok: true, duplicate: true, batchId: b.getUniqueValue(), number: b.getValue('number') };
+            }
+            b = new GlideRecord(this.P + 'upload_batch');
+        }
         b.initialize();
+        if (options.requestId) b.setValue('request_id', String(options.requestId).substring(0, 40));
         b.setValue('upload_type', type);
         b.setValue('term', term);
         b.setValue('status', 'processing');

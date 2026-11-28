@@ -10919,6 +10919,15 @@ declare global {
                     },
                     {
                         table: 'sys_documentation'
+                        id: '94e735c1ca044f2d9a5ccbef388b86be'
+                        key: {
+                            name: 'x_2252533_gabay_upload_batch'
+                            element: 'request_id'
+                            language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
                         id: '94fec1d3adca4beca204ef7bf949e390'
                         key: {
                             name: 'x_2252533_gabay_program_stat'
@@ -16784,6 +16793,14 @@ declare global {
                             }
                             element: 'line'
                             position: '1'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: 'ed195c8dd31e4dcab541953a13980e2a'
+                        key: {
+                            name: 'x_2252533_gabay_upload_batch'
+                            element: 'request_id'
                         }
                     },
                     {
