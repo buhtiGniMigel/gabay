@@ -38,6 +38,7 @@ for (var i = 0; i < GRANTS.length; i++) {
     link.initialize();
     link.setValue('user', userId);
     link.setValue('role', roleId);
-    link.insert();
-    gs.info('granted ' + userName + ' -> ' + roleName);
+    var id = link.insert();
+    gs.info(id ? 'granted ' + userName + ' -> ' + roleName
+        : 'GRANT FAILED ' + userName + ' -> ' + roleName + ': ' + (link.getLastErrorMessage() || 'no error message'));
 }

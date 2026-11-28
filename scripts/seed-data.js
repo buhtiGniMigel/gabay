@@ -63,21 +63,33 @@ function deleteIn(table, field, ids) {
     var n = gr.getRowCount();
     gr.setWorkflow(false);
     gr.deleteMultiple();
+    var left = new GlideAggregate(table);
+    left.addQuery(field, 'IN', ids.join(','));
+    left.addAggregate('COUNT');
+    left.query();
+    var remaining = left.next() ? parseInt(left.getAggregate('COUNT'), 10) : 0;
+    if (remaining) throw new Error('delete from ' + table + ' left ' + remaining + ' row(s); seed aborted');
     return n;
+}
+// insert()/update() return the sys_id, or null when the write is blocked. Stop at the first failure
+// instead of reporting a seed that did not land (re-running clears the partial seed first).
+function mustWrite(id, table, gr) {
+    if (!id) throw new Error('write to ' + table + ' failed: ' + (gr.getLastErrorMessage() || 'no error message') + '; seed aborted');
+    return id;
 }
 function insert(table, values) {
     var gr = new GlideRecord(P + table);
     gr.initialize();
     gr.setWorkflow(false);
     for (var f in values) gr.setValue(f, values[f]);
-    return gr.insert();
+    return mustWrite(gr.insert(), P + table, gr);
 }
 function upsert(table, keyField, keyValue, values) {
     var gr = new GlideRecord(table);
     var exists = gr.get(keyField, keyValue);
     if (!exists) { gr.initialize(); gr.setValue(keyField, keyValue); }
     for (var f in values) gr.setValue(f, values[f]);
-    return exists ? gr.update() : gr.insert();
+    return mustWrite(exists ? gr.update() : gr.insert(), table, gr);
 }
 function userId(userName) {
     var u = new GlideRecord('sys_user');
@@ -110,34 +122,34 @@ gs.info('CLEARED previous seed: ' + JSON.stringify(cleared));
 var SERVICES = [
     ['Peer Tutoring', 'Learning Resource Center',
         'One-on-one or small-group tutoring by trained senior students in programming, math and general education courses.',
-        'All enrolled students. Referral or walk-in.', 'LRC, 2nd floor Library Â· tutoring@example.edu'],
+        'All enrolled students. Referral or walk-in.', 'LRC, 2nd floor Library Ãƒâ€šÃ‚Â· tutoring@example.edu'],
     ['Guidance and Counseling', 'Guidance Office',
         'Individual counseling for personal, family, emotional and adjustment concerns by licensed guidance counselors.',
-        'All enrolled students. Confidential.', 'Guidance Office, Student Center Â· guidance@example.edu'],
+        'All enrolled students. Confidential.', 'Guidance Office, Student Center Ãƒâ€šÃ‚Â· guidance@example.edu'],
     ['Academic Advising', 'Office of the Program Chair',
         'Help with study load, subject sequencing, retention status, shifting and leave-of-absence options.',
-        'All enrolled students.', 'College of Computing Studies Â· advising@example.edu'],
+        'All enrolled students.', 'College of Computing Studies Ãƒâ€šÃ‚Â· advising@example.edu'],
     ['Study Skills Workshop', 'Learning Resource Center',
         'Short workshops on time management, note-taking, exam preparation and avoiding procrastination.',
-        'All enrolled students. Scheduled every two weeks.', 'LRC Â· workshops@example.edu'],
+        'All enrolled students. Scheduled every two weeks.', 'LRC Ãƒâ€šÃ‚Â· workshops@example.edu'],
     ['Writing Center', 'Learning Resource Center',
         'Feedback on essays, reports and technical documentation; help with citation and academic integrity.',
-        'All enrolled students. Book a 30-minute slot.', 'LRC Â· writing@example.edu'],
+        'All enrolled students. Book a 30-minute slot.', 'LRC Ãƒâ€šÃ‚Â· writing@example.edu'],
     ['Mental Health and Wellness', 'University Wellness Center',
         'Psychological first aid, wellness check-ins and referral to a partner psychologist when needed.',
-        'All enrolled students. Urgent cases seen the same day.', 'Wellness Center Â· wellness@example.edu'],
+        'All enrolled students. Urgent cases seen the same day.', 'Wellness Center Ãƒâ€šÃ‚Â· wellness@example.edu'],
     ['Financial Aid and Scholarships', 'Office of Student Financial Assistance',
         'Emergency grants, tuition installment plans, scholarship and student assistantship applications.',
-        'Students with financial difficulty. Requires an interview.', 'OSFA, Admin Building Â· osfa@example.edu'],
+        'Students with financial difficulty. Requires an interview.', 'OSFA, Admin Building Ãƒâ€šÃ‚Â· osfa@example.edu'],
     ['University Health Services', 'University Clinic',
         'Medical consultation, medical certificates for excused absences, and referral to partner hospitals.',
-        'All enrolled students.', 'University Clinic Â· clinic@example.edu'],
+        'All enrolled students.', 'University Clinic Ãƒâ€šÃ‚Â· clinic@example.edu'],
     ['Student Accessibility Services', 'Office of Student Affairs',
         'Reasonable accommodations for students with disabilities or long-term health conditions.',
-        'Students with documented needs.', 'OSA Â· accessibility@example.edu'],
+        'Students with documented needs.', 'OSA Ãƒâ€šÃ‚Â· accessibility@example.edu'],
     ['Programming Lab Mentoring', 'College of Computing Studies',
         'Open lab hours with faculty mentors for programming exercises, lab activities and project debugging.',
-        'Computing students (BSIT, BSCS).', 'CCS Lab 3 Â· labmentor@example.edu'],
+        'Computing students (BSIT, BSCS).', 'CCS Lab 3 Ãƒâ€šÃ‚Â· labmentor@example.edu'],
 ];
 for (var s = 0; s < SERVICES.length; s++) {
     upsert(P + 'support_svc', 'name', SERVICES[s][0], {
@@ -213,6 +225,7 @@ var seq = 0;
 for (var r = 0; r < ROSTERS.length; r++) {
     var R = ROSTERS[r];
     var adviser = userId(R.adviser);
+    if (!adviser) throw new Error('adviser user ' + R.adviser + ' not found; seed aborted');
     var patterns = [];
     for (var k in R.mix) for (var c = 0; c < R.mix[k]; c++) patterns.push(k);
     shuffle(patterns);
@@ -228,6 +241,7 @@ for (var r = 0; r < ROSTERS.length; r++) {
         if (isJuan) {
             first = 'Juan'; last = 'Dela Cruz';
             uid = userId('gabay.student.juan');
+            if (!uid) throw new Error('user gabay.student.juan not found; seed aborted');
         } else {
             do { first = pick(FIRST); last = pick(LAST); } while (usedNames[first + '|' + last]);
             usedNames[first + '|' + last] = true;
@@ -244,7 +258,7 @@ for (var r = 0; r < ROSTERS.length; r++) {
                 link.query();
                 if (!link.hasNext()) {
                     link.initialize(); link.setValue('user', uid); link.setValue('role', studentRole.getUniqueValue());
-                    link.insert();
+                    mustWrite(link.insert(), 'sys_user_has_role', link);
                 }
             }
         }

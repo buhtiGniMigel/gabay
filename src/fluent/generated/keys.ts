@@ -465,6 +465,10 @@ declare global {
                         table: 'sys_module'
                         id: '740619522d0a4e3bb3499fc3beba0e46'
                     }
+                    br_case_ai_on_insert: {
+                        table: 'sys_script'
+                        id: '1c046505bc24450aa52fa8a7c8c54e2c'
+                    }
                     br_query_assessment: {
                         table: 'sys_script'
                         id: '2460e5bb453f43c38c3455d496241d1d'
@@ -497,6 +501,10 @@ declare global {
                         table: 'sys_script'
                         id: '071be2552f9140a491e75966f66316ba'
                     }
+                    job_ai_queue_worker: {
+                        table: 'sysauto_script'
+                        id: 'de7ae8085c41486a8fc916c260055e8c'
+                    }
                     job_nightly_risk_scan: {
                         table: 'sysauto_script'
                         id: '78ba3fce8ac04f30b0c00b8f47762e0d'
@@ -505,9 +513,41 @@ declare global {
                         table: 'sys_module'
                         id: 'e62781b8baa54d89ab62c5abe82ca5af'
                     }
+                    prop_gemini_api_revision: {
+                        table: 'sys_properties'
+                        id: '1115a32a71aa4a2786b3551e2915a955'
+                    }
+                    prop_gemini_endpoint: {
+                        table: 'sys_properties'
+                        id: 'f3bff511b71141c59805d9e454312de0'
+                    }
+                    prop_gemini_max_tokens: {
+                        table: 'sys_properties'
+                        id: '264edf28b04e444d88c49565c621c1f1'
+                    }
+                    prop_gemini_model: {
+                        table: 'sys_properties'
+                        id: 'caf2390d336f4597b66d257dc3ae6060'
+                    }
+                    prop_gemini_thinking: {
+                        table: 'sys_properties'
+                        id: '98bdf59749984714b66fa3c6f76a0940'
+                    }
+                    prop_gemini_timeout: {
+                        table: 'sys_properties'
+                        id: '2010a177399d4b6d946e836e90a120d0'
+                    }
+                    si_gabay_ai: {
+                        table: 'sys_script_include'
+                        id: '71bafac6b7584331807a905396226524'
+                    }
                     si_risk_scoring_engine: {
                         table: 'sys_script_include'
                         id: '096284042abf4bc1b81b01adde1dca48'
+                    }
+                    src_server_ai_GabayAI_server_js: {
+                        table: 'sys_module'
+                        id: '15158045d0824829a3507b6662b3c481'
                     }
                     src_server_risk_RiskScoringEngine_server_js: {
                         table: 'sys_module'
@@ -516,6 +556,10 @@ declare global {
                     'src_server_security_query-filters_ts': {
                         table: 'sys_module'
                         id: 'b982a3259d35416ea0b7b5f7212e2dc8'
+                    }
+                    ua_generate_ai_summary: {
+                        table: 'sys_ui_action'
+                        id: 'ae61536929b444e68594cac725ee22d9'
                     }
                     ua_run_risk_scan_now: {
                         table: 'sys_ui_action'
@@ -6286,6 +6330,19 @@ declare global {
                             value: 'note_extraction'
                             language: 'en'
                             dependent_value: 'NULL'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_action_role'
+                        id: 'b81fd0f988fd4a108d468955670bb3e3'
+                        key: {
+                            sys_ui_action: 'ae61536929b444e68594cac725ee22d9'
+                            sys_user_role: {
+                                id: 'afeb4e450029472f86f00ffcdd653cb7'
+                                key: {
+                                    name: 'x_2252533_gabay.admin'
+                                }
+                            }
                         }
                     },
                     {

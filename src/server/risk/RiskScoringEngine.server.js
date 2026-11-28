@@ -49,7 +49,7 @@ RiskScoringEngine.prototype = {
             asOf: asOf, term: this.term, dryRun: dryRun, students: 0,
             low: 0, medium: 0, high: 0,
             snapshotsCreated: 0, snapshotsUpdated: 0,
-            casesCreated: 0, casesUpdated: 0, results: [],
+            casesCreated: 0, casesUpdated: 0, failures: 0, results: [],
         };
 
         for (var id in this.data.students) {
@@ -66,17 +66,26 @@ RiskScoringEngine.prototype = {
             if (dryRun) continue;
 
             var snap = this._saveSnapshot(s, asOf, ind, res);
+            if (!snap.id) {
+                summary.failures++;
+                gs.error('GABAY risk scan: snapshot write failed for ' + s.student_id);
+                continue; // never open a case without its snapshot
+            }
             summary[snap.created ? 'snapshotsCreated' : 'snapshotsUpdated']++;
             if (createCases) {
                 var c = this._syncCase(s, snap.id, asOf, ind, res);
                 if (c === 'created') summary.casesCreated++;
                 if (c === 'updated') summary.casesUpdated++;
+                if (c === 'failed') {
+                    summary.failures++;
+                    gs.error('GABAY risk scan: case write failed for ' + s.student_id);
+                }
             }
         }
         if (!dryRun) {
             gs.info('GABAY risk scan ' + asOf + ': ' + summary.students + ' students, high ' + summary.high +
                 ', medium ' + summary.medium + ', low ' + summary.low + '; cases created ' + summary.casesCreated +
-                ', updated ' + summary.casesUpdated);
+                ', updated ' + summary.casesUpdated + (summary.failures ? '; WRITE FAILURES ' + summary.failures : ''));
         }
         return summary;
     },
@@ -266,8 +275,8 @@ RiskScoringEngine.prototype = {
         gr.setValue('risk_score', res.score);
         gr.setValue('risk_level', res.level);
         gr.setValue('triggered_rules', res.text);
-        var id = exists ? (gr.update() && gr.getUniqueValue()) : gr.insert();
-        return { id: id, created: !exists };
+        var id = exists ? gr.update() : gr.insert(); // both return the sys_id, or null when blocked
+        return { id: id || null, created: !exists };
     },
 
     // Open case: update it. No open case and medium/high: create one, unless a case already
@@ -286,9 +295,12 @@ RiskScoringEngine.prototype = {
             if (prevSnap === snapId && prevLevel === res.level && prevScore === res.score) return 'unchanged';
             c.setValue('latest_snapshot', snapId);
             c.setValue('risk_level', res.level);
+            // Meaningful change: queue the AI summary for regeneration (AI feature #1 trigger).
+            if (prevLevel !== res.level || prevScore === null || Math.abs(prevScore - res.score) >= 10) {
+                c.setValue('ai_status', 'pending');
+            }
             c.work_notes = 'Risk scan ' + asOf + ': score ' + res.score + ' (' + res.level + ').\n' + res.text;
-            c.update();
-            return 'updated';
+            return c.update() ? 'updated' : 'failed';
         }
         if (res.level === 'low') return 'none';
 
@@ -312,8 +324,7 @@ RiskScoringEngine.prototype = {
             'Average score: ' + this._fmtPct(ind.avg_score_pct) + '\n' +
             'Missed submissions: ' + ind.missed_submissions + '\n' +
             'Trend: ' + ind.trend + '\n\nWhy it was flagged:\n' + res.text);
-        c.insert();
-        return 'created';
+        return c.insert() ? 'created' : 'failed';
     },
 
     // ------------------------------------------------------------------ helpers

@@ -24,8 +24,9 @@ for (var i = 0; i < RULES.length; i++) {
     gr.setValue('threshold', r[3]);
     gr.setValue('weight', r[4]);
     gr.setValue('active', true);
-    gr.insert();
-    gs.info('created ' + r[0] + ': ' + r[1] + ' ' + r[2] + ' ' + r[3] + ' -> +' + r[4]);
+    var id = gr.insert();
+    if (!id) { gs.info('INSERT FAILED ' + r[0] + ': ' + (gr.getLastErrorMessage() || 'no error message')); continue; }
+    gs.info('created ' + r[0] + ': ' + r[1] + ' ' + r[2] + ' ' + r[3] + ' -> +' + r[4] + ' (sys_id ' + id + ')');
 }
 
 var total = 0;

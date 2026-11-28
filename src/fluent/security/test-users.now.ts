@@ -57,8 +57,9 @@ export const studentJuan = Record({
     table: 'sys_user',
     data: {
         user_name: 'gabay.student.juan',
-        first_name: 'Test Student',
-        last_name: '(Juan)',
+        // Display name "Juan Dela Cruz" for the demo story; user_name still marks it as a test account.
+        first_name: 'Juan',
+        last_name: 'Dela Cruz',
         email: 'gabay.student.juan@example.com',
         active: true,
     },

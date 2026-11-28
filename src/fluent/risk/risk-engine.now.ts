@@ -40,6 +40,7 @@ UiAction({
 gs.addInfoMessage('Risk scan done for ' + r.students + ' students as of ' + r.asOf + ': high ' + r.high +
     ', medium ' + r.medium + ', low ' + r.low + '. Cases created: ' + r.casesCreated +
     ', updated: ' + r.casesUpdated + '.');
+if (r.failures) gs.addErrorMessage(r.failures + ' record write(s) failed; see the system log.');
 action.setRedirectURL('x_2252533_gabay_at_risk_case_list.do');`,
     order: 100,
 })

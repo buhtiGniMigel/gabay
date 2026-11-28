@@ -1,0 +1,412 @@
+// GABAY AI layer: features #1 (case evidence summary) and #2 (support recommendations) in one call.
+//
+//   new x_2252533_gabay.GabayAI().run('case_summary', caseSysId)                 // respects the rate budget
+//   new x_2252533_gabay.GabayAI().run('case_summary', caseSysId, { force: true }) // regenerate even if done
+//   new x_2252533_gabay.GabayAI().processQueue()                                 // worker: drain pending cases
+//
+// Guardrails (docs/plan.md): pseudonymized payload (case token + indicators + last 4 snapshots, no names,
+// IDs or notes), services grounded in the active Support Service list, rule-based fallback on error,
+// timeout or ai_consent = false, and an AI Log row for every attempt.
+// The API key is read from an encrypted system property and is never logged or returned.
+var GabayAI = Class.create();
+
+GabayAI.prototype = {
+    P: 'x_2252533_gabay_',
+    PROP: 'x_2252533_gabay.gemini.',
+
+    MAX_CALLS_PER_MINUTE: 8, // free tier allows 10; keep a margin
+    MAX_ATTEMPTS: 3, // rate-limited (429) attempts before falling back
+    TIMEOUT_MS_DEFAULT: 60000, // free-tier calls measured at ~27 s; override with the gemini.timeout_ms property
+    WORKER_TIME_BUDGET_MS: 45000, // stop starting new calls after 45 s so runs don't pile up
+    WORKER_MIN_AGE_SECONDS: 120, // the worker leaves brand-new cases to the async rule
+
+    initialize: function () {},
+
+    // ------------------------------------------------------------------ public
+
+    run: function (featureKey, caseId, options) {
+        if (featureKey !== 'case_summary') return { status: 'unsupported', message: 'Unknown feature ' + featureKey };
+        return this.generateCaseSummary(caseId, options || {});
+    },
+
+    // Returns { status: generated | fallback | queued | retry | skipped | missing, message }
+    generateCaseSummary: function (caseId, options) {
+        var c = new GlideRecord(this.P + 'at_risk_case');
+        if (!c.get(caseId)) return { status: 'missing', message: 'Case not found' };
+        if (!options.force && c.getValue('ai_status') !== 'pending') {
+            return { status: 'skipped', message: 'ai_status is ' + c.getValue('ai_status') };
+        }
+
+        var ctx = this._buildContext(c);
+        var prompt = this._activePrompt('case_summary');
+        var promptVersion = prompt ? prompt.version : null;
+
+        // No AI call at all: consent off, no prompt, or no key. Template only.
+        if (!ctx.consent) return this._fallback(c, ctx, promptVersion, 'fallback', 'Student has not given AI consent.');
+        if (!prompt) return this._fallback(c, ctx, null, 'fallback', 'No active AI Prompt for case_summary.');
+        var key = gs.getProperty(this.PROP + 'api_key', '');
+        if (!key) return this._fallback(c, ctx, promptVersion, 'fallback', 'Gemini API key property is empty.');
+
+        if (!options.ignoreBudget && this.callsInLastMinute() >= this.MAX_CALLS_PER_MINUTE) {
+            if (c.getValue('ai_status') !== 'pending') { c.setValue('ai_status', 'pending'); this._save(c); }
+            return { status: 'queued', message: 'Rate budget used up; the case stays pending for the queue worker.' };
+        }
+
+        var call = this._callGemini(key, prompt, ctx);
+        key = null;
+
+        if (call.httpStatus === 429 || call.httpStatus === 503) { // rate limited / model overloaded: transient
+            this._log(c, promptVersion, ctx, call.raw || call.error, call.latency, 'error');
+            if (this._errorCount(c) >= this.MAX_ATTEMPTS) {
+                return this._fallback(c, ctx, promptVersion, null, 'Gemini busy (HTTP ' + call.httpStatus + ') ' + this.MAX_ATTEMPTS + ' times.');
+            }
+            if (c.getValue('ai_status') !== 'pending') { c.setValue('ai_status', 'pending'); this._save(c); }
+            return { status: 'retry', message: 'Gemini busy (HTTP ' + call.httpStatus + '); will retry.' };
+        }
+        if (call.error) {
+            this._log(c, promptVersion, ctx, call.error + (call.raw ? '\n' + call.raw : ''), call.latency, 'error');
+            return this._fallback(c, ctx, promptVersion, null, call.error);
+        }
+
+        var parsed = this._validate(call.text, ctx);
+        if (parsed.error) {
+            this._log(c, promptVersion, ctx, parsed.error + '\n' + call.text, call.latency, 'error');
+            return this._fallback(c, ctx, promptVersion, null, parsed.error);
+        }
+
+        this._log(c, promptVersion, ctx, call.text, call.latency, 'success');
+        c.setValue('ai_summary', parsed.summary);
+        c.setValue('ai_recommendations', this._formatRecs(parsed.recommendations) +
+            (parsed.dropped.length ? '\n\n(Removed, not an active service: ' + parsed.dropped.join(', ') + ')' : ''));
+        c.setValue('ai_status', 'generated');
+        c.work_notes = 'AI summary generated (' + ctx.model + ', prompt v' + promptVersion +
+            '). AI-generated: review before use.';
+        if (!this._save(c)) return { status: 'error', message: 'AI output received but the case update failed.' };
+        return { status: 'generated', message: 'OK in ' + call.latency + ' ms' };
+    },
+
+    // Worker: process pending cases (high risk first) until the minute's budget is used.
+    processQueue: function () {
+        var done = [];
+        var cutoff = new GlideDateTime();
+        cutoff.addSeconds(-this.WORKER_MIN_AGE_SECONDS);
+        var q = new GlideRecord(this.P + 'at_risk_case');
+        q.addQuery('ai_status', 'pending');
+        q.addQuery('active', true);
+        q.addQuery('sys_created_on', '<=', cutoff.getValue());
+        q.orderBy('sys_created_on'); // oldest first within each risk level (bucketed below)
+        q.query();
+        var ids = { high: [], medium: [], low: [], '': [] };
+        while (q.next()) (ids[q.getValue('risk_level') || ''] || ids['']).push(q.getUniqueValue());
+        var queue = ids.high.concat(ids.medium, ids.low, ids['']);
+        var started = new Date().getTime();
+        for (var i = 0; i < queue.length; i++) {
+            if (new Date().getTime() - started > this.WORKER_TIME_BUDGET_MS) break; // next run continues
+            var r = this.generateCaseSummary(queue[i], {});
+            done.push(r.status);
+            if (r.status === 'queued' || r.status === 'retry') break; // budget gone or rate limited: next run
+        }
+        if (done.length) gs.info('GABAY AI worker: ' + done.length + ' processed (' + done.join(', ') + '), ' +
+            (queue.length - done.length) + ' still pending');
+        return { processed: done.length, pending: queue.length - done.length, results: done };
+    },
+
+    // Async business rule entry point: only handles a lone new case. Bulk creation (the nightly scan)
+    // is left to the throttled worker so parallel async jobs can't burst past the rate limit.
+    onCaseCreated: function (caseId) {
+        var since = new GlideDateTime();
+        since.addSeconds(-this.WORKER_MIN_AGE_SECONDS);
+        var ga = new GlideAggregate(this.P + 'at_risk_case');
+        ga.addQuery('ai_status', 'pending');
+        ga.addQuery('sys_created_on', '>=', since.getValue());
+        ga.addAggregate('COUNT');
+        ga.query();
+        var recent = ga.next() ? parseInt(ga.getAggregate('COUNT'), 10) : 0;
+        if (recent > 1) return { status: 'queued', message: recent + ' new pending cases; left to the worker.' };
+        return this.generateCaseSummary(caseId, {});
+    },
+
+    callsInLastMinute: function () {
+        var since = new GlideDateTime();
+        since.addSeconds(-60);
+        var ga = new GlideAggregate(this.P + 'ai_log');
+        ga.addQuery('sys_created_on', '>=', since.getValue());
+        ga.addQuery('status', 'IN', 'success,error'); // rows where the API was actually called
+        ga.addAggregate('COUNT');
+        ga.query();
+        return ga.next() ? parseInt(ga.getAggregate('COUNT'), 10) : 0;
+    },
+
+    // ------------------------------------------------------------------ payload
+
+    _buildContext: function (c) {
+        var student = c.student.getRefRecord();
+        var engine = new RiskScoringEngine();
+        var snap = c.latest_snapshot.getRefRecord();
+
+        var history = [];
+        var h = new GlideRecord(this.P + 'risk_snapshot');
+        h.addQuery('student', c.getValue('student'));
+        h.addQuery('term', snap.isValidRecord() ? snap.getValue('term') : engine.term);
+        h.orderByDesc('computed_on');
+        h.setLimit(4);
+        h.query();
+        while (h.next()) {
+            history.unshift({
+                week_ending: engine.localDay(h.getValue('computed_on')),
+                attendance_rate_pct: this._num(h.getValue('attendance_rate')),
+                avg_score_pct: this._num(h.getValue('avg_score_pct')),
+                missed_submissions: this._num(h.getValue('missed_submissions')),
+                trend: h.getValue('trend'),
+                risk_score: this._num(h.getValue('risk_score')),
+            });
+        }
+
+        var rules = [];
+        var text = snap.isValidRecord() ? (snap.getValue('triggered_rules') || '') : '';
+        var lines = text.split('\n');
+        for (var i = 0; i < lines.length; i++) {
+            var m = /^\+\d+\s+(.*)$/.exec(lines[i]);
+            if (m) rules.push(m[1]);
+        }
+
+        var services = [];
+        var s = new GlideRecord(this.P + 'support_svc');
+        s.addQuery('active', true);
+        s.orderBy('name');
+        s.query();
+        while (s.next()) {
+            services.push({ name: s.getValue('name'), description: s.getValue('description') || '',
+                eligibility: s.getValue('eligibility') || '' });
+        }
+
+        var payload = {
+            case_token: 'C-' + new GlideDigest().getSHA256Hex(c.getUniqueValue()).substring(0, 8).toLowerCase(),
+            term: snap.isValidRecord() ? snap.getValue('term') : engine.term,
+            as_of: snap.isValidRecord() ? engine.localDay(snap.getValue('computed_on')) : engine.today(),
+            current: snap.isValidRecord() ? {
+                attendance_rate_pct: this._num(snap.getValue('attendance_rate')),
+                avg_score_pct: this._num(snap.getValue('avg_score_pct')),
+                missed_submissions: this._num(snap.getValue('missed_submissions')),
+                trend: snap.getValue('trend'),
+                risk_score: this._num(snap.getValue('risk_score')),
+                risk_level: snap.getValue('risk_level'),
+                triggered_rules: rules,
+            } : null,
+            history: history,
+            support_services: services,
+        };
+        var consent = student.isValidRecord() && (student.getValue('ai_consent') === '1' || student.getValue('ai_consent') === 'true');
+        return {
+            payload: payload, services: services, rules: rules, consent: consent,
+            model: gs.getProperty(this.PROP + 'model', 'gemini-3.8-flash'),
+        };
+    },
+
+    _activePrompt: function (feature) {
+        var p = new GlideRecord(this.P + 'ai_prompt');
+        p.addQuery('feature', feature);
+        p.addQuery('active', true);
+        p.orderByDesc('version');
+        p.setLimit(1);
+        p.query();
+        if (!p.next()) return null;
+        return { version: parseInt(p.getValue('version'), 10), system: p.getValue('system_prompt'),
+            schema: p.getValue('output_schema') };
+    },
+
+    // ------------------------------------------------------------------ Gemini call
+
+    _callGemini: function (key, prompt, ctx) {
+        var schema;
+        try { schema = JSON.parse(prompt.schema); } catch (e) { return { error: 'Prompt output_schema is not valid JSON.' }; }
+        // Ground the service names: the model may only pick from the active list.
+        try {
+            var names = [];
+            for (var i = 0; i < ctx.services.length; i++) names.push(ctx.services[i].name);
+            schema.properties.recommendations.items.properties.service['enum'] = names;
+        } catch (e2) { /* schema without that path: validation still filters names */ }
+
+        var body = {
+            model: ctx.model,
+            system_instruction: prompt.system,
+            input: JSON.stringify(ctx.payload),
+            response_format: { type: 'text', mime_type: 'application/json', schema: schema },
+            generation_config: {
+                thinking_level: gs.getProperty(this.PROP + 'thinking_level', 'low'),
+                max_output_tokens: parseInt(gs.getProperty(this.PROP + 'max_output_tokens', '2048'), 10),
+            },
+            store: false,
+        };
+
+        var started = new Date().getTime();
+        try {
+            var rm = new sn_ws.RESTMessageV2();
+            rm.setEndpoint(gs.getProperty(this.PROP + 'endpoint',
+                'https://generativelanguage.googleapis.com/v1beta/interactions'));
+            rm.setHttpMethod('post');
+            rm.setRequestHeader('Content-Type', 'application/json');
+            rm.setRequestHeader('x-goog-api-key', key);
+            var rev = gs.getProperty(this.PROP + 'api_revision', '');
+            if (rev) rm.setRequestHeader('Api-Revision', rev);
+            rm.setHttpTimeout(parseInt(gs.getProperty(this.PROP + 'timeout_ms', String(this.TIMEOUT_MS_DEFAULT)), 10));
+            rm.setRequestBody(JSON.stringify(body));
+            var resp = rm.execute();
+            var latency = new Date().getTime() - started;
+            var code = resp.getStatusCode();
+            var raw = resp.getBody() || '';
+            if (resp.haveError() && !code) return { error: 'HTTP error: ' + resp.getErrorMessage(), latency: latency };
+            if (code === 429 || code === 503) return { httpStatus: code, raw: this._clip(raw, 2000), latency: latency, error: 'HTTP ' + code };
+            if (code < 200 || code >= 300) {
+                return { httpStatus: code, error: 'HTTP ' + code, raw: this._clip(raw, 2000), latency: latency };
+            }
+            var obj = JSON.parse(raw);
+            if (obj.status && obj.status !== 'completed') {
+                return { error: 'Interaction status ' + obj.status, raw: this._clip(raw, 2000), latency: latency };
+            }
+            var text = this._extractText(obj);
+            if (!text) return { error: 'No text in response', raw: this._clip(raw, 2000), latency: latency };
+            return { httpStatus: code, text: text, latency: latency };
+        } catch (ex) {
+            return { error: 'Call failed: ' + ex, latency: new Date().getTime() - started };
+        }
+    },
+
+    // Interactions API: steps[type=model_output].content[type=text].text
+    // (also accepts the older generateContent shape, in case the endpoint property is switched)
+    _extractText: function (obj) {
+        var out = '';
+        var steps = obj.steps || obj.outputs || [];
+        for (var i = 0; i < steps.length; i++) {
+            var st = steps[i];
+            if (st.type && st.type !== 'model_output' && st.type !== 'text') continue;
+            if (typeof st.text === 'string') out += st.text;
+            var content = st.content || [];
+            for (var j = 0; j < content.length; j++) if (content[j].type === 'text' && content[j].text) out += content[j].text;
+        }
+        if (!out && obj.candidates && obj.candidates[0] && obj.candidates[0].content) {
+            var parts = obj.candidates[0].content.parts || [];
+            for (var k = 0; k < parts.length; k++) if (parts[k].text) out += parts[k].text;
+        }
+        return out;
+    },
+
+    _validate: function (text, ctx) {
+        var obj;
+        try { obj = JSON.parse(text); } catch (e) { return { error: 'Model output is not valid JSON.' }; }
+        if (!obj || typeof obj.summary !== 'string' || obj.summary.replace(/\s/g, '').length < 20) {
+            return { error: 'Model output has no usable summary.' };
+        }
+        var active = {};
+        for (var i = 0; i < ctx.services.length; i++) active[ctx.services[i].name.toLowerCase()] = ctx.services[i].name;
+        var recs = [], dropped = [], seen = {};
+        var list = obj.recommendations instanceof Array ? obj.recommendations : [];
+        for (var j = 0; j < list.length; j++) {
+            var name = list[j] && list[j].service ? String(list[j].service).trim() : '';
+            var real = active[name.toLowerCase()];
+            if (!real) { if (name) dropped.push(name); continue; }
+            if (seen[real]) continue;
+            seen[real] = true;
+            recs.push({ service: real, reason: String(list[j].reason || '').trim() });
+            if (recs.length === 3) break;
+        }
+        if (!recs.length) recs = this._ruleRecs(ctx); // nothing valid left: use the rule mapping
+        return { summary: obj.summary.trim(), recommendations: recs, dropped: dropped };
+    },
+
+    // ------------------------------------------------------------------ fallback
+
+    // Rule-based template. logStatus: 'fallback' when no API call was made; null when an error row
+    // for the failed call was already written.
+    _fallback: function (c, ctx, promptVersion, logStatus, reason) {
+        var p = ctx.payload, cur = p.current, first = p.history.length ? p.history[0] : null;
+        var summary;
+        if (!cur) {
+            summary = 'No risk snapshot is linked to this case yet, so no indicators are available.';
+        } else {
+            summary = 'As of ' + p.as_of + ' the student\'s attendance is ' + this._pct(cur.attendance_rate_pct) +
+                (first && first.week_ending !== p.as_of ? ' (' + this._pct(first.attendance_rate_pct) + ' on ' + first.week_ending + ')' : '') +
+                ', the average score is ' + this._pct(cur.avg_score_pct) +
+                (first && first.week_ending !== p.as_of ? ' (was ' + this._pct(first.avg_score_pct) + ')' : '') +
+                ', with ' + cur.missed_submissions + ' missed submission(s) and a ' + cur.trend + ' trend. ' +
+                'Risk score ' + cur.risk_score + ' (' + cur.risk_level + ').' +
+                (ctx.rules.length ? ' Rules triggered: ' + this._ruleNames(ctx.rules).join(', ') + '.' : '');
+        }
+        var recs = this._ruleRecs(ctx);
+        if (logStatus) this._log(c, promptVersion, ctx, 'Fallback: ' + reason + '\n\n' + summary, 0, logStatus);
+        c.setValue('ai_summary', summary);
+        c.setValue('ai_recommendations', this._formatRecs(recs));
+        c.setValue('ai_status', 'fallback');
+        c.work_notes = 'Rule-based summary used (no AI): ' + reason;
+        if (!this._save(c)) return { status: 'error', message: 'Fallback built but the case update failed (' + reason + ').' };
+        return { status: 'fallback', message: reason };
+    },
+
+    // Triggered rule -> service, limited to active services.
+    _ruleRecs: function (ctx) {
+        var MAP = [
+            ['average score', 'Peer Tutoring', 'Average score is below the threshold; targeted tutoring can help recover marks.'],
+            ['missed submissions', 'Study Skills Workshop', 'Several submissions were missed; time-management support can help.'],
+            ['attendance rate', 'Academic Advising', 'Attendance is below the threshold; review study load and class schedule.'],
+            ['trend', 'Guidance and Counseling', 'Indicators are declining; a supportive check-in can surface what changed.'],
+        ];
+        var active = {};
+        for (var i = 0; i < ctx.services.length; i++) active[ctx.services[i].name] = true;
+        var recs = [];
+        for (var j = 0; j < MAP.length && recs.length < 3; j++) {
+            var hit = false;
+            for (var k = 0; k < ctx.rules.length; k++) if (ctx.rules[k].indexOf(': ' + MAP[j][0] + ' is') > -1) hit = true;
+            if (hit && active[MAP[j][1]]) recs.push({ service: MAP[j][1], reason: MAP[j][2] });
+        }
+        return recs;
+    },
+
+    _ruleNames: function (rules) {
+        var out = [];
+        for (var i = 0; i < rules.length; i++) out.push(rules[i].split(':')[0]);
+        return out;
+    },
+
+    // ------------------------------------------------------------------ log and helpers
+
+    _log: function (c, promptVersion, ctx, output, latency, status) {
+        var l = new GlideRecord(this.P + 'ai_log');
+        l.initialize();
+        l.setValue('at_risk_case', c.getUniqueValue());
+        l.setValue('feature', 'case_summary');
+        if (promptVersion) l.setValue('prompt_version', promptVersion);
+        l.setValue('redacted_input', this._clip(JSON.stringify(ctx.payload), 8000));
+        l.setValue('output', this._clip(String(output || ''), 8000));
+        l.setValue('model', status === 'fallback' ? 'rule-based template' : ctx.model);
+        l.setValue('latency_ms', latency || 0);
+        l.setValue('status', status);
+        if (!l.insert()) gs.error('GabayAI: AI Log insert failed for case ' + c.getValue('number') + ': ' + l.getLastErrorMessage());
+    },
+
+    // update() returns the sys_id on success and null when blocked; never report success without it.
+    _save: function (c) {
+        if (c.update()) return true;
+        gs.error('GabayAI: update failed for case ' + c.getValue('number') + ': ' + c.getLastErrorMessage());
+        return false;
+    },
+
+    _errorCount: function (c) {
+        var ga = new GlideAggregate(this.P + 'ai_log');
+        ga.addQuery('at_risk_case', c.getUniqueValue());
+        ga.addQuery('status', 'error');
+        ga.addAggregate('COUNT');
+        ga.query();
+        return ga.next() ? parseInt(ga.getAggregate('COUNT'), 10) : 0;
+    },
+
+    _formatRecs: function (recs) {
+        var out = [];
+        for (var i = 0; i < recs.length; i++) out.push((i + 1) + '. ' + recs[i].service + ': ' + recs[i].reason);
+        return out.length ? out.join('\n') : 'No matching active support service.';
+    },
+    _num: function (v) { return v === null || v === '' ? null : parseFloat(v); },
+    _pct: function (v) { return v === null || v === undefined ? 'n/a' : v + '%'; },
+    _clip: function (s, n) { return s.length > n ? s.substring(0, n - 3) + '...' : s; },
+
+    type: 'GabayAI',
+};

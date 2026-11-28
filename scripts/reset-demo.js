@@ -18,31 +18,45 @@ function ids(table, field, op, value) {
     while (gr.next()) out.push(gr.getUniqueValue());
     return out;
 }
-function deleteIn(table, field, list) {
-    if (!list.length) return 0;
-    var gr = new GlideRecord(P + table);
-    gr.addQuery(field, 'IN', list.join(','));
-    gr.query();
-    var n = gr.getRowCount();
-    gr.deleteMultiple();
-    return n;
+var problems = 0;
+// Count rows matching a query (used before and after each delete, so the report reflects the database).
+function count(table, apply) {
+    var ga = new GlideAggregate(P + table);
+    apply(ga);
+    ga.addAggregate('COUNT');
+    ga.query();
+    return ga.next() ? parseInt(ga.getAggregate('COUNT'), 10) : 0;
+}
+function deleteWhere(label, table, apply) {
+    var before = count(table, apply);
+    if (before) {
+        var gr = new GlideRecord(P + table);
+        apply(gr);
+        gr.query();
+        gr.deleteMultiple();
+    }
+    var after = count(table, apply);
+    if (after) problems++;
+    gs.info((after ? 'PROBLEM: ' : '') + 'deleted ' + (before - after) + ' of ' + before + ' ' + label +
+        (after ? ' (' + after + ' still there)' : ''));
 }
 
 var cases = ids('at_risk_case');
-gs.info('deleted ' + deleteIn('ai_log', 'at_risk_case', cases) + ' ai_log');
-gs.info('deleted ' + deleteIn('case_note', 'at_risk_case', cases) + ' case_note');
-gs.info('deleted ' + deleteIn('referral', 'at_risk_case', cases) + ' referral');
-gs.info('deleted ' + deleteIn('at_risk_case', 'sys_id', cases) + ' at_risk_case');
+var inCases = function (q) { q.addQuery('at_risk_case', 'IN', cases.join(',')); };
+if (cases.length) {
+    deleteWhere('ai_log', 'ai_log', inCases);
+    deleteWhere('case_note', 'case_note', inCases);
+    deleteWhere('referral', 'referral', inCases);
+}
+deleteWhere('at_risk_case', 'at_risk_case', function (q) { q.addQuery('sys_id', 'ISNOTEMPTY'); });
 
-var snaps = new GlideRecord(P + 'risk_snapshot');
-snaps.addQuery('computed_on', '>=', range[0]);
-snaps.addQuery('computed_on', '<=', range[1]);
-snaps.query();
-var nSnap = snaps.getRowCount();
-snaps.deleteMultiple();
-gs.info('deleted ' + nSnap + ' risk_snapshot dated ' + today + ' (Manila)');
+deleteWhere('risk_snapshot dated ' + today + ' (Manila)', 'risk_snapshot', function (q) {
+    q.addQuery('computed_on', '>=', range[0]);
+    q.addQuery('computed_on', '<=', range[1]);
+});
 
 var left = new GlideAggregate(P + 'risk_snapshot');
 left.addAggregate('COUNT');
 left.query();
 gs.info('kept ' + (left.next() ? left.getAggregate('COUNT') : 0) + ' older risk_snapshot (history)');
+gs.info(problems ? problems + ' PROBLEM(S): reset incomplete' : 'RESET OK');
