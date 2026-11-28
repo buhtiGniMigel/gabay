@@ -525,6 +525,10 @@ declare global {
                         table: 'sys_security_acl'
                         id: '8137270251c845258348a5a0418da346'
                     }
+                    ann_case_ai_review: {
+                        table: 'sys_ui_annotation'
+                        id: 'ae3160802d884704a972b5892d4ff5cc'
+                    }
                     bom_json: {
                         table: 'sys_module'
                         id: '740619522d0a4e3bb3499fc3beba0e46'
@@ -2670,6 +2674,28 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_ui_element'
+                        id: '1eefa5d9c80445a7922ab504cbec1ca1'
+                        key: {
+                            sys_ui_section: {
+                                id: 'e04a2bb44efb4d3db0f574d54e6481df'
+                                key: {
+                                    name: 'x_2252533_gabay_at_risk_case'
+                                    caption: 'Case'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'latest_snapshot'
+                            position: '27'
+                        }
+                    },
+                    {
                         table: 'sys_security_acl_role'
                         id: '1f352e242c5a4f4b9f98ef9e3fc3e74c'
                         key: {
@@ -3424,6 +3450,7 @@ declare global {
                     {
                         table: 'sys_ui_element'
                         id: '285901bb66d74e308aa99838fa131f1f'
+                        deleted: true
                         key: {
                             sys_ui_section: {
                                 id: 'e04a2bb44efb4d3db0f574d54e6481df'
@@ -3712,6 +3739,28 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_ui_element'
+                        id: '2cae911193e04e84b05b43aff30582eb'
+                        key: {
+                            sys_ui_section: {
+                                id: 'e04a2bb44efb4d3db0f574d54e6481df'
+                                key: {
+                                    name: 'x_2252533_gabay_at_risk_case'
+                                    caption: 'Case'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'risk_level'
+                            position: '10'
+                        }
+                    },
+                    {
                         table: 'sys_choice'
                         id: '2cb03cea32b2412ba5a1f63c1acaa32a'
                         key: {
@@ -3872,6 +3921,7 @@ declare global {
                     {
                         table: 'sys_ui_element'
                         id: '2f07bdda7ccb47dc99cc155bb30362d5'
+                        deleted: true
                         key: {
                             sys_ui_section: {
                                 id: 'e04a2bb44efb4d3db0f574d54e6481df'
@@ -4598,6 +4648,28 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_ui_element'
+                        id: '3be5fa10217a48b9b2d9f0449b2adc27'
+                        key: {
+                            sys_ui_section: {
+                                id: 'e04a2bb44efb4d3db0f574d54e6481df'
+                                key: {
+                                    name: 'x_2252533_gabay_at_risk_case'
+                                    caption: 'Case'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'priority'
+                            position: '9'
+                        }
+                    },
+                    {
                         table: 'sys_security_acl_role'
                         id: '3c3a22fea54f4e2e816a0870422ca13c'
                         key: {
@@ -4982,6 +5054,7 @@ declare global {
                     {
                         table: 'sys_ui_element'
                         id: '455980e252224a32b5fc2f5002908bfc'
+                        deleted: true
                         key: {
                             sys_ui_section: {
                                 id: 'e04a2bb44efb4d3db0f574d54e6481df'
@@ -5334,7 +5407,7 @@ declare global {
                     {
                         table: 'sys_ui_element'
                         id: '4b771ff999eb4ecdb480b7a897c4a0d6'
-                        deleted: true
+                        deleted: false
                         key: {
                             sys_ui_section: {
                                 id: 'e04a2bb44efb4d3db0f574d54e6481df'
@@ -5557,6 +5630,7 @@ declare global {
                     {
                         table: 'sys_ui_element'
                         id: '534b664fd7134c27aa8772ebbf435ede'
+                        deleted: true
                         key: {
                             sys_ui_section: {
                                 id: 'e04a2bb44efb4d3db0f574d54e6481df'
@@ -5642,6 +5716,7 @@ declare global {
                     {
                         table: 'sys_ui_element'
                         id: '54ef716d554d4ad790a588c1ca4115af'
+                        deleted: true
                         key: {
                             sys_ui_section: {
                                 id: 'e04a2bb44efb4d3db0f574d54e6481df'
@@ -5747,6 +5822,7 @@ declare global {
                     {
                         table: 'sys_ui_element'
                         id: '55e12349192f40d1b0ba574f5542e370'
+                        deleted: true
                         key: {
                             sys_ui_section: {
                                 id: 'e04a2bb44efb4d3db0f574d54e6481df'
@@ -6247,6 +6323,7 @@ declare global {
                     {
                         table: 'sys_ui_element'
                         id: '5fde19424abd4a4497ac03e4fab29bb3'
+                        deleted: true
                         key: {
                             sys_ui_section: {
                                 id: 'e04a2bb44efb4d3db0f574d54e6481df'
@@ -6277,6 +6354,7 @@ declare global {
                     {
                         table: 'sys_ui_element'
                         id: '6019354325294adda01ac2967d020c8d'
+                        deleted: true
                         key: {
                             sys_ui_section: {
                                 id: 'e04a2bb44efb4d3db0f574d54e6481df'
@@ -6299,6 +6377,7 @@ declare global {
                     {
                         table: 'sys_ui_element'
                         id: '607a58bf0ff0414788496211491d6165'
+                        deleted: true
                         key: {
                             sys_ui_section: {
                                 id: 'e04a2bb44efb4d3db0f574d54e6481df'
@@ -6381,6 +6460,28 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_ui_element'
+                        id: '61292b8ef37d4e6191b4b10571cd1d8a'
+                        key: {
+                            sys_ui_section: {
+                                id: 'e04a2bb44efb4d3db0f574d54e6481df'
+                                key: {
+                                    name: 'x_2252533_gabay_at_risk_case'
+                                    caption: 'Case'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'work_notes'
+                            position: '28'
+                        }
+                    },
+                    {
                         table: 'sys_documentation'
                         id: '612b719bdba24dc980f202c4d879dbe8'
                         key: {
@@ -6392,6 +6493,7 @@ declare global {
                     {
                         table: 'sys_ui_element'
                         id: '6138959647734807805a874118415e54'
+                        deleted: true
                         key: {
                             sys_ui_section: {
                                 id: 'e04a2bb44efb4d3db0f574d54e6481df'
@@ -6528,7 +6630,7 @@ declare global {
                     {
                         table: 'sys_ui_element'
                         id: '646f109f4f82459b9ce61c4889876fef'
-                        deleted: true
+                        deleted: false
                         key: {
                             sys_ui_section: {
                                 id: 'e04a2bb44efb4d3db0f574d54e6481df'
@@ -6927,6 +7029,28 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_ui_element'
+                        id: '6e76d6a3f57b40aca7398c7876e21b5c'
+                        key: {
+                            sys_ui_section: {
+                                id: 'e04a2bb44efb4d3db0f574d54e6481df'
+                                key: {
+                                    name: 'x_2252533_gabay_at_risk_case'
+                                    caption: 'Case'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'short_description'
+                            position: '13'
+                        }
+                    },
+                    {
                         table: 'sys_security_acl_role'
                         id: '6ee1ebde165b49c1bf57ad9cb5e2845c'
                         key: {
@@ -7209,6 +7333,28 @@ declare global {
                     },
                     {
                         table: 'sys_ui_element'
+                        id: '74a4c88f32954a61b43bb8900f41185f'
+                        key: {
+                            sys_ui_section: {
+                                id: 'e04a2bb44efb4d3db0f574d54e6481df'
+                                key: {
+                                    name: 'x_2252533_gabay_at_risk_case'
+                                    caption: 'Case'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'risk_score'
+                            position: '11'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
                         id: '74c021d32fa349c892a8ca78da895ce1'
                         key: {
                             sys_ui_section: {
@@ -7364,6 +7510,28 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_ui_element'
+                        id: '766add9766b942e6b705dec0e9ed4762'
+                        key: {
+                            sys_ui_section: {
+                                id: 'e04a2bb44efb4d3db0f574d54e6481df'
+                                key: {
+                                    name: 'x_2252533_gabay_at_risk_case'
+                                    caption: 'Case'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: '.end_split'
+                            position: '12'
+                        }
+                    },
+                    {
                         table: 'sys_ui_section'
                         id: '76f307c58c2b4247abed9b2e04d0e78c'
                         key: {
@@ -7497,6 +7665,28 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_ui_element'
+                        id: '79b0bc699ad84dbfa377540123dab6fd'
+                        key: {
+                            sys_ui_section: {
+                                id: 'e04a2bb44efb4d3db0f574d54e6481df'
+                                key: {
+                                    name: 'x_2252533_gabay_at_risk_case'
+                                    caption: 'Case'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: '.split'
+                            position: '21'
+                        }
+                    },
+                    {
                         table: 'sys_ui_form_section'
                         id: '79e019701a194ebb8b444155ccfc5c21'
                         key: {
@@ -7527,6 +7717,28 @@ declare global {
                                     sys_domain: 'global'
                                 }
                             }
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
+                        id: '7a11c9ff5a4e420eb63f6f7c4286fe2d'
+                        key: {
+                            sys_ui_section: {
+                                id: 'e04a2bb44efb4d3db0f574d54e6481df'
+                                key: {
+                                    name: 'x_2252533_gabay_at_risk_case'
+                                    caption: 'Case'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'adviser_comment'
+                            position: '24'
                         }
                     },
                     {
@@ -7761,6 +7973,7 @@ declare global {
                     {
                         table: 'sys_ui_element'
                         id: '7dfbeb5c06904221b47dd9b53efc758b'
+                        deleted: true
                         key: {
                             sys_ui_section: {
                                 id: 'e04a2bb44efb4d3db0f574d54e6481df'
@@ -8003,6 +8216,7 @@ declare global {
                     {
                         table: 'sys_ui_element'
                         id: '8184e1f53b2b4eb3866dc1637d2cc681'
+                        deleted: true
                         key: {
                             sys_ui_section: {
                                 id: 'e04a2bb44efb4d3db0f574d54e6481df'
@@ -8046,11 +8260,55 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_ui_element'
+                        id: '82e068d74de94b8ea5306ad4dee651c6'
+                        key: {
+                            sys_ui_section: {
+                                id: 'e04a2bb44efb4d3db0f574d54e6481df'
+                                key: {
+                                    name: 'x_2252533_gabay_at_risk_case'
+                                    caption: 'Case'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'dismissal_reason'
+                            position: '25'
+                        }
+                    },
+                    {
                         table: 'sys_dictionary'
                         id: '82e5846dc05d4866ae7182de4205ab74'
                         key: {
                             name: 'x_2252533_gabay_support_svc'
                             element: 'eligibility'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
+                        id: '84ae38bd6efb455fb1ea0e10ef699b26'
+                        key: {
+                            sys_ui_section: {
+                                id: 'e04a2bb44efb4d3db0f574d54e6481df'
+                                key: {
+                                    name: 'x_2252533_gabay_at_risk_case'
+                                    caption: 'Case'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'description'
+                            position: '26'
                         }
                     },
                     {
@@ -8364,6 +8622,7 @@ declare global {
                     {
                         table: 'sys_ui_element'
                         id: '8ad7960f4907447d97d2ef6397500973'
+                        deleted: true
                         key: {
                             sys_ui_section: {
                                 id: 'e04a2bb44efb4d3db0f574d54e6481df'
@@ -8431,6 +8690,28 @@ declare global {
                                     name: 'x_2252533_gabay.admin'
                                 }
                             }
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
+                        id: '8c37e3dbc91a40d8b23972dec5b39bb2'
+                        key: {
+                            sys_ui_section: {
+                                id: 'e04a2bb44efb4d3db0f574d54e6481df'
+                                key: {
+                                    name: 'x_2252533_gabay_at_risk_case'
+                                    caption: 'Case'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'ae3160802d884704a972b5892d4ff5cc'
+                            position: '14'
                         }
                     },
                     {
@@ -8822,6 +9103,7 @@ declare global {
                     {
                         table: 'sys_ui_element'
                         id: '96bd4ac95fa14f08b36786636ca4389c'
+                        deleted: true
                         key: {
                             sys_ui_section: {
                                 id: 'e04a2bb44efb4d3db0f574d54e6481df'
@@ -9267,7 +9549,7 @@ declare global {
                     {
                         table: 'sys_ui_element'
                         id: 'a19c325bdf7a4f44aa64c98dc5f715a4'
-                        deleted: true
+                        deleted: false
                         key: {
                             sys_ui_section: {
                                 id: 'e04a2bb44efb4d3db0f574d54e6481df'
@@ -9493,6 +9775,7 @@ declare global {
                     {
                         table: 'sys_ui_element'
                         id: 'a5475f36bf14448bb71e11253952c128'
+                        deleted: true
                         key: {
                             sys_ui_section: {
                                 id: 'e04a2bb44efb4d3db0f574d54e6481df'
@@ -9605,6 +9888,7 @@ declare global {
                     {
                         table: 'sys_ui_element'
                         id: 'a62c730eb6844b8ab69371c8262b0383'
+                        deleted: true
                         key: {
                             sys_ui_section: {
                                 id: 'e04a2bb44efb4d3db0f574d54e6481df'
@@ -10002,6 +10286,7 @@ declare global {
                     {
                         table: 'sys_ui_element'
                         id: 'b07b85033a6f4e9c801e2bf330b11256'
+                        deleted: true
                         key: {
                             sys_ui_section: {
                                 id: 'e04a2bb44efb4d3db0f574d54e6481df'
@@ -10075,6 +10360,28 @@ declare global {
                         key: {
                             name: 'x_2252533_gabay_program_stat'
                             element: 'cases_needs_info'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
+                        id: 'b251fd0d5a4241b6832d4d31952c06f8'
+                        key: {
+                            sys_ui_section: {
+                                id: 'e04a2bb44efb4d3db0f574d54e6481df'
+                                key: {
+                                    name: 'x_2252533_gabay_at_risk_case'
+                                    caption: 'Case'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'adviser_decision'
+                            position: '19'
                         }
                     },
                     {
@@ -10234,6 +10541,28 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_ui_element'
+                        id: 'b51341248f964792a62575ad9be861e1'
+                        key: {
+                            sys_ui_section: {
+                                id: 'e04a2bb44efb4d3db0f574d54e6481df'
+                                key: {
+                                    name: 'x_2252533_gabay_at_risk_case'
+                                    caption: 'Case'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'activity.xml'
+                            position: '29'
+                        }
+                    },
+                    {
                         table: 'sys_documentation'
                         id: 'b51acfdfa0284d1fb1af4de6f3963260'
                         key: {
@@ -10322,7 +10651,7 @@ declare global {
                     {
                         table: 'sys_ui_element'
                         id: 'b726cb95f2b94f4ea1e801a8e1ed500b'
-                        deleted: true
+                        deleted: false
                         key: {
                             sys_ui_section: {
                                 id: 'e04a2bb44efb4d3db0f574d54e6481df'
@@ -10714,6 +11043,28 @@ declare global {
                     },
                     {
                         table: 'sys_ui_element'
+                        id: 'bcbd78c015ff4a70ab500586b69fc6b1'
+                        key: {
+                            sys_ui_section: {
+                                id: 'e04a2bb44efb4d3db0f574d54e6481df'
+                                key: {
+                                    name: 'x_2252533_gabay_at_risk_case'
+                                    caption: 'Case'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: '.end_split'
+                            position: '23'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
                         id: 'bd5d6911192f478ebfbfd323ca834de4'
                         key: {
                             sys_ui_section: {
@@ -10787,6 +11138,7 @@ declare global {
                     {
                         table: 'sys_ui_element'
                         id: 'be564d3cea88400a962f2e16240afa3a'
+                        deleted: true
                         key: {
                             sys_ui_section: {
                                 id: 'e04a2bb44efb4d3db0f574d54e6481df'
@@ -11304,7 +11656,7 @@ declare global {
                     {
                         table: 'sys_ui_element'
                         id: 'c90a899e81984d5a98a9e4b5f74c61ed'
-                        deleted: true
+                        deleted: false
                         key: {
                             sys_ui_section: {
                                 id: 'e04a2bb44efb4d3db0f574d54e6481df'
@@ -12505,6 +12857,28 @@ declare global {
                     },
                     {
                         table: 'sys_ui_element'
+                        id: 'de8f7233f4ea4dd5af6f0f372af6bdfd'
+                        key: {
+                            sys_ui_section: {
+                                id: 'e04a2bb44efb4d3db0f574d54e6481df'
+                                key: {
+                                    name: 'x_2252533_gabay_at_risk_case'
+                                    caption: 'Case'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'ai_status'
+                            position: '15'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
                         id: 'deb0334ca39b48889f178a48457bf25a'
                         deleted: true
                         key: {
@@ -12535,6 +12909,28 @@ declare global {
                             value: 'declined'
                             language: 'en'
                             dependent_value: 'NULL'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
+                        id: 'defb7fd99e794d6fb09191b942d64d72'
+                        key: {
+                            sys_ui_section: {
+                                id: 'e04a2bb44efb4d3db0f574d54e6481df'
+                                key: {
+                                    name: 'x_2252533_gabay_at_risk_case'
+                                    caption: 'Case'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: '.begin_split'
+                            position: '18'
                         }
                     },
                     {
@@ -12688,7 +13084,7 @@ declare global {
                     {
                         table: 'sys_ui_element'
                         id: 'e130540fff654deaa087aceae997f177'
-                        deleted: true
+                        deleted: false
                         key: {
                             sys_ui_section: {
                                 id: 'e04a2bb44efb4d3db0f574d54e6481df'
@@ -12782,6 +13178,7 @@ declare global {
                     {
                         table: 'sys_ui_element'
                         id: 'e3201eead6c84d7b97e7ba36c223164e'
+                        deleted: true
                         key: {
                             sys_ui_section: {
                                 id: 'e04a2bb44efb4d3db0f574d54e6481df'
@@ -13539,6 +13936,7 @@ declare global {
                     {
                         table: 'sys_ui_element'
                         id: 'eee2f37d522f4f63a8f157261923c91d'
+                        deleted: true
                         key: {
                             sys_ui_section: {
                                 id: 'e04a2bb44efb4d3db0f574d54e6481df'
@@ -14125,6 +14523,28 @@ declare global {
                         key: {
                             name: 'x_2252533_gabay_attendance'
                             element: 'enrollment'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
+                        id: 'fa185182b4244204829000997d93ee0f'
+                        key: {
+                            sys_ui_section: {
+                                id: 'e04a2bb44efb4d3db0f574d54e6481df'
+                                key: {
+                                    name: 'x_2252533_gabay_at_risk_case'
+                                    caption: 'Case'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'decided_on'
+                            position: '22'
                         }
                     },
                     {

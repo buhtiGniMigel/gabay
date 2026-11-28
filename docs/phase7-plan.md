@@ -4,7 +4,8 @@ Phase 7 makes GABAY presentable to each audience. It is split into four parts, o
 Build only the part the prompt asks for. The design source is docs/plan.md ("Dashboards", "Service
 Portal", "Adviser Workspace").
 
-Status: **7a done**, **7b done**, **7c built** (2026-11-28; portal UI checks pending). 7d not started.
+Status: **7a done**, **7b done**, **7c built** (2026-11-28; portal UI checks pending), program overview polish done, **7d built**
+(2026-11-28; form layout check in the PDI pending).
 
 Ground rules for every part:
 - Fake data only. Program heads never see a student name, ID or case.
@@ -157,7 +158,25 @@ Original 7c brief:
    member's classes, category, description; creates a case with source = Faculty concern.
 4. ACLs / query rules so students see only their own records and faculty only concerns they raised.
 
-## 7d. Case form polish (classic form, not UI Builder)
+## 7d. Case form polish (BUILT, classic form, 2026-11-28)
+
+What was built:
+- At-Risk Case form (`src/fluent/tables/at_risk_case.now.ts`), still one section so tabbed forms cannot hide
+  the AI draft. Order: who and how urgent (number, student, source, also raised by, concern / state,
+  assigned to, priority, risk level, risk score), short description, then a blue info annotation
+  "AI-generated: review before use..." with AI status, AI summary and AI recommendations, then the decision
+  (decision, selected service, decided on, adviser comment, dismissal reason), then evidence and notes
+  (description, latest snapshot, work notes, activity).
+- `GabayAI._sign`: when a referral note comes back (AI or template), Final note gets the adviser's real
+  name (case Assigned to) and title (or "Academic adviser") added in the PDI. Any model sign-off
+  ("Sincerely,", "[Adviser Name]") at the end is dropped first. AI draft note stays exactly as returned.
+  An existing Final note is never changed, so referrals drafted before 7d are not re-signed.
+- `GabayAI._redact` also removes the adviser's name, first / last name, user name and email (whole words)
+  from free text before it goes to Gemini (the adviser comment and the case summary in the referral payload).
+- `scripts/test-referral-signature.js` (read-only, no Gemini call): 7 checks, all PASS on 2026-11-28,
+  including "no adviser identity in any referral-note AI Log input".
+
+Original 7d brief:
 
 1. Move the AI section (AI summary, AI recommendations, AI status, "AI-generated: review before use")
    near the top of the At-Risk Case form.

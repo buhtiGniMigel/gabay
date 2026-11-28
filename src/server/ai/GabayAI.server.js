@@ -219,18 +219,49 @@ GabayAI.prototype = {
     },
 
     _saveNote: function (r, note, status, workNote) {
-        r.setValue('ai_draft_note', note);
-        if (!r.getValue('final_note')) r.setValue('final_note', note); // adviser edits this before sending
+        r.setValue('ai_draft_note', note); // exactly what the AI (or the template) wrote, for the audit trail
+        // The adviser edits final_note before sending. The signature is added here, inside the PDI, after the
+        // draft is back: the adviser's name is never part of the Gemini payload (see _redact).
+        if (!r.getValue('final_note')) r.setValue('final_note', this._sign(note, r));
         r.setValue('ai_status', status);
         r.work_notes = workNote;
         if (!this._save(r)) return { status: 'error', message: 'Note built but the referral update failed.' };
         return { status: status, message: workNote };
     },
 
+    // Phase 7d: the referral note signed with the real adviser name, added locally. Drops a sign-off the
+    // model may have written ("Sincerely,", "[Adviser name]") so the note is not signed twice.
+    _sign: function (note, r) {
+        var lines = String(note || '').split('\n');
+        var closing = /^(sincerely|regards|best regards|kind regards|warm regards|warmly|respectfully|yours truly|best)\s*,?$/i;
+        var placeholder = /\[[^\]]*\]/;
+        while (lines.length) {
+            var last = lines[lines.length - 1].trim();
+            if (!last || closing.test(last) || (placeholder.test(last) && last.length < 60)) lines.pop();
+            else break;
+        }
+        var body = lines.join('\n');
+        var adviser = r.at_risk_case.assigned_to.getRefRecord();
+        if (!adviser.isValidRecord() || !adviser.getValue('name')) return body;
+        return body + '\n\n' + adviser.getValue('name') + '\n' + (adviser.getValue('title') || 'Academic adviser');
+    },
+
     // Remove the student's name, user name, email and student ID from free text before it leaves the PDI.
+    // Phase 7d: the adviser's name, user name and email too (an adviser may sign their own comment).
     _redact: function (text, c) {
         if (!text) return '';
         var out = String(text);
+        var esc0 = function (s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };
+        var adviser = c.assigned_to.getRefRecord();
+        if (adviser.isValidRecord()) {
+            var adv = [adviser.getValue('email'), adviser.getValue('user_name'), adviser.getValue('name'),
+                adviser.getValue('last_name'), adviser.getValue('first_name')];
+            adv.sort(function (a, b) { return (b || '').length - (a || '').length; }); // full name before parts
+            for (var a = 0; a < adv.length; a++) {
+                // whole words only, so a short first name never eats part of an ordinary word
+                if (adv[a] && adv[a].length >= 2) out = out.replace(new RegExp('\\b' + esc0(adv[a]) + '\\b', 'gi'), 'the adviser');
+            }
+        }
         var student = c.student.getRefRecord();
         if (!student.isValidRecord()) return out;
         var user = student.user.getRefRecord();

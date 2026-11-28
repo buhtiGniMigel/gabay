@@ -9,6 +9,7 @@ import {
     DateTimeColumn,
     Form,
     Formatter,
+    AnnotationType,
     default_view,
 } from '@servicenow/sdk/core'
 
@@ -102,6 +103,9 @@ export const x_2252533_gabay_at_risk_case = Table({
     },
 })
 
+// Phase 7d: classic form, read top to bottom in the order an adviser works a case:
+// who and how urgent -> what the AI drafted (with its review label) -> the decision -> the evidence -> notes.
+// One section on purpose: with tabbed forms turned on, a second section would hide the AI draft in a tab.
 Form({
     table: 'x_2252533_gabay_at_risk_case',
     view: default_view,
@@ -109,6 +113,7 @@ Form({
         {
             caption: 'Case',
             content: [
+                // 1. Who and how urgent
                 {
                     layout: 'two-column',
                     leftElements: [
@@ -117,29 +122,59 @@ Form({
                         { field: 'source', type: 'table_field' },
                         { field: 'additional_sources', type: 'table_field' },
                         { field: 'concern_category', type: 'table_field' },
-                        { field: 'risk_level', type: 'table_field' },
-                        { field: 'risk_score', type: 'table_field' },
-                        { field: 'priority', type: 'table_field' },
-                        { field: 'latest_snapshot', type: 'table_field' },
                     ],
                     rightElements: [
                         { field: 'state', type: 'table_field' },
                         { field: 'assigned_to', type: 'table_field' },
+                        { field: 'priority', type: 'table_field' },
+                        { field: 'risk_level', type: 'table_field' },
+                        { field: 'risk_score', type: 'table_field' },
+                    ],
+                },
+                {
+                    layout: 'one-column',
+                    elements: [{ field: 'short_description', type: 'table_field' }],
+                },
+                // 2. AI draft, near the top, with the review label right above it
+                {
+                    layout: 'one-column',
+                    elements: [
+                        {
+                            type: 'annotation',
+                            annotationId: Now.ID['ann_case_ai_review'],
+                            annotationType: AnnotationType.Info_Box_Blue,
+                            isPlainText: true,
+                            text: 'AI-generated: review before use. The summary and recommendations below were drafted from this student\'s attendance and score indicators only, with no names or IDs. Check them against the evidence further down before you decide.',
+                        },
                         { field: 'ai_status', type: 'table_field' },
+                        { field: 'ai_summary', type: 'table_field' },
+                        { field: 'ai_recommendations', type: 'table_field' },
+                    ],
+                },
+                // 3. The adviser's decision
+                {
+                    layout: 'two-column',
+                    leftElements: [
                         { field: 'adviser_decision', type: 'table_field' },
+                        { field: 'selected_service', type: 'table_field' },
+                    ],
+                    rightElements: [
                         { field: 'decided_on', type: 'table_field' },
                     ],
                 },
                 {
                     layout: 'one-column',
                     elements: [
-                        { field: 'short_description', type: 'table_field' },
-                        { field: 'description', type: 'table_field' },
-                        { field: 'ai_summary', type: 'table_field' },
-                        { field: 'ai_recommendations', type: 'table_field' },
-                        { field: 'selected_service', type: 'table_field' },
                         { field: 'adviser_comment', type: 'table_field' },
                         { field: 'dismissal_reason', type: 'table_field' },
+                    ],
+                },
+                // 4. Evidence and notes
+                {
+                    layout: 'one-column',
+                    elements: [
+                        { field: 'description', type: 'table_field' },
+                        { field: 'latest_snapshot', type: 'table_field' },
                         { field: 'work_notes', type: 'table_field' },
                     ],
                 },
