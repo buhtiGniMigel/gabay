@@ -294,10 +294,11 @@ RiskScoringEngine.prototype = {
             var prevLevel = c.getValue('risk_level');
             var priority = this.priorityFor(res.level, res.score);
             if (prevSnap === snapId && prevLevel === res.level && prevScore === res.score &&
-                c.getValue('priority') === priority) return 'unchanged';
+                c.getValue('priority') === priority && parseInt(c.getValue('risk_score'), 10) === res.score) return 'unchanged';
             c.setValue('latest_snapshot', snapId);
             c.setValue('risk_level', res.level);
             c.setValue('priority', priority);
+            c.setValue('risk_score', res.score);
             // Meaningful change: queue the AI summary for regeneration (AI feature #1 trigger).
             if (prevLevel !== res.level || prevScore === null || Math.abs(prevScore - res.score) >= 10) {
                 c.setValue('ai_status', 'pending');
@@ -319,6 +320,7 @@ RiskScoringEngine.prototype = {
         c.setValue('source', 'auto');
         c.setValue('risk_level', res.level);
         c.setValue('priority', this.priorityFor(res.level, res.score));
+        c.setValue('risk_score', res.score);
         c.setValue('ai_status', 'pending');
         if (s.adviser) c.setValue('assigned_to', s.adviser);
         c.setValue('short_description', 'Risk scan: ' + s.name + ' (' + s.student_id + ') flagged ' +

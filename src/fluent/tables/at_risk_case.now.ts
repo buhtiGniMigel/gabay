@@ -4,6 +4,7 @@ import {
     ReferenceColumn,
     ChoiceColumn,
     MultiLineTextColumn,
+    IntegerColumn,
     Form,
     Formatter,
     default_view,
@@ -45,6 +46,8 @@ export const x_2252533_gabay_at_risk_case = Table({
                 high: { label: 'High', sequence: 30 },
             },
         }),
+        // Copied from the latest snapshot by the risk scan, so lists can sort on it (Priority, then score).
+        risk_score: IntegerColumn({ label: 'Risk score', min: 0, max: 100, readOnly: true }),
         ai_summary: MultiLineTextColumn({ label: 'AI summary', maxLength: 4000 }),
         ai_recommendations: MultiLineTextColumn({ label: 'AI recommendations', maxLength: 4000 }),
         ai_status: ChoiceColumn({
@@ -93,6 +96,8 @@ Form({
                         { field: 'student', type: 'table_field' },
                         { field: 'source', type: 'table_field' },
                         { field: 'risk_level', type: 'table_field' },
+                        { field: 'risk_score', type: 'table_field' },
+                        { field: 'priority', type: 'table_field' },
                         { field: 'latest_snapshot', type: 'table_field' },
                     ],
                     rightElements: [
