@@ -341,3 +341,58 @@ SPPage({
         },
     ],
 })
+
+// ---------- Phase 8: Upload class records (faculty, admin) ----------
+export const uploadWidget = SPWidget({
+    $id: Now.ID['spw_upload'],
+    name: 'GABAY Upload class records',
+    id: 'x_2252533_gabay_upload_records',
+    description: 'Template downloads, file upload (class roster, attendance, assessments), upload status and rejected lines.',
+    serverScript: Now.include('./upload/server.js'),
+    clientScript: Now.include('./upload/client.js'),
+    htmlTemplate: Now.include('./upload/template.html'),
+    customCss: Now.include('./upload/style.scss'),
+    controllerAs: 'c',
+    hasPreview: false,
+})
+
+SPPage({
+    pageId: 'x_2252533_gabay_upload',
+    title: 'Upload class records',
+    shortDescription: 'GABAY faculty page: upload class rosters, attendance and assessments from the templates.',
+    roles: [faculty, gabay_admin],
+    containers: [
+        {
+            $id: Now.ID['spc_upload'],
+            name: 'Upload class records',
+            semanticTag: 'main',
+            order: 1,
+            rows: [
+                {
+                    $id: Now.ID['spr_upload'],
+                    order: 1,
+                    columns: [
+                        {
+                            $id: Now.ID['spcol_upload'],
+                            size: 12,
+                            order: 1,
+                            instances: [
+                                {
+                                    $id: Now.ID['spi_upload_intro'],
+                                    id: 'x_2252533_gabay_spi_upload_intro',
+                                    widget: pageIntroWidget,
+                                    order: 1,
+                                    widgetParameters: {
+                                        heading: 'Upload class records',
+                                        text: 'GABAY only knows what you upload: your class roster, attendance and assessment scores. Use the templates below. Each upload is checked line by line; you will see what was saved and the reason for any line that was not.',
+                                    },
+                                },
+                                { $id: Now.ID['spi_upload'], id: 'x_2252533_gabay_spi_upload', widget: uploadWidget, order: 2 },
+                            ],
+                        },
+                    ],
+                },
+            ],
+        },
+    ],
+})

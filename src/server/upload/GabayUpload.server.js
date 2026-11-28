@@ -525,7 +525,9 @@ GabayUpload.prototype = {
             var c = T.columns[i];
             if (!T.optional[c] && v[c] === '') missing.push(c);
         }
-        return missing.length ? 'Missing ' + missing.join(', ') + '.' : '';
+        if (missing.length) return 'Missing ' + missing.join(', ') + '.';
+        if (/^example/i.test(v.student_id)) return 'This is the template\'s example row (' + v.student_id + '). Delete it from your file.';
+        return '';
     },
 
     _reject: function (result, row, reason) {

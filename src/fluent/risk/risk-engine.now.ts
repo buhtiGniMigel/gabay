@@ -52,7 +52,31 @@ UiAction({
     order: 100,
 })
 
-// Server side of the button, callable from the browser by GABAY admins only.
+// Phase 8: rebuild weekly risk history from the uploaded dates (no cases, no AI). Same pattern as above.
+UiAction({
+    $id: Now.ID['ua_rebuild_risk_history'],
+    table: 'x_2252533_gabay_at_risk_case',
+    name: 'Rebuild risk history',
+    actionName: 'gabay_rebuild_risk_history',
+    hint: 'Recreate weekly risk snapshots from the uploaded class dates, so trends work right after an upload. Opens no cases.',
+    active: true,
+    roles: [gabay_admin],
+    list: { showBannerButton: true },
+    client: { isClient: true, isUi11Compatible: true, isUi16Compatible: true, onClick: 'gabayRebuildRiskHistory()' },
+    script: `function gabayRebuildRiskHistory() {
+    if (!confirm('Rebuild weekly risk history from the uploaded dates? This opens no cases and does not call the AI.')) return false;
+    var ga = new GlideAjax('x_2252533_gabay.GabayAjax');
+    ga.addParam('sysparm_name', 'rebuildRiskHistory');
+    ga.getXMLAnswer(function (answer) {
+        alert(answer || 'Risk history rebuilt.');
+        window.location.reload();
+    });
+    return false;
+}`,
+    order: 110,
+})
+
+// Server side of the buttons, callable from the browser by GABAY admins only.
 ScriptInclude({
     $id: Now.ID['si_gabay_ajax'],
     name: 'GabayAjax',
@@ -60,7 +84,7 @@ ScriptInclude({
     accessibleFrom: 'package_private',
     clientCallable: true,
     active: true,
-    description: 'GlideAjax entry points for GABAY UI buttons (Run risk scan now).',
+    description: 'GlideAjax entry points for GABAY UI buttons (Run risk scan now, Rebuild risk history).',
     // Inline (not a .server.js file): the SDK linter rejects `global.` in server modules, and a scoped
     // client-callable include must extend global.AbstractAjaxProcessor.
     script: `var GabayAjax = Class.create();
@@ -72,6 +96,12 @@ GabayAjax.prototype = Object.extendsObject(global.AbstractAjaxProcessor, {
         return 'Risk scan done for ' + r.students + ' students as of ' + r.asOf + ': high ' + r.high + ', medium ' +
             r.medium + ', low ' + r.low + '. Cases created: ' + r.casesCreated + ', updated: ' + r.casesUpdated + '.' +
             (r.failures ? ' WARNING: ' + r.failures + ' record write(s) failed; see the system log.' : '');
+    },
+
+    // Called by the "Rebuild risk history" list banner button (Phase 8).
+    rebuildRiskHistory: function () {
+        if (!gs.hasRole('x_2252533_gabay.admin')) return 'Only GABAY admins can rebuild risk history.';
+        return new RiskScoringEngine().rebuildHistory().message;
     },
 
     type: 'GabayAjax',

@@ -102,6 +102,91 @@ RiskScoringEngine.prototype = {
         return out;
     },
 
+    // Phase 8: weekly snapshots rebuilt from the UPLOADED dates (not from "today minus N weeks"), so trends
+    // work right after an upload. One snapshot per student for each Friday from the week of the first class
+    // or due date to the last uploaded date (never after yesterday: today's snapshot belongs to the scan).
+    // Earlier snapshots of this term are removed first, except any snapshot an At-Risk Case points at.
+    // Then the program-chair history is rebuilt too. Never creates cases and never calls the AI.
+    // Returns { weeks, first, last, deleted, kept, message }.
+    rebuildHistory: function () {
+        this.data = this._loadData();
+        var today = this._today();
+        var first = null, last = null;
+        for (var id in this.data.students) {
+            var s = this.data.students[id];
+            for (var i = 0; i < s.att.length; i++) {
+                var a = s.att[i].date;
+                if (!a || a > today) continue;
+                if (!first || a < first) first = a;
+                if (!last || a > last) last = a;
+            }
+            for (var j = 0; j < s.asm.length; j++) {
+                var due = s.asm[j].due;
+                if (!due || due > today) continue;
+                if (!first || due < first) first = due;
+                if (!last || due > last) last = due;
+            }
+        }
+        if (!first) {
+            return { weeks: 0, message: 'No uploaded attendance or assessments for ' + this.term + ' yet, so there is no history to rebuild.' };
+        }
+
+        // Fridays: the Friday of the first date's week, then every 7 days up to the last date (before today)
+        var lastDay = last < today ? last : this._addDays(today, -1);
+        var fridays = [];
+        var f = this._addDays(first, (5 - this._weekday(first) + 7) % 7);
+        while (f <= lastDay) { fridays.push(f); f = this._addDays(f, 7); }
+
+        // Remove this term's older snapshots that no case points at
+        var keep = {};
+        var c = new GlideRecord(this.P + 'at_risk_case');
+        c.addNotNullQuery('latest_snapshot');
+        c.query();
+        while (c.next()) keep[c.getValue('latest_snapshot')] = true;
+        var todayStart = this.utcRangeFor(today)[0];
+        var deleted = 0, kept = 0;
+        var old = new GlideRecord(this.P + 'risk_snapshot');
+        old.addQuery('term', this.term);
+        old.addQuery('computed_on', '<', todayStart);
+        old.query();
+        while (old.next()) {
+            if (keep[old.getUniqueValue()]) { kept++; continue; }
+            old.setWorkflow(false);
+            old.deleteRecord();
+            deleted++;
+        }
+
+        var lines = [];
+        for (var k = 0; k < fridays.length; k++) {
+            var r = this.runScan({ asOf: fridays[k], createCases: false });
+            lines.push(r.asOf + ': high ' + r.high + ', medium ' + r.medium + ', low ' + r.low);
+        }
+
+        // Latest snapshot pointers: newest remaining snapshot per student (deleted ones may have been the pointer)
+        for (var sid in this.data.students) {
+            var newest = new GlideRecord(this.P + 'risk_snapshot');
+            newest.addQuery('student', sid);
+            newest.orderByDesc('computed_on');
+            newest.setLimit(1);
+            newest.query();
+            var st = new GlideRecord(this.P + 'student');
+            if (st.get(sid)) {
+                var want = newest.next() ? newest.getUniqueValue() : '';
+                if (st.getValue('latest_snapshot') !== want) { st.setValue('latest_snapshot', want); st.update(); }
+            }
+        }
+
+        var weeksBack = Math.ceil(this._daysBetween(first, today) / 7) + 1;
+        var stats = new x_2252533_gabay.ProgramStats().backfillFromSnapshots(weeksBack);
+
+        var msg = 'Risk history rebuilt for ' + this.term + ': ' + fridays.length + ' weekly snapshot(s) per student (' +
+            (fridays[0] || '-') + ' to ' + (fridays[fridays.length - 1] || '-') + '), from uploaded dates ' + first + ' to ' + last +
+            '. Removed ' + deleted + ' older snapshot(s)' + (kept ? ', kept ' + kept + ' that cases point at' : '') +
+            '. Program history updated. Run the risk scan to add today and open cases.';
+        gs.info('GABAY rebuild history: ' + msg + '\n' + lines.join('\n') + (stats ? '\nProgram stats: ' + JSON.stringify(stats) : ''));
+        return { weeks: fridays.length, first: first, last: last, deleted: deleted, kept: kept, lines: lines, message: msg };
+    },
+
     // ------------------------------------------------------------------ data
 
     _loadRules: function () {
@@ -389,6 +474,15 @@ RiskScoringEngine.prototype = {
         var d = new Date(Date.UTC(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10)) + n * 86400000);
         var mm = d.getUTCMonth() + 1, dd = d.getUTCDate();
         return d.getUTCFullYear() + '-' + (mm < 10 ? '0' : '') + mm + '-' + (dd < 10 ? '0' : '') + dd;
+    },
+    // 0 = Sunday ... 6 = Saturday, for a 'yyyy-MM-dd' calendar date
+    _weekday: function (ymd) {
+        var p = ymd.split('-');
+        return new Date(Date.UTC(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10))).getUTCDay();
+    },
+    _daysBetween: function (a, b) {
+        var pa = a.split('-'), pb = b.split('-');
+        return Math.round((Date.UTC(+pb[0], +pb[1] - 1, +pb[2]) - Date.UTC(+pa[0], +pa[1] - 1, +pa[2])) / 86400000);
     },
     _rate: function (b) { return b.n ? 100 * b.ok / b.n : null; },
     _avg: function (arr) {

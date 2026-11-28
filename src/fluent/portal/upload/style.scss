@@ -1,0 +1,55 @@
+$gabay-accent: #0079cc;
+$gabay-accent-tint: #e5f2fa;
+$gabay-bad: #c83c36;
+
+.gabay-upload {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 8px 0 32px;
+}
+.gabay-h2 { font-size: 20px; margin: 24px 0 8px; }
+.gabay-templates {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    .btn {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        white-space: normal;
+        text-align: left;
+        flex: 1 1 220px;
+    }
+    .text-muted { font-size: 12px; }
+}
+.gabay-form { max-width: 480px; }
+.gabay-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.gabay-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+.gabay-side { display: flex; flex-direction: column; align-items: flex-end; }
+.gabay-status {
+    white-space: nowrap;
+    font-size: 12px;
+    padding: 2px 10px;
+    border-radius: 12px;
+    background: #f0f0f0;
+    color: #3a3a3a;
+}
+.gabay-status--active { background: $gabay-accent-tint; color: darken($gabay-accent, 12%); }
+.gabay-status--failed { background: #fbeaea; color: $gabay-bad; }
+.gabay-bad { color: $gabay-bad; }
+.gabay-errors { margin: 8px 0 0; font-size: 13px; }
+.gabay-empty {
+    border: 1px dashed #c9c9c9;
+    border-radius: 4px;
+    padding: 16px;
+    p:last-child { margin-bottom: 0; }
+}
+@media (max-width: 600px) {
+    .gabay-row { flex-direction: column; }
+    .gabay-side { align-items: flex-start; }
+}

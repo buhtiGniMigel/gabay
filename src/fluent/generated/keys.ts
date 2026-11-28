@@ -1039,6 +1039,10 @@ declare global {
                         table: 'sys_script_include'
                         id: '3f1e8b419fe64e8e8925c91d37abe0c3'
                     }
+                    si_gabay_templates: {
+                        table: 'sys_script_include'
+                        id: '4e8c90f4943443cd9d7cae1acebc7131'
+                    }
                     si_gabay_upload: {
                         table: 'sys_script_include'
                         id: 'cdb6910f71164c3da5e1ec863899dce4'
@@ -1067,6 +1071,10 @@ declare global {
                         table: 'sp_container'
                         id: 'e214cd57834a41c1a45752699c3c8992'
                     }
+                    spc_upload: {
+                        table: 'sp_container'
+                        id: '0b489a0eefa84287802566b60e57ffed'
+                    }
                     spcol_ask_support: {
                         table: 'sp_column'
                         id: 'f2e93b00e8d04b1c8c3884227a611e41'
@@ -1078,6 +1086,10 @@ declare global {
                     spcol_support_plan: {
                         table: 'sp_column'
                         id: 'a142a69f5c624495af79137ee6494885'
+                    }
+                    spcol_upload: {
+                        table: 'sp_column'
+                        id: '01e990c233bc4478b81271a5a5bede08'
                     }
                     spi_ask_form: {
                         table: 'sp_instance'
@@ -1103,6 +1115,14 @@ declare global {
                         table: 'sp_instance'
                         id: 'acdbcfe45c1c4ca6b3d5e1755dab2d9d'
                     }
+                    spi_upload: {
+                        table: 'sp_instance'
+                        id: 'fdf66fe4088d4fc28c1cef3ca24f83ec'
+                    }
+                    spi_upload_intro: {
+                        table: 'sp_instance'
+                        id: '724eee5b627340c79e6588ef6a2beb7a'
+                    }
                     spr_ask_support: {
                         table: 'sp_row'
                         id: '88bf4ca55cf0415aab5683c0e15739b5'
@@ -1115,6 +1135,10 @@ declare global {
                         table: 'sp_row'
                         id: 'e0a03a4e93e94e7c93929db0edc1a963'
                     }
+                    spr_upload: {
+                        table: 'sp_row'
+                        id: '6d6d970ca14e46ddbea88f08dc476dd0'
+                    }
                     spw_my_concerns: {
                         table: 'sp_widget'
                         id: '4dd01f6fc1d24ec68c9cdecfc187dd05'
@@ -1126,6 +1150,10 @@ declare global {
                     spw_support_plan: {
                         table: 'sp_widget'
                         id: '2d35f245237849a9b447a260f0d084c8'
+                    }
+                    spw_upload: {
+                        table: 'sp_widget'
+                        id: '891f3d9d103b46a080396a29973f0f35'
                     }
                     src_server_ai_GabayAI_server_js: {
                         table: 'sys_module'
@@ -1151,6 +1179,10 @@ declare global {
                         table: 'sys_module'
                         id: '18601af7ac9c4ff3a7157125ea311f4c'
                     }
+                    src_server_upload_GabayTemplates_server_js: {
+                        table: 'sys_module'
+                        id: 'dc53c203ad7745cb917d12176e349afc'
+                    }
                     src_server_upload_GabayUpload_server_js: {
                         table: 'sys_module'
                         id: 'ea1ed170071547c9b6a17a41fa603c7c'
@@ -1158,6 +1190,10 @@ declare global {
                     ua_generate_ai_summary: {
                         table: 'sys_ui_action'
                         id: 'ae61536929b444e68594cac725ee22d9'
+                    }
+                    ua_rebuild_risk_history: {
+                        table: 'sys_ui_action'
+                        id: 'ed8dd00532204fa7a29d9a3bf9db1181'
                     }
                     ua_run_risk_scan_now: {
                         table: 'sys_ui_action'
@@ -8738,6 +8774,13 @@ declare global {
                         }
                     },
                     {
+                        table: 'sp_page'
+                        id: '74bb0d3e345a47168a4877b19784a770'
+                        key: {
+                            id: 'x_2252533_gabay_upload'
+                        }
+                    },
+                    {
                         table: 'sys_ui_element'
                         id: '74c021d32fa349c892a8ca78da895ce1'
                         key: {
@@ -10439,6 +10482,19 @@ declare global {
                         id: '8d8aa7f62bc34037a02f96ebecfa2b4c'
                         key: {
                             sys_security_acl: '4c9a06d0ac6346228b98f61b7b2754cf'
+                            sys_user_role: {
+                                id: 'afeb4e450029472f86f00ffcdd653cb7'
+                                key: {
+                                    name: 'x_2252533_gabay.admin'
+                                }
+                            }
+                        }
+                    },
+                    {
+                        table: 'sys_ui_action_role'
+                        id: '8db8f600a2ec40d59cee3e4da1adafc4'
+                        key: {
+                            sys_ui_action: 'ed8dd00532204fa7a29d9a3bf9db1181'
                             sys_user_role: {
                                 id: 'afeb4e450029472f86f00ffcdd653cb7'
                                 key: {
