@@ -20,7 +20,7 @@ if (String(current.visibility) == 'shared') {
     var ref = new GlideRecord('x_2252533_gabay_referral');
     ref.addQuery('at_risk_case', current.getValue('at_risk_case'));
     ref.addQuery('assigned_to', gs.getUserID());
-    ref.addQuery('sent_on', 'ISNOTEMPTY');
+    ref.addNotNullQuery('sent_on');
     ref.setLimit(1);
     ref.query();
     answer = ref.hasNext();

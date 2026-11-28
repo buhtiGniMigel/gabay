@@ -74,9 +74,12 @@ Data changes made for 7b:
 | AI governance | About 3 in 4 AI calls succeed; the rest used the template or failed | success is about 75% |
 | AI governance | Successful AI calls answer in a few seconds | avg latency of successes under about 5 s |
 
-Found in 7b, NOT fixed (outside 7b, needs a decision): the same two-argument `ISNOTEMPTY` bug in
+Found in 7b, FIXED before 7c: the same two-argument `ISNOTEMPTY` bug in
 `src/server/security/query-filters.ts` (counselor referral lookup, so counselors may see no referrals
-through the query rule) and `scripts/reset-demo.js` (full reset without a student matches no cases).
+through the query rule) and `scripts/reset-demo.js` (full reset without a student matches no cases),
+plus the counselor ACL scripts (student read, shared note read). All now use `addNotNullQuery`.
+Verified with `scripts/check-counselor-referrals.js` (old form 0 rows, new form 1) and a full
+reset preview (25 cases).
 
 Original 7b brief:
 

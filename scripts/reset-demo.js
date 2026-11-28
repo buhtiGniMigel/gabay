@@ -55,7 +55,7 @@ var PREVIEW = (typeof GABAY_PREVIEW === 'boolean') ? GABAY_PREVIEW : false;
     // Cases in scope
     var caseFilter = function (q) {
         if (studentSysId) q.addQuery('student', studentSysId);
-        else q.addQuery('sys_id', 'ISNOTEMPTY');
+        else q.addNotNullQuery('sys_id'); // every case (2-arg addQuery 'ISNOTEMPTY' would match none)
     };
     var cases = [];
     var c = new GlideRecord(P + 'at_risk_case');

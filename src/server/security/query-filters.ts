@@ -53,7 +53,7 @@ function counselorReferrals(): GlideRecord {
     const ref = new GlideRecord('x_2252533_gabay_referral')
     ref.setWorkflow(false)
     ref.addQuery('assigned_to', gs.getUserID())
-    ref.addQuery('sent_on', 'ISNOTEMPTY') // drafts stay with the adviser
+    ref.addNotNullQuery('sent_on') // drafts stay with the adviser (2-arg addQuery would mean "equals the text ISNOTEMPTY")
     ref.query()
     return ref
 }
