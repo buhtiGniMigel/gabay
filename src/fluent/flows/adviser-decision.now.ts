@@ -23,20 +23,22 @@ Flow(
     ),
     (params) => {
         // Guard: one referral per confirmed case, even if the case is saved again later.
+        // Look Up Records (plural) returns Count 0 when nothing matches; the singular Look Up Record
+        // fails the whole flow on "no record found", which is the normal first-time case here.
         const existing = wfa.action(
-            action.core.lookUpRecord,
+            action.core.lookUpRecords,
             { $id: Now.ID['flow_adviser_decision_find_referral'] },
             {
                 table: 'x_2252533_gabay_referral',
                 // @ts-ignore TS4111: Fluent does not type custom-table trigger fields; dataPill needs plain property access
                 conditions: `at_risk_case=${wfa.dataPill(params.trigger.current.sys_id, 'string')}`,
-                if_multiple_records_are_found_action: 'use_first_record',
+                max_results: 1,
             }
         )
         wfa.flowLogic.if(
             {
                 $id: Now.ID['flow_adviser_decision_if_none'],
-                condition: `${wfa.dataPill(existing.status, 'string')}=1`,
+                condition: `${wfa.dataPill(existing.Count, 'integer')}=0`,
             },
             () => {
                 const svc = wfa.action(
