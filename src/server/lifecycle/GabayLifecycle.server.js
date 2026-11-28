@@ -94,6 +94,7 @@ GabayLifecycle.prototype = {
         var draft = String(r.getValue('ai_draft_note') || '').trim();
         var final = String(r.getValue('final_note') || '').trim();
         r.setValue('sent_on', new GlideDateTime().getValue());
+        r.setValue('due_date', this.nextFollowUp()); // the "GABAY - Referral follow-up" flow waits until this
         r.setValue('state', GabayLifecycle.STATE.WIP);
         r.work_notes = 'Sent to ' + r.assigned_to.getDisplayValue() + ' by ' + gs.getUserDisplayName() + '.';
         if (!r.update()) return { ok: false, message: 'Could not save the referral. ' + (r.getLastErrorMessage() || '') };
@@ -133,6 +134,37 @@ GabayLifecycle.prototype = {
         c.setValue('active', false);
         c.work_notes = 'Closed: referral ' + r.getValue('number') + ' was resolved.';
         if (!c.update()) { gs.error('GabayLifecycle: could not close case ' + c.getValue('number')); return false; }
+        return true;
+    },
+
+    // ------------------------------------------------------------------ follow-up, outcome and SLA events
+
+    // Next follow-up time (UTC 'yyyy-MM-dd HH:mm:ss'): now + x_2252533_gabay.followup_minutes (default 7 days).
+    // Fluent flows cannot read a property in a fixed wait, so the flow waits until this stored time instead.
+    // Pass forFlow = true from a flow inline script: Flow Designer reads a returned date-time string in the
+    // session time zone, so it must get local time (yyyy-MM-dd HH:mm:ss), not UTC, or it lands hours off.
+    nextFollowUp: function (forFlow) {
+        var minutes = parseInt(gs.getProperty('x_2252533_gabay.followup_minutes', '10080'), 10);
+        if (!(minutes > 0)) minutes = 10080;
+        var due = new GlideDateTime();
+        due.addSeconds(minutes * 60);
+        return forFlow ? due.getDisplayValueInternal() : due.getValue();
+    },
+
+    // After-update rule on Referral when an outcome is recorded: tell the adviser (event parm1 = adviser).
+    notifyOutcome: function (r) {
+        var adviserId = String(r.at_risk_case.assigned_to || '');
+        if (!adviserId) return false;
+        gs.eventQueue('x_2252533_gabay.referral.outcome', r, adviserId, r.getDisplayValue('outcome'));
+        return true;
+    },
+
+    // After-update rule on task_sla when a GABAY case's review SLA breaches: escalate to the program heads.
+    // parm1 = program, parm2 = adviser name. No student name or ID goes into the event or the email.
+    escalateBreach: function (taskSla) {
+        var c = new GlideRecord(this.P + 'at_risk_case');
+        if (!c.get(taskSla.getValue('task'))) return false;
+        gs.eventQueue('x_2252533_gabay.review.breached', c, c.student.program.toString(), c.assigned_to.getDisplayValue());
         return true;
     },
 

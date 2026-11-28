@@ -148,4 +148,35 @@ Use **Juan's case** as **Test Adviser A** unless a step says otherwise.
   Adviser decision: create referral** > **Executions**. Expect a completed run for test 6.3.
 - [ ] **6.13 Reset Juan** for the next tester (see 0.4).
 
-<!-- Phase 6 step 2 and Phase 7 tests are added as those parts are built. -->
+## Phase 6 step 2: Follow-up, SLA and notifications
+
+Outgoing email is **off** on the PDI, so nothing is really sent. Every notification still appears in
+**System Logs > Emails** (`sys_email.list`) with state "send-ready". Emails never contain a student name
+or ID, only the record number and a link.
+
+- [ ] **6.14 Settings and records.** As admin: `sys_properties.list`, search
+  `x_2252533_gabay.followup_minutes`, expect 10080 (7 days). **System Notification > Email >
+  Notifications**, search `GABAY -`: expect 5 active notifications. **Service Level Management > SLA
+  Definitions**: "GABAY - Adviser review: 3 business days", schedule 8-5 weekdays excluding holidays.
+  **User Administration > Groups > GABAY Program Heads**: member Test Program Head.
+- [ ] **6.15 Demo timing.** Set `x_2252533_gabay.followup_minutes` = **2** for the demo (a redeploy
+  sets it back to 10080).
+- [ ] **6.16 Case ready email.** After a risk scan creates a case and its AI status becomes Generated or
+  Fallback, the email log has "GABAY: case GCS... is ready for your review" to the assigned adviser.
+- [ ] **6.17 Referral sent email.** After test 6.6 (Send to counselor): "GABAY: new referral GRF... for
+  Peer Tutoring" to Test Counselor. The referral's **Follow-up due** is filled (now + followup_minutes).
+- [ ] **6.18 Follow-up reminder.** With followup_minutes = 2, leave the sent referral open for about 3
+  minutes. Expect "GABAY reminder: referral GRF... has no final outcome yet" to Test Counselor, and
+  **Follow-up due** moves forward. It repeats every 2 minutes while the referral is open.
+- [ ] **6.19 Outcome email and flow end.** Set the referral **Outcome** = Resolved (test 6.9). Expect
+  "GABAY: referral GRF... outcome is Resolved" to the adviser. Within one follow-up period, Flow
+  Designer > **GABAY - Referral follow-up** > Executions shows the run as Completed and no more reminders
+  arrive.
+- [ ] **6.20 SLA attaches.** Open any open, undecided case > **Task SLAs** related list: "GABAY -
+  Adviser review: 3 business days" is In progress. (Older cases get it on their next save.) Record an
+  Adviser decision: the SLA stops (Completed).
+- [ ] **6.21 Escalation.** Run `node scripts/demo-breach-sla.mjs --student GBY-0038 --preview`, then
+  without `--preview`. Within a minute the email log has "GABAY escalation: case GCS... not reviewed
+  within 3 business days" to the GABAY Program Heads group, showing program and adviser name only.
+
+<!-- Phase 7 tests are added as those parts are built. -->

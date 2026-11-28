@@ -533,9 +533,29 @@ declare global {
                         table: 'sys_script'
                         id: '210723ebba544f9aaad6db52e76deeeb'
                     }
+                    br_referral_outcome_notify: {
+                        table: 'sys_script'
+                        id: '5397f1c598e34f94b873f233fea2f84c'
+                    }
                     br_referral_policy: {
                         table: 'sys_script'
                         id: '22841e31b84641f891e98918262e88ea'
+                    }
+                    br_sla_breach_escalate: {
+                        table: 'sys_script'
+                        id: '12be5ae7129543088dd6aa56760db7d0'
+                    }
+                    event_followup_reminder: {
+                        table: 'sysevent_register'
+                        id: '8ac2cdc697a9422192c6437f7c6be754'
+                    }
+                    event_referral_outcome: {
+                        table: 'sysevent_register'
+                        id: '1fdc33680a8c4fb286f2f1e8cc60531a'
+                    }
+                    event_review_breached: {
+                        table: 'sysevent_register'
+                        id: '66e87883cb6d41599f4a412645d8d4db'
                     }
                     flow_adviser_decision: {
                         table: 'sys_hub_flow'
@@ -561,6 +581,46 @@ declare global {
                         table: 'sys_hub_trigger_instance_v2'
                         id: 'c8cdf11b7fbf455e8eb9a59d6a810820'
                     }
+                    flow_referral_followup: {
+                        table: 'sys_hub_flow'
+                        id: '917ceafbb0bb4d35a8e11c87d8e5136d'
+                    }
+                    flow_referral_followup_if_open: {
+                        table: 'sys_hub_flow_logic_instance_v2'
+                        id: '622af068e58c4bba9b0fea2162d8d580'
+                    }
+                    flow_referral_followup_loop: {
+                        table: 'sys_hub_flow_logic_instance_v2'
+                        id: 'f46772d09102447c9361b2d1e541910e'
+                    }
+                    flow_referral_followup_next_due: {
+                        table: 'sys_hub_action_instance_v2'
+                        id: '2b578487f7864208bc9a7c6be89bc17b'
+                    }
+                    flow_referral_followup_read_due: {
+                        table: 'sys_hub_action_instance_v2'
+                        id: '1f5e1647f2be496f84096b8db3369bea'
+                    }
+                    flow_referral_followup_read_state: {
+                        table: 'sys_hub_action_instance_v2'
+                        id: 'b96602581c8944dd972470afe6d54225'
+                    }
+                    flow_referral_followup_remind: {
+                        table: 'sys_hub_action_instance_v2'
+                        id: 'd2571bf7663940b9bf51787c901e42af'
+                    }
+                    flow_referral_followup_trigger: {
+                        table: 'sys_hub_trigger_instance_v2'
+                        id: '97141210342c4ac68f14becb03facd5a'
+                    }
+                    flow_referral_followup_wait: {
+                        table: 'sys_hub_flow_logic_instance_v2'
+                        id: 'd7048680f43244d8815ad15a944f5448'
+                    }
+                    group_program_heads: {
+                        table: 'sys_user_group'
+                        id: '159c151640304a9eb0e2fb51940bce34'
+                    }
                     job_ai_queue_worker: {
                         table: 'sysauto_script'
                         id: 'de7ae8085c41486a8fc916c260055e8c'
@@ -581,9 +641,33 @@ declare global {
                         table: 'sys_app_module'
                         id: '93f75c061c7449878e64aeb2be430fdb'
                     }
+                    notif_case_ready: {
+                        table: 'sysevent_email_action'
+                        id: 'b9e19d6d8cb74449be7fce4a4458f7dd'
+                    }
+                    notif_followup_reminder: {
+                        table: 'sysevent_email_action'
+                        id: 'e9dc634161b24da3bc48f04d5dda1454'
+                    }
+                    notif_referral_outcome: {
+                        table: 'sysevent_email_action'
+                        id: 'b84a3c4bfbc948d08559d7bb87334d37'
+                    }
+                    notif_referral_sent: {
+                        table: 'sysevent_email_action'
+                        id: '7ceb37e0df5949e48c5081903da3bdad'
+                    }
+                    notif_review_breached: {
+                        table: 'sysevent_email_action'
+                        id: '6e488b1102394d7a96afba745d0d1cef'
+                    }
                     package_json: {
                         table: 'sys_module'
                         id: 'e62781b8baa54d89ab62c5abe82ca5af'
+                    }
+                    prop_followup_minutes: {
+                        table: 'sys_properties'
+                        id: 'd609c08e017f44cbb11893a9e6eea6d3'
                     }
                     prop_gemini_api_revision: {
                         table: 'sys_properties'
@@ -624,6 +708,10 @@ declare global {
                     si_risk_scoring_engine: {
                         table: 'sys_script_include'
                         id: '096284042abf4bc1b81b01adde1dca48'
+                    }
+                    sla_adviser_review: {
+                        table: 'contract_sla'
+                        id: 'cd317550a1b34ea4992994210495190d'
                     }
                     src_server_ai_GabayAI_server_js: {
                         table: 'sys_module'
