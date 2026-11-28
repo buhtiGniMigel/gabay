@@ -292,9 +292,12 @@ RiskScoringEngine.prototype = {
             var prevSnap = c.getValue('latest_snapshot');
             var prevScore = prevSnap ? parseInt(c.latest_snapshot.risk_score, 10) : null;
             var prevLevel = c.getValue('risk_level');
-            if (prevSnap === snapId && prevLevel === res.level && prevScore === res.score) return 'unchanged';
+            var priority = this.priorityFor(res.level, res.score);
+            if (prevSnap === snapId && prevLevel === res.level && prevScore === res.score &&
+                c.getValue('priority') === priority) return 'unchanged';
             c.setValue('latest_snapshot', snapId);
             c.setValue('risk_level', res.level);
+            c.setValue('priority', priority);
             // Meaningful change: queue the AI summary for regeneration (AI feature #1 trigger).
             if (prevLevel !== res.level || prevScore === null || Math.abs(prevScore - res.score) >= 10) {
                 c.setValue('ai_status', 'pending');
@@ -315,6 +318,7 @@ RiskScoringEngine.prototype = {
         c.setValue('latest_snapshot', snapId);
         c.setValue('source', 'auto');
         c.setValue('risk_level', res.level);
+        c.setValue('priority', this.priorityFor(res.level, res.score));
         c.setValue('ai_status', 'pending');
         if (s.adviser) c.setValue('assigned_to', s.adviser);
         c.setValue('short_description', 'Risk scan: ' + s.name + ' (' + s.student_id + ') flagged ' +
@@ -328,6 +332,14 @@ RiskScoringEngine.prototype = {
     },
 
     // ------------------------------------------------------------------ helpers
+
+    // Task priority from risk: high with score 90+ = 1 Critical, other high = 2 High, medium = 3 Moderate,
+    // low = 4 Low. Returned as the string value stored in task.priority.
+    priorityFor: function (level, score) {
+        if (level === 'high') return score >= 90 ? '1' : '2';
+        if (level === 'medium') return '3';
+        return '4';
+    },
 
     // Public date helpers (also used by scripts/reset-demo*.js so everything agrees on "today").
     today: function () { return this._today(); },

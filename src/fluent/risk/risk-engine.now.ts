@@ -1,5 +1,5 @@
 import '@servicenow/sdk/global'
-import { ScriptInclude, ScheduledScript, UiAction } from '@servicenow/sdk/core'
+import { ScriptInclude, ScheduledScript, UiAction, Acl } from '@servicenow/sdk/core'
 import { gabay_admin } from '../security/roles.now'
 
 // The scoring logic. Rules come from the Config: Risk Rule table (seeded by scripts/seed-risk-rules.js),
@@ -27,6 +27,8 @@ ScheduledScript({
 })
 
 // Demo button on the At-Risk Case list: runs the same scan immediately.
+// Client-side on purpose: a server-side list banner action is treated as acting on selected rows
+// ("No records selected"). The browser calls GabayAjax.runRiskScan, then reloads the list.
 UiAction({
     $id: Now.ID['ua_run_risk_scan_now'],
     table: 'x_2252533_gabay_at_risk_case',
@@ -36,11 +38,50 @@ UiAction({
     active: true,
     roles: [gabay_admin],
     list: { showBannerButton: true, style: 'primary' },
-    script: `var r = new x_2252533_gabay.RiskScoringEngine().runScan({ createCases: true });
-gs.addInfoMessage('Risk scan done for ' + r.students + ' students as of ' + r.asOf + ': high ' + r.high +
-    ', medium ' + r.medium + ', low ' + r.low + '. Cases created: ' + r.casesCreated +
-    ', updated: ' + r.casesUpdated + '.');
-if (r.failures) gs.addErrorMessage(r.failures + ' record write(s) failed; see the system log.');
-action.setRedirectURL('x_2252533_gabay_at_risk_case_list.do');`,
+    client: { isClient: true, isUi11Compatible: true, isUi16Compatible: true, onClick: 'gabayRunRiskScan()' },
+    script: `function gabayRunRiskScan() {
+    if (!confirm('Run the risk scan for all active students now?')) return false;
+    var ga = new GlideAjax('x_2252533_gabay.GabayAjax');
+    ga.addParam('sysparm_name', 'runRiskScan');
+    ga.getXMLAnswer(function (answer) {
+        alert(answer || 'Risk scan finished.');
+        window.location.reload();
+    });
+    return false;
+}`,
     order: 100,
+})
+
+// Server side of the button, callable from the browser by GABAY admins only.
+ScriptInclude({
+    $id: Now.ID['si_gabay_ajax'],
+    name: 'GabayAjax',
+    apiName: 'x_2252533_gabay.GabayAjax',
+    accessibleFrom: 'package_private',
+    clientCallable: true,
+    active: true,
+    description: 'GlideAjax entry points for GABAY UI buttons (Run risk scan now).',
+    // Inline (not a .server.js file): the SDK linter rejects `global.` in server modules, and a scoped
+    // client-callable include must extend global.AbstractAjaxProcessor.
+    script: `var GabayAjax = Class.create();
+GabayAjax.prototype = Object.extendsObject(global.AbstractAjaxProcessor, {
+    // Called by the "Run risk scan now" list banner button.
+    runRiskScan: function () {
+        if (!gs.hasRole('x_2252533_gabay.admin')) return 'Only GABAY admins can run the risk scan.';
+        var r = new RiskScoringEngine().runScan({ createCases: true });
+        return 'Risk scan done for ' + r.students + ' students as of ' + r.asOf + ': high ' + r.high + ', medium ' +
+            r.medium + ', low ' + r.low + '. Cases created: ' + r.casesCreated + ', updated: ' + r.casesUpdated + '.' +
+            (r.failures ? ' WARNING: ' + r.failures + ' record write(s) failed; see the system log.' : '');
+    },
+
+    type: 'GabayAjax',
+});`,
+})
+Acl({
+    $id: Now.ID['acl_gabay_ajax_execute'],
+    type: 'client_callable_script_include',
+    name: 'x_2252533_gabay.GabayAjax',
+    operation: 'execute',
+    roles: [gabay_admin],
+    description: 'Only GABAY admins may call GabayAjax from the browser',
 })

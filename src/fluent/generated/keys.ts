@@ -161,6 +161,10 @@ declare global {
                         table: 'sys_security_acl'
                         id: '7a57f7c6ad1c48a0a5b3597c65d76ab4'
                     }
+                    acl_gabay_ajax_execute: {
+                        table: 'sys_security_acl'
+                        id: 'da1ba758051b4646b66e124578c1c8f6'
+                    }
                     acl_log_create: {
                         table: 'sys_security_acl'
                         id: '3e1d1cc5eaa441b9b3a11df90bc04718'
@@ -597,6 +601,10 @@ declare global {
                         table: 'sys_script_include'
                         id: '71bafac6b7584331807a905396226524'
                     }
+                    si_gabay_ajax: {
+                        table: 'sys_script_include'
+                        id: '903875b859724bf99ac84cf49d3f772f'
+                    }
                     si_gabay_lifecycle: {
                         table: 'sys_script_include'
                         id: '1cd2577b063944fca1aff8dc24632f04'
@@ -695,6 +703,122 @@ declare global {
                     user_student_juan: {
                         table: 'sys_user'
                         id: '2eb7f37051384238ac14ef257bb1bc6f'
+                    }
+                    xsp_glide_api_properties_execute: {
+                        table: 'sys_scope_privilege'
+                        id: '3933836e793e46678750b3faaee3e800'
+                    }
+                    xsp_glide_api_scripting_execute: {
+                        table: 'sys_scope_privilege'
+                        id: '51432ebe30f24642a19244e077175068'
+                    }
+                    xsp_glide_api_user_roles_and_groups_execute: {
+                        table: 'sys_scope_privilege'
+                        id: 'cd07b53e973345cb8c4780b64c638ece'
+                    }
+                    xsp_glidedigest_getsha256hex_execute: {
+                        table: 'sys_scope_privilege'
+                        id: 'f92954f9a05a4a41b648fa9f4a7208d8'
+                    }
+                    xsp_gliderecord_deletemultiple_execute: {
+                        table: 'sys_scope_privilege'
+                        id: '1990c6fd2dfb48fa9c16a10b6a0aa5d0'
+                    }
+                    xsp_gliderecord_insert_execute: {
+                        table: 'sys_scope_privilege'
+                        id: 'cce7b828e6244ae48c259e54deafeea2'
+                    }
+                    xsp_gliderecord_setvalue_execute: {
+                        table: 'sys_scope_privilege'
+                        id: '097526c4522643e0a6423d6e60464cc4'
+                    }
+                    xsp_gliderecord_setworkflow_execute: {
+                        table: 'sys_scope_privilege'
+                        id: '572fce536bb94982a66c1ae5b0a65a6e'
+                    }
+                    xsp_gliderecord_update_execute: {
+                        table: 'sys_scope_privilege'
+                        id: '9f2b21d4fcd14746baeab57be90641ed'
+                    }
+                    xsp_gliderecordsecure_getvalue_execute: {
+                        table: 'sys_scope_privilege'
+                        id: '9704cdaa701c4dd68cba150cca05f53b'
+                    }
+                    xsp_resourcesupport_execute: {
+                        table: 'sys_scope_privilege'
+                        id: '7ef6eb8ea32f4051b220582053800c9a'
+                    }
+                    xsp_scopedglideelement_execute: {
+                        table: 'sys_scope_privilege'
+                        id: '1a2f6d002f0541fba5896c80fe9db4ef'
+                    }
+                    xsp_scriptablerestmessageclient_execute_execute: {
+                        table: 'sys_scope_privilege'
+                        id: '47dd8c9aa8be4ce4a765aa7051b2ae8f'
+                    }
+                    xsp_scriptablerestmessageclient_setendpoint_execute: {
+                        table: 'sys_scope_privilege'
+                        id: '40e303677d554e3698a08bc757b6ada4'
+                    }
+                    xsp_scriptablerestmessageclient_sethttpmethod_execute: {
+                        table: 'sys_scope_privilege'
+                        id: '004018457fbc4e84b428e275356cc756'
+                    }
+                    xsp_scriptablerestmessageclient_sethttptimeout_execute: {
+                        table: 'sys_scope_privilege'
+                        id: '2db05448ae22405b9950dd75aa1e882c'
+                    }
+                    xsp_scriptablerestmessageclient_setrequestbody_execute: {
+                        table: 'sys_scope_privilege'
+                        id: 'a854f54ee0104f85a68bb3ef95a024c6'
+                    }
+                    xsp_scriptablerestmessageclient_setrequestheader_execute: {
+                        table: 'sys_scope_privilege'
+                        id: '87182fe761f84999853ebebadc9ba286'
+                    }
+                    xsp_scriptablerestresponse_getbody_execute: {
+                        table: 'sys_scope_privilege'
+                        id: '7fd37acaaf1e46ed80629fc074703f61'
+                    }
+                    xsp_scriptablerestresponse_geterrormessage_execute: {
+                        table: 'sys_scope_privilege'
+                        id: '2539030d9c534e33bc53ed8656bd978e'
+                    }
+                    xsp_scriptablerestresponse_getstatuscode_execute: {
+                        table: 'sys_scope_privilege'
+                        id: '36b0123c506140e4be99eff0f17f4318'
+                    }
+                    xsp_scriptablerestresponse_haveerror_execute: {
+                        table: 'sys_scope_privilege'
+                        id: '8621b3cd6af34c4893937d171dd51743'
+                    }
+                    xsp_sys_app_read: {
+                        table: 'sys_scope_privilege'
+                        id: 'cfcbcde9d8e9484fa2faad88062a1d67'
+                    }
+                    xsp_sys_properties_read: {
+                        table: 'sys_scope_privilege'
+                        id: '151b7a07dc9b4a24a1bedd8171f3a536'
+                    }
+                    xsp_sys_user_create: {
+                        table: 'sys_scope_privilege'
+                        id: '764acab66b4f40288596a617ecc2427e'
+                    }
+                    xsp_sys_user_has_role_create: {
+                        table: 'sys_scope_privilege'
+                        id: '75720511738d46d595a58d66d9f162ca'
+                    }
+                    xsp_sys_user_has_role_read: {
+                        table: 'sys_scope_privilege'
+                        id: '5dd180456eed43c68479951acb878412'
+                    }
+                    xsp_sys_user_read: {
+                        table: 'sys_scope_privilege'
+                        id: '32f6185025cd4b80a67ee1e793ab8bf9'
+                    }
+                    xsp_sys_user_role_read: {
+                        table: 'sys_scope_privilege'
+                        id: 'f83f29d7f1b443ce878c90a8d5059497'
                     }
                 }
                 composite: [
@@ -7308,6 +7432,19 @@ declare global {
                             name: 'x_2252533_gabay_enrollment'
                             element: 'term'
                             language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_security_acl_role'
+                        id: 'c763a3e017b547189211d0efa5aae62c'
+                        key: {
+                            sys_security_acl: 'da1ba758051b4646b66e124578c1c8f6'
+                            sys_user_role: {
+                                id: 'afeb4e450029472f86f00ffcdd653cb7'
+                                key: {
+                                    name: 'x_2252533_gabay.admin'
+                                }
+                            }
                         }
                     },
                     {
