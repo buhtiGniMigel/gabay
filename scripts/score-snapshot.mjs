@@ -36,11 +36,14 @@ let diff = 0
 for (const id of [...new Set([...Object.keys(a), ...Object.keys(b)])].sort()) {
     if (a[id] !== b[id]) { diff++; console.log('DIFF ' + id + '\n  before: ' + (a[id] || '-') + '\n  now:    ' + (b[id] || '-')) }
 }
-const oa = openSet(before), ob = openSet(lines)
+// "Same cases": the students flagged medium/high before (open OR closed case then) must be exactly the
+// students with an open case now. Before the wipe one flagged student (GBY-0052) had a closed case.
+const flagged = (ls) => ls.filter((l) => l.startsWith('SCORE|') && l.split('|')[2] !== 'low').map((l) => l.split('|')[1]).sort()
+const oa = flagged(before), ob = openSet(lines)
 console.log(before.find((l) => l.startsWith('ASOF|')) + '  (before)')
 console.log(lines.find((l) => l.startsWith('ASOF|')) + '  (now)')
 console.log('Scores: ' + (Object.keys(a).length - diff) + ' of ' + Object.keys(a).length + ' identical' + (diff ? ', ' + diff + ' differ' : ''))
-console.log('Open cases: before ' + oa.length + ', now ' + ob.length + '; same students: ' + (oa.join() === ob.join()))
+console.log('Flagged before (medium/high): ' + oa.length + ', open cases now: ' + ob.length + '; same students: ' + (oa.join() === ob.join()))
 if (oa.join() !== ob.join()) {
     console.log('  only before: ' + oa.filter((x) => !ob.includes(x)).join(', '))
     console.log('  only now:    ' + ob.filter((x) => !oa.includes(x)).join(', '))
