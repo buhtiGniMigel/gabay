@@ -3,8 +3,12 @@
   <h1 class="gabay-title">{{c.options.heading}}</h1>
   <p class="gabay-lead" ng-if="c.options.text">{{c.options.text}}</p>
   <div class="alert alert-info gabay-urgent" ng-if="c.options.show_urgent_help == 'true' || c.options.show_urgent_help === true" role="note">
-    <strong>Need help right now?</strong>
-    This form is read during office hours. If you or someone else is in danger, call <strong>911</strong>.
-    To talk to someone about how you are feeling, call the National Center for Mental Health crisis line at <strong>1553</strong>, any time.
+    <p><strong>Need help right now?</strong> This form is read during office hours. If you or someone else is in danger, call <strong>911</strong>.</p>
+    <p>To talk to someone about how you are feeling, any time of day:</p>
+    <ul class="gabay-lines">
+      <li><strong>NCMH Crisis Hotline:</strong> 1553 (landline, nationwide), 1800-1888-1553, Globe/TM 0917-899-8727, Smart/TNT 0919-057-1553</li>
+      <li><strong>Tawag Paglaum-Centro Bisaya (Cebu):</strong> {{c.options.tawag_paglaum || '[numbers to be added]'}}</li>
+      <li><strong>Guidance office:</strong> {{c.options.guidance_contact || '[guidance office contact to be added]'}}</li>
+    </ul>
   </div>
 </div>

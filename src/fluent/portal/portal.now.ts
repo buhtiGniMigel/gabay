@@ -176,6 +176,9 @@ export const pageIntroWidget = SPWidget({
         { name: 'back_url', label: 'Back link URL', type: 'string', section: 'Presentation' },
         { name: 'back_label', label: 'Back link label', type: 'string', section: 'Presentation' },
         { name: 'show_urgent_help', label: 'Show urgent help note', type: 'boolean', section: 'Behavior', defaultValue: 'false' },
+        // Filled in Portal Designer (instance options) once confirmed; a bracketed placeholder shows until then.
+        { name: 'tawag_paglaum', label: 'Tawag Paglaum-Centro Bisaya numbers', type: 'string', section: 'Data' },
+        { name: 'guidance_contact', label: 'Guidance office contact', type: 'string', section: 'Data' },
     ],
     hasPreview: false,
 })
