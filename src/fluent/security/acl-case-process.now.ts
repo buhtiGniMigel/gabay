@@ -47,6 +47,10 @@ Acl({ $id: Now.ID['acl_case_ai_recs_write'], type: 'record', table: T_CASE, fiel
 // Phase 7b: set by the decision rule only, so review-time stats can't be edited by hand
 Acl({ $id: Now.ID['acl_case_decided_on_write'], type: 'record', table: T_CASE, field: 'decided_on', operation: 'write', roles: [gabay_admin], description: 'Decision time: read-only except GABAY admin and system' })
 Acl({ $id: Now.ID['acl_case_ai_status_write'], type: 'record', table: T_CASE, field: 'ai_status', operation: 'write', roles: [gabay_admin], description: 'AI field: read-only except GABAY admin and system' })
+// Phase 8 AI lock fields: written by GabayAI only (also read-only in the dictionary)
+Acl({ $id: Now.ID['acl_case_ai_lock_token_write'], type: 'record', table: T_CASE, field: 'ai_lock_token', operation: 'write', roles: [gabay_admin], description: 'AI lock field: set by GabayAI only' })
+Acl({ $id: Now.ID['acl_case_ai_locked_on_write'], type: 'record', table: T_CASE, field: 'ai_locked_on', operation: 'write', roles: [gabay_admin], description: 'AI lock field: set by GabayAI only' })
+Acl({ $id: Now.ID['acl_case_ai_busy_attempts_write'], type: 'record', table: T_CASE, field: 'ai_busy_attempts', operation: 'write', roles: [gabay_admin], description: 'AI lock field: set by GabayAI only' })
 
 // ---------- Referral ----------
 const T_REF = 'x_2252533_gabay_referral'

@@ -6,7 +6,8 @@
 //
 // Guardrails (docs/plan.md): pseudonymized payload (case token + indicators + last 4 snapshots, no names,
 // IDs or notes), services grounded in the active Support Service list, rule-based fallback on error,
-// timeout or ai_consent = false, and an AI Log row for every attempt.
+// ai_consent = false, or after 3 busy/timed-out attempts in a row, and an AI Log row for every attempt.
+// Phase 8: a per-case lock (ai_status = processing) so two processes never summarize the same case at once.
 // The API key is read from an encrypted system property and is never logged or returned.
 var GabayAI = Class.create();
 
@@ -15,12 +16,16 @@ GabayAI.prototype = {
     PROP: 'x_2252533_gabay.gemini.',
 
     MAX_CALLS_PER_MINUTE: 8, // free tier allows 10; keep a margin
-    MAX_ATTEMPTS: 3, // rate-limited (429) attempts before falling back
+    MAX_ATTEMPTS: 3, // busy (429/503) or timed-out attempts before falling back
     TIMEOUT_MS_DEFAULT: 60000, // free-tier calls measured at ~27 s; override with the gemini.timeout_ms property
     WORKER_TIME_BUDGET_MS: 45000, // stop starting new calls after 45 s so runs don't pile up
     WORKER_MIN_AGE_SECONDS: 120, // the worker leaves brand-new cases to the async rule
+    LOCK_STALE_SECONDS: 300, // a 'processing' lock older than 5 minutes counts as abandoned
+    SIM_MAX_DELAY_MS: 30000,
 
-    initialize: function () {},
+    initialize: function () {
+        this._sim = null; // test switch, see _simulation(); always off unless a script passes options.simulate
+    },
 
     // ------------------------------------------------------------------ public
 
@@ -31,12 +36,36 @@ GabayAI.prototype = {
     },
 
     // Returns { status: generated | fallback | queued | retry | skipped | missing, message }
+    //
+    // Lock: before anything else the case is claimed (ai_status = processing, a random token and a timestamp)
+    // with one conditional database update. Every caller (queue worker, case-create rule, Generate button,
+    // ai-batch.mjs) goes through here, so a second copy sees 'processing' and skips the case. The lock is
+    // released in a finally block; a lock older than LOCK_STALE_SECONDS is treated as abandoned.
     generateCaseSummary: function (caseId, options) {
         var c = new GlideRecord(this.P + 'at_risk_case');
         if (!c.get(caseId)) return { status: 'missing', message: 'Case not found' };
-        if (!options.force && c.getValue('ai_status') !== 'pending') {
+        var locked = c.getValue('ai_status') === 'processing' && !this._lockIsStale(c);
+        if (locked) return { status: 'skipped', message: 'Another GABAY process is generating this case (locked since ' + c.getValue('ai_locked_on') + ' UTC).' };
+        if (!options.force && c.getValue('ai_status') !== 'pending' && c.getValue('ai_status') !== 'processing') {
             return { status: 'skipped', message: 'ai_status is ' + c.getValue('ai_status') };
         }
+        var token = this._claim(caseId, !!options.force);
+        if (!token) return { status: 'skipped', message: 'Another GABAY process claimed this case first.' };
+        this._sim = this._simulation(options);
+        this._token = token;
+        try {
+            return this._caseSummaryLocked(caseId, options);
+        } finally {
+            this._token = null;
+            this._release(caseId, token);
+            this._sim = null;
+        }
+    },
+
+    // Runs while this process holds the lock (this._token). Every case write goes through _saveCase(c).
+    _caseSummaryLocked: function (caseId, options) {
+        var c = new GlideRecord(this.P + 'at_risk_case');
+        if (!c.get(caseId)) return { status: 'missing', message: 'Case not found' };
 
         var ctx = this._buildContext(c);
         var prompt = this._activePrompt('case_summary');
@@ -49,20 +78,27 @@ GabayAI.prototype = {
         if (!key) return this._fallback(c, ctx, promptVersion, 'fallback', 'Gemini API key property is empty.');
 
         if (!options.ignoreBudget && this.callsInLastMinute() >= this.MAX_CALLS_PER_MINUTE) {
-            if (c.getValue('ai_status') !== 'pending') { c.setValue('ai_status', 'pending'); this._save(c); }
+            // The finally block in generateCaseSummary releases the lock and sets the case back to pending.
             return { status: 'queued', message: 'Rate budget used up; the case stays pending for the queue worker.' };
         }
 
-        var call = this._callGemini(key, prompt, ctx);
+        var call = this._sim ? this._simulatedCall(ctx) : this._callGemini(key, prompt, ctx);
         key = null;
 
-        if (call.httpStatus === 429 || call.httpStatus === 503) { // rate limited / model overloaded: transient
-            this._log(c, promptVersion, ctx, 'All models busy: ' + call.route.join(', ') + '\n' + (call.raw || call.error), call.latency, 'error', call.route.join(' | '));
-            if (this._errorCount(c.getUniqueValue(), 'case_summary') >= this.MAX_ATTEMPTS) {
-                return this._fallback(c, ctx, promptVersion, null, 'Gemini busy (HTTP ' + call.httpStatus + ') ' + this.MAX_ATTEMPTS + ' times.');
+        // Busy (429 rate limited / 503 overloaded) or timed out: transient. The case stays pending and only
+        // falls back to the template after MAX_ATTEMPTS such attempts in a row.
+        if (call.httpStatus === 429 || call.httpStatus === 503 || call.timedOut) {
+            var what = call.timedOut ? 'Gemini timed out (' + call.model + ' after ' + call.latency + ' ms)' : 'Gemini busy (HTTP ' + call.httpStatus + ')';
+            this._log(c, promptVersion, ctx, (call.timedOut ? 'Timed out: ' : 'All models busy: ') + call.route.join(', ') + '\n' + (call.raw || call.error), call.latency, 'error', call.route.join(' | '));
+            var attempts = (parseInt(c.getValue('ai_busy_attempts'), 10) || 0) + 1;
+            c.setValue('ai_busy_attempts', attempts);
+            if (attempts >= this.MAX_ATTEMPTS) {
+                return this._fallback(c, ctx, promptVersion, null, 'Gemini busy or timed out ' + attempts + ' times in a row (last: ' + what + ').');
             }
-            if (c.getValue('ai_status') !== 'pending') { c.setValue('ai_status', 'pending'); this._save(c); }
-            return { status: 'retry', message: 'Gemini busy (HTTP ' + call.httpStatus + '); will retry.' };
+            c.setValue('ai_status', 'pending');
+            var saved = this._saveCase(c);
+            if (saved === 'lost') return this._lostResult();
+            return { status: 'retry', message: what + '; attempt ' + attempts + ' of ' + this.MAX_ATTEMPTS + ', will retry.' };
         }
         if (call.error) {
             this._log(c, promptVersion, ctx, call.error + (call.raw ? '\n' + call.raw : ''), call.latency, 'error', call.model);
@@ -82,7 +118,9 @@ GabayAI.prototype = {
         c.setValue('ai_status', 'generated');
         c.work_notes = 'AI summary generated (' + call.model + (call.route.length > 1 ? ' after ' + call.route.slice(0, -1).join(', ') : '') + ', prompt v' + promptVersion +
             '). AI-generated: review before use.';
-        if (!this._save(c)) return { status: 'error', message: 'AI output received but the case update failed.' };
+        var ok = this._saveCase(c);
+        if (ok === 'lost') return this._lostResult();
+        if (!ok) return { status: 'error', message: 'AI output received but the case update failed.' };
         return { status: 'generated', message: 'OK in ' + call.latency + ' ms' };
     },
 
@@ -92,13 +130,17 @@ GabayAI.prototype = {
         var cutoff = new GlideDateTime();
         cutoff.addSeconds(-this.WORKER_MIN_AGE_SECONDS);
         var q = new GlideRecord(this.P + 'at_risk_case');
-        q.addQuery('ai_status', 'pending');
+        // Pending cases, plus 'processing' cases whose lock was abandoned (checked in the loop below).
+        q.addQuery('ai_status', 'IN', 'pending,processing');
         q.addQuery('active', true);
         q.addQuery('sys_created_on', '<=', cutoff.getValue());
         q.orderBy('sys_created_on'); // oldest first within each risk level (bucketed below)
         q.query();
         var ids = { high: [], medium: [], low: [], '': [] };
-        while (q.next()) (ids[q.getValue('risk_level') || ''] || ids['']).push(q.getUniqueValue());
+        while (q.next()) {
+            if (q.getValue('ai_status') === 'processing' && !this._lockIsStale(q)) continue; // another process has it
+            (ids[q.getValue('risk_level') || ''] || ids['']).push(q.getUniqueValue());
+        }
         var queue = ids.high.concat(ids.medium, ids.low, ids['']);
         var started = new Date().getTime();
         for (var i = 0; i < queue.length; i++) {
@@ -172,7 +214,7 @@ GabayAI.prototype = {
 
         var call = this._callGemini(key, prompt, ctx);
         key = null;
-        if (call.httpStatus === 429 || call.httpStatus === 503) {
+        if (call.httpStatus === 429 || call.httpStatus === 503 || call.timedOut) { // busy or timed out: transient
             this._log(r, pv, ctx, 'All models busy: ' + call.route.join(', ') + '\n' + (call.raw || call.error), call.latency, 'error', call.route.join(' | '));
             if (this._errorCount(ctx.caseId, 'referral_note') >= this.MAX_ATTEMPTS) {
                 return this._fallbackNote(r, ctx, pv, null, 'Gemini busy (HTTP ' + call.httpStatus + ') ' + this.MAX_ATTEMPTS + ' times.');
@@ -426,7 +468,7 @@ GabayAI.prototype = {
             body.model = ctx.models[m];
             last = this._callOnce(key, body);
             totalLatency += last.latency || 0;
-            route.push(ctx.models[m] + ' -> ' + (last.httpStatus || (last.error ? 'error' : '?')));
+            route.push(ctx.models[m] + ' -> ' + (last.httpStatus || (last.timedOut ? 'timeout' : last.error ? 'error' : '?')));
             last.model = ctx.models[m];
             if (last.httpStatus !== 429 && last.httpStatus !== 503) break;
         }
@@ -453,7 +495,11 @@ GabayAI.prototype = {
             var latency = new Date().getTime() - started;
             var code = resp.getStatusCode();
             var raw = resp.getBody() || '';
-            if (resp.haveError() && !code) return { error: 'HTTP error: ' + resp.getErrorMessage(), latency: latency };
+            if (resp.haveError() && !code) {
+                var msg = String(resp.getErrorMessage() || '');
+                // e.g. "Socket timeout": counted as busy (retry later), not as a hard error.
+                return { error: 'HTTP error: ' + msg, latency: latency, timedOut: /time(d)?\s*-?out/i.test(msg) };
+            }
             if (code === 429 || code === 503) return { httpStatus: code, raw: this._clip(raw, 2000), latency: latency, error: 'HTTP ' + code };
             if (code < 200 || code >= 300) {
                 return { httpStatus: code, error: 'HTTP ' + code, raw: this._clip(raw, 2000), latency: latency };
@@ -466,7 +512,7 @@ GabayAI.prototype = {
             if (!text) return { httpStatus: code, error: 'No text in response', raw: this._clip(raw, 2000), latency: latency };
             return { httpStatus: code, text: text, latency: latency };
         } catch (ex) {
-            return { error: 'Call failed: ' + ex, latency: new Date().getTime() - started };
+            return { error: 'Call failed: ' + ex, latency: new Date().getTime() - started, timedOut: /time(d)?\s*-?out/i.test(String(ex)) };
         }
     },
     // Interactions API: steps[type=model_output].content[type=text].text
@@ -534,8 +580,10 @@ GabayAI.prototype = {
         c.setValue('ai_summary', summary);
         c.setValue('ai_recommendations', this._formatRecs(recs));
         c.setValue('ai_status', 'fallback');
-        c.work_notes = 'Rule-based summary used (no AI): ' + reason;
-        if (!this._save(c)) return { status: 'error', message: 'Fallback built but the case update failed (' + reason + ').' };
+        if (!this._sim) c.work_notes = 'Rule-based summary used (no AI): ' + reason; // test switch: no work note
+        var ok = this._saveCase(c);
+        if (ok === 'lost') return this._lostResult();
+        if (!ok) return { status: 'error', message: 'Fallback built but the case update failed (' + reason + ').' };
         return { status: 'fallback', message: reason };
     },
 
@@ -568,6 +616,10 @@ GabayAI.prototype = {
 
     // model: the model that actually answered (or, when all were busy, the route that was tried).
     _log: function (c, promptVersion, ctx, output, latency, status, model) {
+        if (this._sim) { // test switch on: no AI Log rows, only the system log
+            gs.info('GabayAI SIMULATION (no AI Log row): case ' + c.getValue('number') + ' status ' + status + ' model ' + model);
+            return;
+        }
         var l = new GlideRecord(this.P + 'ai_log');
         l.initialize();
         l.setValue('at_risk_case', ctx.caseId || c.getUniqueValue());
@@ -586,6 +638,101 @@ GabayAI.prototype = {
         if (c.update()) return true;
         gs.error('GabayAI: update failed for case ' + c.getValue('number') + ': ' + c.getLastErrorMessage());
         return false;
+    },
+
+    // ------------------------------------------------------------------ AI lock (case summaries)
+
+    _staleCutoff: function () {
+        var t = new GlideDateTime();
+        t.addSeconds(-this.LOCK_STALE_SECONDS);
+        return t;
+    },
+
+    _lockIsStale: function (rec) {
+        var on = rec.getValue('ai_locked_on');
+        if (!on) return true;
+        return new GlideDateTime(on).compareTo(this._staleCutoff()) < 0;
+    },
+
+    // One conditional UPDATE: only matches the case if it is not locked (or the lock is abandoned), so two
+    // processes cannot both get it. Re-reading the token tells this process whether it won.
+    // Returns the token, or null when another process holds the case.
+    _claim: function (caseId, force) {
+        var token = gs.generateGUID();
+        var u = new GlideRecord(this.P + 'at_risk_case');
+        u.addQuery('sys_id', caseId);
+        u.addEncodedQuery('ai_status!=processing^ORai_locked_onISEMPTY^ORai_locked_on<' + this._staleCutoff().getValue());
+        if (!force) u.addQuery('ai_status', 'IN', 'pending,processing');
+        u.setValue('ai_status', 'processing');
+        u.setValue('ai_lock_token', token);
+        u.setValue('ai_locked_on', new GlideDateTime().getValue());
+        if (force) u.setValue('ai_busy_attempts', 0); // a forced regenerate starts a fresh count of 3
+        u.setWorkflow(false); // no business rules, notifications or audit for the lock itself
+        u.updateMultiple();
+        var v = new GlideRecord(this.P + 'at_risk_case');
+        return v.get(caseId) && v.getValue('ai_lock_token') === token ? token : null;
+    },
+
+    // Always runs (finally). If this process still holds the lock and wrote no result, the case goes back
+    // to pending; otherwise (result already saved, or the lock was taken over) nothing is touched.
+    _release: function (caseId, token) {
+        var r = new GlideRecord(this.P + 'at_risk_case');
+        if (!r.get(caseId) || r.getValue('ai_lock_token') !== token) return;
+        if (r.getValue('ai_status') === 'processing') r.setValue('ai_status', 'pending');
+        r.setValue('ai_lock_token', '');
+        r.setValue('ai_locked_on', '');
+        r.setWorkflow(false);
+        r.update();
+    },
+
+    // Saves the case result and clears the lock in the same update, but only if this process still holds
+    // the lock. Returns true, false (update failed) or 'lost' (another process took over; result discarded).
+    _saveCase: function (c) {
+        if (this._token) {
+            var chk = new GlideRecord(this.P + 'at_risk_case');
+            if (!chk.get(c.getUniqueValue()) || chk.getValue('ai_lock_token') !== this._token) {
+                gs.warn('GabayAI: lock on case ' + c.getValue('number') + ' was taken over; result discarded.');
+                return 'lost';
+            }
+        }
+        c.setValue('ai_lock_token', '');
+        c.setValue('ai_locked_on', '');
+        var st = c.getValue('ai_status');
+        if (st === 'generated' || st === 'fallback') c.setValue('ai_busy_attempts', 0);
+        if (this._sim) c.setWorkflow(false); // test switch on: no business rules or notifications
+        return this._save(c);
+    },
+
+    _lostResult: function () {
+        return { status: 'skipped', message: 'The lock was older than 5 minutes and another process took over; this result was discarded.' };
+    },
+
+    // ------------------------------------------------------------------ test switch (simulated Gemini answers)
+    //
+    // OFF unless a server script passes options.simulate = { result: 'busy' | 'timeout', delayMs: n } to
+    // run('case_summary', ...). There is no property, field or UI control for it: the Generate button, the
+    // queue worker and the case-create rule never pass it. It only works for a user with the admin role.
+    // While on: Gemini is never called, no AI Log rows or work notes are written, and case updates skip
+    // business rules and notifications.
+    _simulation: function (options) {
+        var s = options && options.simulate;
+        if (!s) return null;
+        if (!gs.hasRole('admin')) { gs.warn('GabayAI: simulate option ignored (admin role required).'); return null; }
+        if (s.result !== 'busy' && s.result !== 'timeout') return null;
+        var d = Math.min(Math.max(parseInt(s.delayMs, 10) || 0, 0), this.SIM_MAX_DELAY_MS);
+        return { result: s.result, delayMs: d };
+    },
+
+    _simulatedCall: function () {
+        var started = new Date().getTime();
+        while (new Date().getTime() - started < this._sim.delayMs) { /* hold the lock, like a slow call */ }
+        var latency = new Date().getTime() - started;
+        if (this._sim.result === 'timeout') {
+            return { error: 'HTTP error: Socket timeout (SIMULATED)', timedOut: true, latency: latency,
+                model: 'SIMULATED', route: ['SIMULATED -> timeout'] };
+        }
+        return { httpStatus: 503, error: 'HTTP 503', raw: 'SIMULATED 503 (test switch)', latency: latency,
+            model: 'SIMULATED', route: ['SIMULATED -> 503'] };
     },
 
     _errorCount: function (caseId, feature) {

@@ -18,3 +18,6 @@ target/
 # OS / editor / logs
 Thumbs.db
 *.log
+
+# ai-batch.mjs run lock
+scripts/.ai-batch.lock

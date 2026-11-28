@@ -77,8 +77,16 @@ export const x_2252533_gabay_at_risk_case = Table({
                 generated: { label: 'Generated', sequence: 20 },
                 fallback: { label: 'Fallback (template)', sequence: 30 },
                 error: { label: 'Error', sequence: 40 },
+                processing: { label: 'Processing (AI call running)', sequence: 50 },
             },
         }),
+        // AI lock (Phase 8): set by GabayAI while one process calls Gemini for this case, so the queue
+        // worker, the case-create rule and the Generate button never call it at the same time.
+        // A lock older than 5 minutes counts as abandoned.
+        ai_lock_token: StringColumn({ label: 'AI lock token', maxLength: 40, readOnly: true }),
+        ai_locked_on: DateTimeColumn({ label: 'AI locked on', readOnly: true }),
+        // Busy (HTTP 429/503) or timed-out Gemini attempts since the last result; the template is used at 3.
+        ai_busy_attempts: IntegerColumn({ label: 'AI busy attempts', min: 0, readOnly: true }),
         adviser_decision: ChoiceColumn({
             label: 'Adviser decision',
             dropdown: 'dropdown_with_none',

@@ -7,6 +7,14 @@ Progress 2026-11-29: wipe done (the 59 `gby.student.*` users were deleted by han
 risk history rebuilt, scan run with the AI queue worker off: 25 open cases (GCS0001029-0053), all scores
 identical to `docs/samples/before-wipe.txt` (see `after-upload.txt`). No Gemini calls yet.
 
+Progress 2026-11-29 (AI fixes, step 1 of the AI wrap-up): the first batch run left 5 consenting cases on the
+template after **socket timeouts** (GBY-0056, 0031, 0038, 0020, 0024); 0038 and 0020 had a good summary
+overwritten by a second copy running at the same time. Fixed in GabayAI: a per-case lock (`ai_status` =
+Processing, token, timestamp; 5 minutes = abandoned), timeouts count as busy (template only after 3 busy or
+timed-out attempts in a row, counted in `ai_busy_attempts`), and `ai-batch.mjs` waits for any earlier run.
+Tested with simulated busy/timeout answers only (no Gemini calls). The AI queue worker is now **off in the
+source too** (a deploy would otherwise have turned it back on); it goes back on in step 3.
+
 Approved answers (these override the table below where they differ):
 - D1 yes (done). D3 yes (Test Faculty B owns CS-2A). D4 yes, default `1st Sem AY 2026-2027`. D6 yes.
 - D2 yes, but a **blank `ai_consent` = no consent** (template, no Gemini call). The sample files carry an
