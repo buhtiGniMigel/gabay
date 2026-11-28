@@ -1,0 +1,31 @@
+$gabay-accent: #0079cc;
+$gabay-accent-tint: #e5f2fa;
+
+.gabay-concerns {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 8px 0 32px;
+}
+.gabay-h2 { font-size: 20px; margin: 0 0 12px; }
+.gabay-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+.gabay-status {
+    white-space: nowrap;
+    font-size: 12px;
+    padding: 2px 10px;
+    border-radius: 12px;
+    background: #f0f0f0;
+    color: #3a3a3a;
+}
+.gabay-status--active { background: $gabay-accent-tint; color: darken($gabay-accent, 12%); }
+.gabay-empty {
+    border: 1px dashed #c9c9c9;
+    border-radius: 4px;
+    padding: 16px;
+    p:last-child { margin-bottom: 0; }
+}
+.gabay-footnote { margin-top: 8px; font-size: 12px; }

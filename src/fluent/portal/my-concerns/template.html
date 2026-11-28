@@ -1,0 +1,17 @@
+<section class="gabay-concerns" aria-labelledby="gabay-concerns-h">
+  <h2 id="gabay-concerns-h" class="gabay-h2">Concerns you raised</h2>
+  <div class="gabay-empty" ng-if="!c.data.concerns.length">
+    <p>You have not raised a concern yet.</p>
+    <p class="text-muted">When you send one with the form above, it appears here. The student's adviser receives it and decides the next step; you will see when it is closed.</p>
+  </div>
+  <ul class="list-group" ng-if="c.data.concerns.length">
+    <li class="list-group-item gabay-row" ng-repeat="x in c.data.concerns">
+      <div>
+        <strong>{{x.student}}</strong> <span class="text-muted">{{x.studentId}}</span>
+        <div class="text-muted">{{x.topic}}. Sent {{x.sent}}.</div>
+      </div>
+      <span class="gabay-status" ng-class="{'gabay-status--active': x.open}">{{x.status}}</span>
+    </li>
+  </ul>
+  <p class="text-muted gabay-footnote" ng-if="c.data.concerns.length">To protect student privacy, only the status is shown here. Talk to the adviser if you need to know more.</p>
+</section>

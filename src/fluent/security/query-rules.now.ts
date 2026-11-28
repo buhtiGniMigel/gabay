@@ -3,6 +3,7 @@ import { BusinessRule } from '@servicenow/sdk/core'
 import {
     filterStudent,
     filterByStudentAdviser,
+    filterCase,
     filterByEnrollmentAdviser,
     filterReferral,
     filterCaseNote,
@@ -68,7 +69,7 @@ BusinessRule({
     when: 'before',
     action: ['query'],
     order: 100,
-    script: filterByStudentAdviser,
+    script: filterCase,
 })
 
 BusinessRule({

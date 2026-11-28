@@ -4,7 +4,7 @@ Phase 7 makes GABAY presentable to each audience. It is split into four parts, o
 Build only the part the prompt asks for. The design source is docs/plan.md ("Dashboards", "Service
 Portal", "Adviser Workspace").
 
-Status: **7a done**, **7b done** (2026-11-28). 7c, 7d not started.
+Status: **7a done**, **7b done**, **7c built** (2026-11-28; portal UI checks pending). 7d not started.
 
 Ground rules for every part:
 - Fake data only. Program heads never see a student name, ID or case.
@@ -95,7 +95,30 @@ Original 7b brief:
 
 Check first whether Fluent can create the report/indicator records; if not, give PDI click steps.
 
-## 7c. Service Portal
+## 7c. Service Portal (BUILT in Fluent, 2026-11-28)
+
+Fluent 4.14.3 has SPPage, SPWidget and CatalogItemRecordProducer, so everything is code in
+`src/fluent/portal/`. Pages open in the standard portal (`/sp?id=...`):
+- `x_2252533_gabay_support_plan` (student, admin): widget "GABAY My support plan". Sent referrals
+  (service, counselor, office, contact, plain status), the student's own requests, campus services.
+- `x_2252533_gabay_ask_support` (student, admin): intro + record producer **Ask for support**.
+- `x_2252533_gabay_raise_concern` (faculty, admin): intro + record producer **Raise a concern about a
+  student** + widget "Concerns you raised" (status only).
+- Producers: catalog "Service Catalog", new category "Student support", user criteria "GABAY students" /
+  "GABAY faculty" (both include GABAY admin). Scripts set student, source (self / faculty),
+  `concern_category` (new case field), description, short description and assigned_to = the student's
+  adviser, then redirect back to the GABAY page. The faculty script rejects a student outside their classes.
+- Access: Student query rule now gives a student their own row and faculty the students in their classes;
+  case query rule (`filterCase`) gives students/faculty only cases they opened; referral query rule gives a
+  student their own sent referrals. New ACLs (`acl-portal.now.ts`): faculty read students in their
+  classes, and field ACLs on student_id / user / section for the lookup. No case or referral ACLs for
+  students or faculty: the widgets read server-side and show only whitelisted fields.
+- Each portal case gets an AI summary like any new case: 1 Gemini call if the student has AI consent.
+- Open decision: the nightly scan updates the student's NEWEST active case, which may now be a portal case;
+  an older scan case for the same student then stops being updated. Merge into one case, or keep separate?
+
+Original 7c brief:
+
 
 1. Student **"My support plan"** page: the student's own referrals and services, in supportive
    wording only. Never the words "at-risk", "risk score" or "risk level".

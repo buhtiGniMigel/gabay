@@ -38,6 +38,18 @@ export const x_2252533_gabay_at_risk_case = Table({
                 self: { label: 'Self-referral', sequence: 30 },
             },
         }),
+        // Phase 7c: what the portal form was about (faculty concern or self-referral). Empty for scan cases.
+        concern_category: ChoiceColumn({
+            label: 'Concern category',
+            dropdown: 'dropdown_with_none',
+            choices: {
+                coursework: { label: 'Coursework', sequence: 10 },
+                attendance: { label: 'Attendance', sequence: 20 },
+                wellbeing: { label: 'Wellbeing', sequence: 30 },
+                finances: { label: 'Finances', sequence: 40 },
+                other: { label: 'Other', sequence: 50 },
+            },
+        }),
         risk_level: ChoiceColumn({
             label: 'Risk level',
             dropdown: 'dropdown_with_none',
@@ -99,6 +111,7 @@ Form({
                         { field: 'number', type: 'table_field' },
                         { field: 'student', type: 'table_field' },
                         { field: 'source', type: 'table_field' },
+                        { field: 'concern_category', type: 'table_field' },
                         { field: 'risk_level', type: 'table_field' },
                         { field: 'risk_score', type: 'table_field' },
                         { field: 'priority', type: 'table_field' },
@@ -116,6 +129,7 @@ Form({
                     layout: 'one-column',
                     elements: [
                         { field: 'short_description', type: 'table_field' },
+                        { field: 'description', type: 'table_field' },
                         { field: 'ai_summary', type: 'table_field' },
                         { field: 'ai_recommendations', type: 'table_field' },
                         { field: 'selected_service', type: 'table_field' },

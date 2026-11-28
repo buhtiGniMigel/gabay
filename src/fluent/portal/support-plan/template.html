@@ -1,0 +1,82 @@
+<div class="gabay-plan">
+  <h1 class="gabay-title">Your support plan</h1>
+  <p class="gabay-lead" ng-if="c.data.firstName">Hi {{c.data.firstName}}. This page shows the campus support you are connected with, and the requests you have sent.</p>
+
+  <div class="alert alert-info" ng-if="!c.data.hasStudentRecord">
+    We could not find a student record linked to your account, so there is nothing to show yet.
+    If you think this is a mistake, please contact the Registrar's Office.
+  </div>
+
+  <section class="gabay-section" ng-if="c.data.hasStudentRecord" aria-labelledby="gabay-now">
+    <h2 id="gabay-now" class="gabay-h2">Support you have right now</h2>
+    <div class="gabay-empty" ng-if="!c.data.current.length">
+      <p>You are not connected with a campus service at the moment.</p>
+      <p class="text-muted">When your adviser connects you with a service, such as tutoring or counseling, it will show up here with your counselor's name.</p>
+    </div>
+    <div class="panel panel-default gabay-card" ng-repeat="s in c.data.current">
+      <div class="panel-body">
+        <div class="gabay-card-head">
+          <h3 class="gabay-h3">{{s.service}}</h3>
+          <span class="gabay-status gabay-status--active">{{s.status}}</span>
+        </div>
+        <p class="gabay-note">{{s.note}}</p>
+        <dl class="gabay-facts">
+          <div ng-if="s.counselor"><dt>Your counselor</dt><dd>{{s.counselor}}</dd></div>
+          <div ng-if="s.office"><dt>Office</dt><dd>{{s.office}}</dd></div>
+          <div ng-if="s.contact"><dt>Contact</dt><dd>{{s.contact}}</dd></div>
+          <div><dt>Started</dt><dd>{{s.started}}</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="gabay-section" ng-if="c.data.hasStudentRecord" aria-labelledby="gabay-req">
+    <div class="gabay-section-head">
+      <h2 id="gabay-req" class="gabay-h2">Requests you sent</h2>
+      <a class="btn btn-primary" ng-href="{{c.data.askUrl}}">Ask for support</a>
+    </div>
+    <div class="gabay-empty" ng-if="!c.data.requests.length">
+      <p>You have not sent a request yet.</p>
+      <p class="text-muted">If something is making school harder, you can ask for support at any time. Your adviser reads every request.</p>
+    </div>
+    <ul class="list-group" ng-if="c.data.requests.length">
+      <li class="list-group-item gabay-row" ng-repeat="q in c.data.requests">
+        <div>
+          <strong>{{q.topic}}</strong>
+          <div class="text-muted">Sent {{q.sent}}. {{q.note}}</div>
+        </div>
+        <span class="gabay-status" ng-class="{'gabay-status--active': q.status == 'Received'}">{{q.status}}</span>
+      </li>
+    </ul>
+  </section>
+
+  <section class="gabay-section" ng-if="c.data.earlier.length" aria-labelledby="gabay-earlier">
+    <h2 id="gabay-earlier" class="gabay-h2">Earlier support</h2>
+    <ul class="list-group">
+      <li class="list-group-item gabay-row" ng-repeat="s in c.data.earlier">
+        <div>
+          <strong>{{s.service}}</strong>
+          <div class="text-muted">Started {{s.started}}. {{s.note}}</div>
+        </div>
+        <span class="gabay-status">{{s.status}}</span>
+      </li>
+    </ul>
+  </section>
+
+  <section class="gabay-section" aria-labelledby="gabay-svc">
+    <h2 id="gabay-svc" class="gabay-h2">Campus services you can use anytime</h2>
+    <p class="text-muted" ng-if="!c.data.services.length">No services are listed yet. Your adviser can tell you where to go.</p>
+    <div class="row">
+      <div class="col-sm-6" ng-repeat="v in c.data.services">
+        <div class="panel panel-default gabay-card">
+          <div class="panel-body">
+            <h3 class="gabay-h3">{{v.name}}</h3>
+            <p ng-if="v.description">{{v.description}}</p>
+            <div class="text-muted" ng-if="v.office">{{v.office}}</div>
+            <div class="text-muted" ng-if="v.contact">{{v.contact}}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>

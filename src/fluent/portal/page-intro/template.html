@@ -1,0 +1,10 @@
+<div class="gabay-intro">
+  <a class="gabay-back" ng-if="c.options.back_url" ng-href="{{c.options.back_url}}">&larr; {{c.options.back_label || 'Back'}}</a>
+  <h1 class="gabay-title">{{c.options.heading}}</h1>
+  <p class="gabay-lead" ng-if="c.options.text">{{c.options.text}}</p>
+  <div class="alert alert-info gabay-urgent" ng-if="c.options.show_urgent_help == 'true' || c.options.show_urgent_help === true" role="note">
+    <strong>Need help right now?</strong>
+    This form is read during office hours. If you or someone else is in danger, call <strong>911</strong>.
+    To talk to someone about how you are feeling, call the National Center for Mental Health crisis line at <strong>1553</strong>, any time.
+  </div>
+</div>
