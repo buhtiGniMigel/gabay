@@ -497,13 +497,29 @@ declare global {
                         table: 'sys_script'
                         id: '071be2552f9140a491e75966f66316ba'
                     }
+                    job_nightly_risk_scan: {
+                        table: 'sysauto_script'
+                        id: '78ba3fce8ac04f30b0c00b8f47762e0d'
+                    }
                     package_json: {
                         table: 'sys_module'
                         id: 'e62781b8baa54d89ab62c5abe82ca5af'
                     }
+                    si_risk_scoring_engine: {
+                        table: 'sys_script_include'
+                        id: '096284042abf4bc1b81b01adde1dca48'
+                    }
+                    src_server_risk_RiskScoringEngine_server_js: {
+                        table: 'sys_module'
+                        id: '0e8e97bed38a42bcae5bb6b77daff575'
+                    }
                     'src_server_security_query-filters_ts': {
                         table: 'sys_module'
                         id: 'b982a3259d35416ea0b7b5f7212e2dc8'
+                    }
+                    ua_run_risk_scan_now: {
+                        table: 'sys_ui_action'
+                        id: '5ca4ad96a6da4465a13cd1273c721165'
                     }
                     ur_adviser_a: {
                         table: 'sys_user_has_role'
@@ -5210,6 +5226,19 @@ declare global {
                             value: 'declining'
                             language: 'en'
                             dependent_value: 'NULL'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_action_role'
+                        id: '93088939be9f4118b364fe4b0308f317'
+                        key: {
+                            sys_ui_action: '5ca4ad96a6da4465a13cd1273c721165'
+                            sys_user_role: {
+                                id: 'afeb4e450029472f86f00ffcdd653cb7'
+                                key: {
+                                    name: 'x_2252533_gabay.admin'
+                                }
+                            }
                         }
                     },
                     {
