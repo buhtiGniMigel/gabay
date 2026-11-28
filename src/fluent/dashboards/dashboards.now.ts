@@ -8,7 +8,8 @@ import { Dashboard } from '@servicenow/sdk/core'
 // yellow only for risk levels, titles that state the finding, sorted bars, at most 4 charts each,
 // plain copy and helpful empty states.
 //
-// Finding-style titles were written against PDI data on 2026-11-28. Re-read them before the demo
+// Program overview titles suggest an action (dashboard polish, 2026-11-28); the other two state the
+// finding. Finding-style titles were written against PDI data on 2026-11-28. Re-read them before the demo
 // (checklist in docs/phase7-plan.md): if the data no longer says it, change the title.
 //
 // Fluent files must be literal values (no helpers or spreads), so shared settings are repeated:
@@ -42,14 +43,55 @@ export const programChairDashboard = Dashboard({
             $id: Now.ID['dash_program_chair_tab'],
             name: 'Overview',
             widgets: [
+                // One line of context. Layout: intro, a row of 4 number tiles, then 2 rows of 2 charts.
                 {
                     $id: Now.ID['dash_pc_intro'],
                     component: 'rich-text',
-                    height: 7,
-                    width: 36,
+                    height: 3,
+                    width: 48,
                     position: { x: 0, y: 0 },
                     componentProps: {
-                        html: '<p><strong>How your programs are doing this week.</strong></p><p>These are counts only. They are refreshed every night at 3:00 AM (Manila time), so a decision an adviser makes today shows up tomorrow. You will not find student names here; advisers handle individual cases.</p>',
+                        html: '<p>Counts only, all programs, refreshed nightly at 3:00 AM Manila time. Advisers handle individual students.</p>',
+                    },
+                },
+
+                // ---------------------------------------------------------- Top row: 4 single-score tiles
+                {
+                    $id: Now.ID['dash_pc_tile_high'],
+                    component: 'single-score',
+                    name: 'High-risk students',
+                    height: 7,
+                    width: 12,
+                    position: { x: 0, y: 3 },
+                    componentProps: {
+                        showHeader: true,
+                        headerTitle: 'High-risk students',
+                        description: 'Active students whose latest risk level is high, all programs, as of last night.',
+                        wrapTitle: true,
+                        showBorder: true,
+                        showExportOptions: false,
+                        enableCustomEmptyState: true,
+                        emptyStateHeading: 'No numbers yet',
+                        emptyStateContent: 'The nightly "GABAY - Nightly program stats" job writes these numbers at 3:00 AM. If this stays empty, ask a GABAY admin to run it.',
+                        showZero: true,
+                        dataSources: [
+                            {
+                                sourceType: 'table',
+                                tableOrViewName: 'x_2252533_gabay_program_stat',
+                                filterQuery: 'is_latest=true',
+                                id: 'ds_pc_tile_high',
+                            },
+                        ],
+                        metrics: [
+                            {
+                                dataSource: 'ds_pc_tile_high',
+                                id: 'm_pc_tile_high',
+                                label: 'High-risk students',
+                                aggregateFunction: 'SUM',
+                                aggregateField: 'risk_high',
+                                axisId: 'primary',
+                            },
+                        ],
                     },
                 },
                 {
@@ -58,10 +100,10 @@ export const programChairDashboard = Dashboard({
                     name: 'Cases waiting for an adviser',
                     height: 7,
                     width: 12,
-                    position: { x: 36, y: 0 },
+                    position: { x: 12, y: 3 },
                     componentProps: {
                         showHeader: true,
-                        headerTitle: 'Cases still waiting for an adviser',
+                        headerTitle: 'Cases waiting for an adviser',
                         description: 'Open cases with no adviser decision yet, all programs, as of last night.',
                         wrapTitle: true,
                         showBorder: true,
@@ -91,16 +133,95 @@ export const programChairDashboard = Dashboard({
                     },
                 },
                 {
+                    // median_review_days_all holds the same all-programs median on every latest row, so AVG
+                    // returns it exactly (an average of per-program medians would not be a median).
+                    $id: Now.ID['dash_pc_tile_review'],
+                    component: 'single-score',
+                    name: 'Median days to adviser review',
+                    height: 7,
+                    width: 12,
+                    position: { x: 24, y: 3 },
+                    componentProps: {
+                        showHeader: true,
+                        headerTitle: 'Median days to adviser review',
+                        description: 'Days from a case opening to the adviser\'s first decision, median over all reviewed cases, all programs.',
+                        wrapTitle: true,
+                        showBorder: true,
+                        showExportOptions: false,
+                        enableCustomEmptyState: true,
+                        emptyStateHeading: 'No reviewed cases yet',
+                        emptyStateContent: 'This fills in once an adviser confirms, dismisses or asks for more information on a case.',
+                        dataSources: [
+                            {
+                                sourceType: 'table',
+                                tableOrViewName: 'x_2252533_gabay_program_stat',
+                                filterQuery: 'is_latest=true^median_review_days_allISNOTEMPTY',
+                                id: 'ds_pc_tile_review',
+                            },
+                        ],
+                        metrics: [
+                            {
+                                dataSource: 'ds_pc_tile_review',
+                                id: 'm_pc_tile_review',
+                                label: 'Median days',
+                                aggregateFunction: 'AVG',
+                                aggregateField: 'median_review_days_all',
+                                axisId: 'primary',
+                            },
+                        ],
+                    },
+                },
+                {
+                    $id: Now.ID['dash_pc_tile_resolved'],
+                    component: 'single-score',
+                    name: 'Referrals resolved',
+                    height: 7,
+                    width: 12,
+                    position: { x: 36, y: 3 },
+                    componentProps: {
+                        showHeader: true,
+                        headerTitle: 'Referrals resolved',
+                        description: 'Referrals a counselor closed as resolved, all programs, all time.',
+                        wrapTitle: true,
+                        showBorder: true,
+                        showExportOptions: false,
+                        enableCustomEmptyState: true,
+                        emptyStateHeading: 'No numbers yet',
+                        emptyStateContent: 'The nightly "GABAY - Nightly program stats" job writes these numbers at 3:00 AM. If this stays empty, ask a GABAY admin to run it.',
+                        showZero: true,
+                        dataSources: [
+                            {
+                                sourceType: 'table',
+                                tableOrViewName: 'x_2252533_gabay_program_stat',
+                                filterQuery: 'is_latest=true',
+                                id: 'ds_pc_tile_resolved',
+                            },
+                        ],
+                        metrics: [
+                            {
+                                dataSource: 'ds_pc_tile_resolved',
+                                id: 'm_pc_tile_resolved',
+                                label: 'Resolved',
+                                aggregateFunction: 'SUM',
+                                aggregateField: 'outcome_resolved',
+                                axisId: 'primary',
+                            },
+                        ],
+                    },
+                },
+
+                // ---------------------------------------------------------- Charts (4, the design-brief maximum)
+                {
                     $id: Now.ID['dash_pc_risk'],
                     component: 'horizontal-bar',
                     name: 'Students by risk level per program',
                     height: 16,
                     width: 24,
-                    position: { x: 0, y: 7 },
+                    position: { x: 0, y: 10 },
                     componentProps: {
                         showHeader: true,
-                        headerTitle: 'About a third of students in each program are high risk',
-                        description: 'Active students by their latest risk level, as of last night.',
+                        headerTitle: 'Plan outreach for the programs with the most high-risk students',
+                        description: 'Active students by their latest risk level, per program, as of last night. Longest bar first.',
                         wrapTitle: true,
                         showBorder: true,
                         showExportOptions: false,
@@ -175,16 +296,73 @@ export const programChairDashboard = Dashboard({
                     },
                 },
                 {
+                    // One line per program. Past weeks come from ProgramStats.backfillFromSnapshots (weekly
+                    // points); from then on the nightly job adds one point per day. One row per program per
+                    // date, so SUM per date and program is that row's value.
+                    $id: Now.ID['dash_pc_high_trend'],
+                    component: 'line',
+                    name: 'High-risk students per program over the term',
+                    height: 16,
+                    width: 24,
+                    position: { x: 24, y: 10 },
+                    componentProps: {
+                        showHeader: true,
+                        headerTitle: 'Ask advisers about any program whose line is climbing',
+                        description: 'High-risk students per program over the term. Weekly points before nightly stats began, daily after.',
+                        wrapTitle: true,
+                        showBorder: true,
+                        showExportOptions: false,
+                        enableCustomEmptyState: true,
+                        emptyStateHeading: 'No history yet',
+                        emptyStateContent: 'Past weeks are rebuilt from the weekly risk snapshots by a GABAY admin (scripts/backfill-program-history.js). After that, one point is added every night.',
+                        dataSources: [
+                            {
+                                sourceType: 'table',
+                                tableOrViewName: 'x_2252533_gabay_program_stat',
+                                filterQuery: 'risk_highISNOTEMPTY',
+                                id: 'ds_pc_high_trend',
+                            },
+                        ],
+                        groupBy: [
+                            {
+                                groupBy: [
+                                    { dataSource: 'ds_pc_high_trend', groupByField: 'program', isChoice: false },
+                                ],
+                                maxNumberOfGroups: 'ALL',
+                            },
+                        ],
+                        metrics: [
+                            {
+                                dataSource: 'ds_pc_high_trend',
+                                id: 'm_pc_high_trend',
+                                label: 'High-risk students',
+                                aggregateFunction: 'SUM',
+                                aggregateField: 'risk_high',
+                                axisId: 'primary',
+                            },
+                        ],
+                        trendBy: {
+                            trendByFrequency: 'date',
+                            trendByFields: [
+                                { field: 'stat_date', metric: 'm_pc_high_trend' },
+                            ],
+                        },
+                        showLegend: true,
+                        legendPosition: 'bottom',
+                        showMarkers: true,
+                    },
+                },
+                {
                     $id: Now.ID['dash_pc_opened'],
                     component: 'line',
                     name: 'Cases opened per week',
-                    height: 16,
+                    height: 14,
                     width: 24,
-                    position: { x: 24, y: 7 },
+                    position: { x: 0, y: 26 },
                     componentProps: {
                         showHeader: true,
-                        headerTitle: 'Every program opened new cases this week',
-                        description: 'Each point is the number of cases opened in the 7 days before that night, all programs.',
+                        headerTitle: 'When new cases spike, check that advisers have time to review them',
+                        description: 'Each point is the number of cases opened in the 7 days up to that date, all programs.',
                         wrapTitle: true,
                         showBorder: true,
                         showExportOptions: false,
@@ -229,73 +407,15 @@ export const programChairDashboard = Dashboard({
                     },
                 },
                 {
-                    $id: Now.ID['dash_pc_review'],
-                    component: 'horizontal-bar',
-                    name: 'Median days to adviser review',
-                    height: 14,
-                    width: 24,
-                    position: { x: 0, y: 23 },
-                    componentProps: {
-                        showHeader: true,
-                        headerTitle: 'Advisers have reviewed only a few cases so far',
-                        description: 'Median days from a case opening to the adviser\'s first decision, per program.',
-                        wrapTitle: true,
-                        showBorder: true,
-                        showExportOptions: false,
-                        enableCustomEmptyState: true,
-                        emptyStateHeading: 'No reviewed cases yet',
-                        emptyStateContent: 'This fills in once advisers confirm, dismiss or ask for more information on a case.',
-                        dataSources: [
-                            {
-                                sourceType: 'table',
-                                tableOrViewName: 'x_2252533_gabay_program_stat',
-                                filterQuery: 'is_latest=true^median_review_daysISNOTEMPTY',
-                                id: 'ds_pc_review',
-                            },
-                        ],
-                        groupBy: [
-                            {
-                                groupBy: [
-                                    { dataSource: 'ds_pc_review', groupByField: 'program', isChoice: false },
-                                ],
-                                maxNumberOfGroups: 'ALL',
-                                sortBy: 'value',
-                                sortByOrder: 'desc',
-                            },
-                        ],
-                        metrics: [
-                            {
-                                dataSource: 'ds_pc_review',
-                                id: 'm_pc_review',
-                                label: 'Median days to review',
-                                aggregateFunction: 'AVG',
-                                aggregateField: 'median_review_days',
-                                axisId: 'primary',
-                            },
-                        ],
-                        showLegend: false,
-                        showDataLabels: true,
-                        colorConfig: {
-                            type: 'singleColor',
-                            values: [
-                                {
-                                    color: '173a6ff2795b0510f87732c4f7a025fd' /* accent #0079CC */,
-                                    metric: 'm_pc_review',
-                                },
-                            ],
-                        },
-                    },
-                },
-                {
                     $id: Now.ID['dash_pc_outcomes'],
                     component: 'horizontal-bar',
                     name: 'Referral outcomes',
                     height: 14,
                     width: 24,
-                    position: { x: 24, y: 23 },
+                    position: { x: 24, y: 26 },
                     componentProps: {
                         showHeader: true,
-                        headerTitle: 'The only referral closed so far was resolved',
+                        headerTitle: 'Follow up where referrals end in no-shows or are declined',
                         description: 'Outcomes counselors recorded on referrals, per program, all time.',
                         wrapTitle: true,
                         showBorder: true,

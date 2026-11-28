@@ -25,6 +25,9 @@ export const x_2252533_gabay_program_stat = Table({
         computed_on: DateTimeColumn({ label: 'Computed on' }),
         // Phase 7b: true only on each program's newest row, so dashboards can show "now" without a date filter.
         is_latest: BooleanColumn({ label: 'Latest', default: false }),
+        // Dashboard polish: true on past rows rebuilt from weekly Risk Snapshots (ProgramStats.backfillFromSnapshots).
+        // Those rows carry only the student counts and cases opened in the 7 days before; other counts stay empty.
+        from_snapshots: BooleanColumn({ label: 'Rebuilt from snapshot history', default: false }),
 
         // Students (latest Risk Snapshot of each active student)
         active_students: IntegerColumn({ label: 'Active students', min: 0 }),
@@ -44,6 +47,9 @@ export const x_2252533_gabay_program_stat = Table({
         // Phase 7b: case opened -> adviser's first decision (Decided on), over all reviewed cases.
         cases_reviewed: IntegerColumn({ label: 'Cases reviewed (all time)', min: 0 }),
         median_review_days: DecimalColumn({ label: 'Median days to adviser review' }),
+        // Same value on every row of a day: the median over all programs' reviewed cases (a median of
+        // medians would be wrong). The dashboard tile averages it over the latest rows, which returns it exactly.
+        median_review_days_all: DecimalColumn({ label: 'Median days to adviser review (all programs)' }),
 
         // Referrals (sent to a counselor)
         referrals_open: IntegerColumn({ label: 'Referrals open', min: 0 }),
@@ -71,6 +77,7 @@ Form({
                     rightElements: [
                         { field: 'computed_on', type: 'table_field' },
                         { field: 'is_latest', type: 'table_field' },
+                        { field: 'from_snapshots', type: 'table_field' },
                     ],
                 },
             ],
@@ -109,6 +116,7 @@ Form({
                         { field: 'cases_dismissed', type: 'table_field' },
                         { field: 'cases_reviewed', type: 'table_field' },
                         { field: 'median_review_days', type: 'table_field' },
+                        { field: 'median_review_days_all', type: 'table_field' },
                     ],
                 },
             ],

@@ -653,6 +653,10 @@ declare global {
                         table: 'par_dashboard_widget'
                         id: '8b7d5e30edea46f389d57e7604420dbf'
                     }
+                    dash_pc_high_trend: {
+                        table: 'par_dashboard_widget'
+                        id: 'e3af42d4fbc44108bf82ecaca52545ac'
+                    }
                     dash_pc_intro: {
                         table: 'par_dashboard_widget'
                         id: '739906e72cf04c7da46fda8e0710a861'
@@ -668,10 +672,23 @@ declare global {
                     dash_pc_review: {
                         table: 'par_dashboard_widget'
                         id: '4a36c7784fe6470ca3e9e49a3172ef11'
+                        deleted: true
                     }
                     dash_pc_risk: {
                         table: 'par_dashboard_widget'
                         id: '2c3df27426e94b86a04b8f79033cc62c'
+                    }
+                    dash_pc_tile_high: {
+                        table: 'par_dashboard_widget'
+                        id: '322faf473a8c44a1afedc1202c702730'
+                    }
+                    dash_pc_tile_resolved: {
+                        table: 'par_dashboard_widget'
+                        id: '074c3ad9c48f48f486a79aa4a2ca3325'
+                    }
+                    dash_pc_tile_review: {
+                        table: 'par_dashboard_widget'
+                        id: '73c9e461a69a428887e50d78e5d2ee48'
                     }
                     dash_program_chair: {
                         table: 'par_dashboard'
@@ -2282,6 +2299,15 @@ declare global {
                         key: {
                             name: 'x_2252533_gabay_assessment'
                             element: 'assessment_type'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: '177b1f18ecf340adbc435b035dda9c2f'
+                        key: {
+                            name: 'x_2252533_gabay_program_stat'
+                            element: 'median_review_days_all'
+                            language: 'en'
                         }
                     },
                     {
@@ -4333,6 +4359,28 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_ui_element'
+                        id: '36e87a44552c413fb20b7039e59215cf'
+                        key: {
+                            sys_ui_section: {
+                                id: '6bfb1327e0294f25919b21e0442e547e'
+                                key: {
+                                    name: 'x_2252533_gabay_program_stat'
+                                    caption: 'Cases'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: '.end_split'
+                            position: '11'
+                        }
+                    },
+                    {
                         table: 'sys_choice'
                         id: '37883d118c2a45fc992a28b909adc869'
                         key: {
@@ -4631,6 +4679,14 @@ declare global {
                                     name: 'x_2252533_gabay.admin'
                                 }
                             }
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: '3ec9f0df29d3426e9c2553eb497ac08a'
+                        key: {
+                            name: 'x_2252533_gabay_program_stat'
+                            element: 'from_snapshots'
                         }
                     },
                     {
@@ -4987,6 +5043,28 @@ declare global {
                                     name: 'x_2252533_gabay.admin'
                                 }
                             }
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
+                        id: '4678e996b9334395a2eb7b1a03f5de1d'
+                        key: {
+                            sys_ui_section: {
+                                id: 'db582729b93c4057a79758668cae3c95'
+                                key: {
+                                    name: 'x_2252533_gabay_program_stat'
+                                    caption: 'Program Stats'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: '.end_split'
+                            position: '7'
                         }
                     },
                     {
@@ -5443,6 +5521,15 @@ declare global {
                         key: {
                             name: 'x_2252533_gabay_risk_snapshot'
                             element: 'missed_submissions'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: '52e78cc5d47f497b8e0328e9f768a65a'
+                        key: {
+                            name: 'x_2252533_gabay_program_stat'
+                            element: 'from_snapshots'
+                            language: 'en'
                         }
                     },
                     {
@@ -7100,6 +7187,7 @@ declare global {
                     {
                         table: 'sys_ui_element'
                         id: '745e4c3dbce045339dab8176ca3bff42'
+                        deleted: true
                         key: {
                             sys_ui_section: {
                                 id: 'db582729b93c4057a79758668cae3c95'
@@ -7242,6 +7330,28 @@ declare global {
                             value: 'shared'
                             language: 'en'
                             dependent_value: 'NULL'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
+                        id: '75f37c0b5677433c863433e9253a7b11'
+                        key: {
+                            sys_ui_section: {
+                                id: '6bfb1327e0294f25919b21e0442e547e'
+                                key: {
+                                    name: 'x_2252533_gabay_program_stat'
+                                    caption: 'Cases'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'median_review_days_all'
+                            position: '10'
                         }
                     },
                     {
@@ -9990,6 +10100,28 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_ui_element'
+                        id: 'b34a4ed9f159462b81ba52806f6b478d'
+                        key: {
+                            sys_ui_section: {
+                                id: 'db582729b93c4057a79758668cae3c95'
+                                key: {
+                                    name: 'x_2252533_gabay_program_stat'
+                                    caption: 'Program Stats'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'from_snapshots'
+                            position: '6'
+                        }
+                    },
+                    {
                         table: 'sys_security_acl_role'
                         id: 'b3a83aa413c94d85b6e15a6fad41b99a'
                         key: {
@@ -10260,6 +10392,14 @@ declare global {
                             name: 'x_2252533_gabay_program_stat'
                             element: 'median_review_days'
                             language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: 'b7f61e9350dd4d9aa70b1dd9901b2743'
+                        key: {
+                            name: 'x_2252533_gabay_program_stat'
+                            element: 'median_review_days_all'
                         }
                     },
                     {
@@ -12167,6 +12307,7 @@ declare global {
                     {
                         table: 'sys_ui_element'
                         id: 'db3e0a8c51624a13bf5ed7228007db24'
+                        deleted: true
                         key: {
                             sys_ui_section: {
                                 id: '6bfb1327e0294f25919b21e0442e547e'

@@ -5,6 +5,7 @@
 //
 //   new x_2252533_gabay.ProgramStats().run()                  // nightly job: write today's rows
 //   new x_2252533_gabay.ProgramStats().run({ dryRun: true })  // compute only, writes nothing
+//   new x_2252533_gabay.ProgramStats().backfillFromSnapshots(8) // past weeks, from Risk Snapshot history
 //
 // Re-running on the same day updates that day's rows (no duplicates).
 var ProgramStats = Class.create();
@@ -81,10 +82,14 @@ ProgramStats.prototype = {
                 reviewDays[cr.program].push(Math.max(0, days));
             }
         }
+        var allDays = [];
         for (var rp in reviewDays) {
             stats[rp].cases_reviewed = reviewDays[rp].length;
             stats[rp].median_review_days = this._median(reviewDays[rp]);
+            allDays = allDays.concat(reviewDays[rp]);
         }
+        var medianAll = this._median(allDays); // over all programs' cases, not a median of medians
+        for (var ap in stats) stats[ap].median_review_days_all = medianAll;
 
         // 3. Referrals that were sent to a counselor (drafts are the adviser's work in progress)
         var ref = new GlideRecord(this.P + 'referral');
@@ -121,6 +126,7 @@ ProgramStats.prototype = {
             out.setValue('program', p);
             out.setValue('computed_on', now.getValue());
             out.setValue('is_latest', true);
+            out.setValue('from_snapshots', false);
             for (var f in stats[p]) {
                 if (f === 'program') continue;
                 // null = no reviewed cases yet: leave the median empty rather than showing 0 days
@@ -150,6 +156,111 @@ ProgramStats.prototype = {
         return summary;
     },
 
+    // Rebuilds past Program Stats rows from the weekly Risk Snapshots, so the dashboard shows a trend
+    // before the nightly job has run for weeks. One row per program for each day that has snapshots in
+    // the last `weeks` weeks (today excluded: the nightly job owns today's row).
+    // Counts only, like run(): active students, risk levels, not scored, declining, and cases opened in
+    // the 7 days up to that day. Everything else stays empty, because the past state of cases and
+    // referrals cannot be rebuilt honestly. Programs and "active" are the students' values today.
+    // Never overwrites a row the nightly job wrote; re-running updates its own rows (no duplicates).
+    backfillFromSnapshots: function (weeks, options) {
+        options = options || {};
+        var dryRun = !!options.dryRun;
+        var engine = new x_2252533_gabay.RiskScoringEngine();
+        var today = this._today();
+        var since = engine._addDays(today, -7 * (weeks || 8));
+
+        var studentProgram = {};
+        var s = new GlideRecord(this.P + 'student');
+        s.addQuery('active', true);
+        s.query();
+        while (s.next()) studentProgram[s.getUniqueValue()] = this._program(s.getValue('program'));
+
+        // Days that have snapshots, oldest first
+        var days = [];
+        var seenDay = {};
+        var d = new GlideRecord(this.P + 'risk_snapshot');
+        d.addQuery('computed_on', '>=', engine.utcRangeFor(since)[0]);
+        d.orderBy('computed_on');
+        d.query();
+        while (d.next()) {
+            var day = engine.localDay(d.getValue('computed_on'));
+            if (day < today && !seenDay[day]) {
+                seenDay[day] = true;
+                days.push(day);
+            }
+        }
+
+        var keep = ['active_students', 'risk_high', 'risk_medium', 'risk_low', 'not_scored', 'declining', 'cases_opened_7d'];
+        var summary = { dryRun: dryRun, days: days, created: 0, updated: 0, skipped: 0, failures: 0, rows: [] };
+        for (var i = 0; i < days.length; i++) {
+            var statDate = days[i];
+            var dayEnd = engine.utcRangeFor(statDate)[1];
+            var stats = {};
+            for (var sid in studentProgram) this._row(stats, studentProgram[sid]).active_students++;
+
+            // Each student's newest snapshot on or before that day
+            var seen = {};
+            var snap = new GlideRecord(this.P + 'risk_snapshot');
+            snap.addQuery('computed_on', '<=', dayEnd);
+            snap.orderByDesc('computed_on');
+            snap.query();
+            while (snap.next()) {
+                var st = snap.getValue('student');
+                if (seen[st] || !studentProgram[st]) continue;
+                seen[st] = true;
+                var r = this._row(stats, studentProgram[st]);
+                var level = snap.getValue('risk_level');
+                if (level === 'high') r.risk_high++;
+                else if (level === 'medium') r.risk_medium++;
+                else if (level === 'low') r.risk_low++;
+                if (snap.getValue('trend') === 'declining') r.declining++;
+            }
+            for (var sid2 in studentProgram) {
+                if (!seen[sid2]) this._row(stats, studentProgram[sid2]).not_scored++;
+            }
+
+            // Cases opened in the 7 Manila days up to and including that day
+            var c = new GlideRecord(this.P + 'at_risk_case');
+            c.addQuery('sys_created_on', '>=', engine.utcRangeFor(engine._addDays(statDate, -6))[0]);
+            c.addQuery('sys_created_on', '<=', dayEnd);
+            c.query();
+            while (c.next()) this._row(stats, this._program(c.student.program.toString())).cases_opened_7d++;
+
+            for (var p in stats) {
+                stats[p].stat_date = statDate;
+                summary.rows.push(stats[p]);
+                if (dryRun) continue;
+                var out = new GlideRecord(this.P + 'program_stat');
+                out.addQuery('stat_date', statDate);
+                out.addQuery('program', p);
+                out.setLimit(1);
+                out.query();
+                var isNew = !out.next();
+                if (!isNew && out.getValue('from_snapshots') !== '1') {
+                    summary.skipped++; // the nightly job wrote this row: leave it alone
+                    continue;
+                }
+                if (isNew) out.initialize();
+                out.setValue('stat_date', statDate);
+                out.setValue('program', p);
+                out.setValue('computed_on', new GlideDateTime().getValue());
+                out.setValue('is_latest', false);
+                out.setValue('from_snapshots', true);
+                for (var k = 0; k < keep.length; k++) out.setValue(keep[k], stats[p][keep[k]]);
+                var ok = isNew ? out.insert() : out.update();
+                if (!ok) {
+                    summary.failures++;
+                    gs.error('GABAY ProgramStats backfill: could not write ' + statDate + ' / ' + p);
+                } else if (isNew) summary.created++;
+                else summary.updated++;
+            }
+        }
+        gs.info('GABAY ProgramStats backfill' + (dryRun ? ' (dry run)' : '') + ': ' + days.length + ' days, created ' +
+            summary.created + ', updated ' + summary.updated + ', skipped ' + summary.skipped + ', failures ' + summary.failures);
+        return summary;
+    },
+
     // ------------------------------------------------------------------ helpers
 
     _row: function (stats, program) {
@@ -159,6 +270,7 @@ ProgramStats.prototype = {
                 active_students: 0, risk_high: 0, risk_medium: 0, risk_low: 0, not_scored: 0, declining: 0,
                 cases_open: 0, cases_awaiting_review: 0, cases_needs_info: 0, cases_opened_7d: 0,
                 cases_confirmed: 0, cases_dismissed: 0, cases_reviewed: 0, median_review_days: null,
+                median_review_days_all: null,
                 referrals_open: 0, referrals_overdue: 0,
                 outcome_resolved: 0, outcome_ongoing: 0, outcome_declined: 0, outcome_no_show: 0,
             };

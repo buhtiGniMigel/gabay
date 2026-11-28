@@ -65,10 +65,7 @@ Data changes made for 7b:
 2026-11-28 from 60 students, 25 cases, 1 decision, 1 referral, 30 AI calls on one day):
 | Dashboard | Title | True while |
 | --- | --- | --- |
-| Program overview | About a third of students in each program are high risk | high / active is about 1/3 per program |
-| Program overview | Every program opened new cases this week | every program has cases_opened_7d > 0 |
-| Program overview | Advisers have reviewed only a few cases so far | cases_reviewed is small |
-| Program overview | The only referral closed so far was resolved | exactly one outcome, resolved |
+| Program overview | (replaced by action titles in the dashboard polish below) | |
 | AI governance | So far the AI has run on test days, not daily work | AI calls on only a few days |
 | AI governance | Most AI drafts are still waiting for an adviser to act | most AI Log rows have no user action |
 | AI governance | About 3 in 4 AI calls succeed; the rest used the template or failed | success is about 75% |
@@ -94,6 +91,33 @@ Original 7b brief:
    rate (user_action), fallback rate (status), average latency_ms. Optionally by feature and model.
 
 Check first whether Fluent can create the report/indicator records; if not, give PDI click steps.
+
+### Program overview polish (DONE, 2026-11-28)
+
+The program-chair dashboard was reworked after 7b. Program overview titles now **suggest an action**
+(the other two dashboards still state the finding). Layout: one-line intro, a row of 4 number tiles,
+then 4 charts.
+- Tiles: high-risk students (SUM risk_high), cases waiting for an adviser, median days to adviser review,
+  referrals resolved. All read `is_latest=true`.
+- New Program Stats column `median_review_days_all`: the median over all programs' reviewed cases, the same
+  value on every row of a day, so the tile's AVG returns it exactly (a median of medians would be wrong).
+- New Program Stats column `from_snapshots` ("Rebuilt from snapshot history") and
+  `ProgramStats.backfillFromSnapshots(weeks)`: rebuilds past rows from the weekly Risk Snapshots. Counts
+  only: active students, risk levels, not scored, declining, cases opened in the 7 days up to that date.
+  Other counts stay empty (past case and referral states cannot be rebuilt honestly). Uses today's
+  programs and active flag. Never overwrites a nightly row; re-runs update its own rows.
+  Run with `scripts/backfill-program-history.js` (ran 2026-11-28: 7 days, Oct 10 to Nov 21, 14 rows).
+- Charts: risk level per program (sorted bar), **high-risk students per program over the term** (new line,
+  one series per program; default series colors), cases opened per 7 days (line), referral outcomes.
+  The "median days to review" bar became the tile.
+
+Action titles (still check against the data before the demo):
+| Chart | Title | Fits while |
+| --- | --- | --- |
+| Risk per program | Plan outreach for the programs with the most high-risk students | there are high-risk students |
+| High-risk trend | Ask advisers about any program whose line is climbing | the lines rise (0 to ~10 per program on 2026-11-28) |
+| Cases opened | When new cases spike, check that advisers have time to review them | always (it is a watch rule) |
+| Referral outcomes | Follow up where referrals end in no-shows or are declined | always (it is a watch rule) |
 
 ## 7c. Service Portal (BUILT in Fluent, 2026-11-28)
 
