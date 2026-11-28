@@ -2,7 +2,7 @@
 //   node scripts/cleanup-test-term.mjs             PREVIEW (read-only)
 //   node scripts/cleanup-test-term.mjs --confirm   delete
 // Deletes: enrollments with term "TEST upload" and their attendance and assessments, Upload Batches with
-// that term, their Upload Errors, staging rows and import sets. Never touches the real term's records.
+// that term, their Upload Errors, and staging rows. Import set headers live in a global table; the platform job "Import Set Deleter" removes them. Never touches the real term's records.
 var CONFIRM = (typeof GABAY_CONFIRM === 'boolean') ? GABAY_CONFIRM : false;
 (function () {
     var P = 'x_2252533_gabay_', TERM = 'TEST upload', problems = 0;
@@ -25,12 +25,12 @@ var CONFIRM = (typeof GABAY_CONFIRM === 'boolean') ? GABAY_CONFIRM : false;
         ['Staging rows: roster', P + 'imp_roster', inQ('sys_import_set', sets)],
         ['Staging rows: attendance', P + 'imp_attendance', inQ('sys_import_set', sets)],
         ['Staging rows: assessments', P + 'imp_assessment', inQ('sys_import_set', sets)],
-        ['Import sets', 'sys_import_set', inQ('sys_id', sets)],
         ['Upload Batches (test term)', P + 'upload_batch', inQ('sys_id', batches)],
     ];
     gs.info(CONFIRM ? '=== CLEANUP (deleting) ===' : '=== PREVIEW: nothing is deleted ===');
     for (var i = 0; i < plan.length; i++) gs.info('DELETE ' + plan[i][0] + ': ' + count(plan[i][1], plan[i][2]));
     gs.info('INFO students created by the test batches (NOT deleted here; expected 0): ' + studentsCreated);
+    gs.info('INFO import set headers (global table, left for the platform job "Import Set Deleter", 7 days): ' + count('sys_import_set', inQ('sys_id', sets)));
     gs.info('INFO enrollments in the real term (untouched): ' + count(P + 'enrollment', 'term=1st Sem AY 2026-2027'));
     if (!CONFIRM) return;
     for (var d = 0; d < plan.length; d++) {

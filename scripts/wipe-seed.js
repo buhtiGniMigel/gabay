@@ -37,7 +37,7 @@ var CONFIRM = (typeof GABAY_CONFIRM === 'boolean') ? GABAY_CONFIRM : false;
 
     // ---------- what will be deleted ----------
     var students = ids(P + 'student', 'student_idSTARTSWITHGBY-');
-    var otherStudents = count(P + 'student', 'student_idNOT LIKEGBY-%');
+    var otherStudents = count(P + 'student', '') - students.length;
     var users = ids('sys_user', 'user_nameSTARTSWITHgby.student.');
     var enroll = ids(P + 'enrollment', inQ('student', students));
     var cases = ids(P + 'at_risk_case', inQ('student', students));
@@ -52,12 +52,13 @@ var CONFIRM = (typeof GABAY_CONFIRM === 'boolean') ? GABAY_CONFIRM : false;
         ['Enrollments', P + 'enrollment', inQ('sys_id', enroll)],
         ['Risk snapshots', P + 'risk_snapshot', inQ('student', students)],
         ['Students (GBY-*)', P + 'student', inQ('sys_id', students)],
-        ['Role grants of gby.student.* users', 'sys_user_has_role', inQ('user', users)],
+        ['Direct role grants of gby.student.* users', 'sys_user_has_role', inQ('user', users) + '^inherited=false'],
         ['User accounts gby.student.*', 'sys_user', inQ('sys_id', users)],
         ['Program Stats rows (all)', P + 'program_stat', ''],
     ];
     gs.info('--- DELETE ---');
     for (var i = 0; i < plan.length; i++) gs.info('DELETE ' + plan[i][0] + ': ' + count(plan[i][1], plan[i][2]));
+    gs.info('INFO Inherited role grants of those users (removed by the platform with each user): ' + count('sys_user_has_role', inQ('user', users) + '^inherited=true'));
     var sla = count('task_sla', inQ('task', cases));
     gs.info('INFO Task SLAs attached to those cases: ' + sla + ' (removed by the platform with each case; checked after the wipe)');
     gs.info('INFO Students NOT starting with GBY- (left alone): ' + otherStudents);
@@ -94,6 +95,7 @@ var CONFIRM = (typeof GABAY_CONFIRM === 'boolean') ? GABAY_CONFIRM : false;
         var left = count(plan[d][1], plan[d][2]);
         if (left) { problems++; gs.info('PROBLEM ' + plan[d][0] + ': ' + left + ' row(s) left'); }
     }
+    gs.info('AFTER Role grants left for the deleted users (direct + inherited): ' + count('sys_user_has_role', inQ('user', users)));
     gs.info('AFTER Task SLAs left on deleted cases: ' + count('task_sla', inQ('task', cases)));
     gs.info('AFTER Juan\'s user still there: ' + !!userId('gabay.student.juan') + '; gabay.* users: ' + count('sys_user', 'user_nameSTARTSWITHgabay.'));
     gs.info(problems ? '=== WIPE finished with ' + problems + ' problem(s) ===' : '=== WIPE done ===');
