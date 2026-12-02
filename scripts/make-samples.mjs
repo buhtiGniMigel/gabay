@@ -112,12 +112,15 @@ function cell(v) {
     return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 }
 function csv(header, rows) {
-    return [header, ...rows.map((r) => header.map((h) => r[h]))].map((r) => r.map(cell).join(',')).join('\r\n') + '\r\n';
+    return [header, ...rows.map((r) => header.map((h) => h === 'assessment_id' ? demoAssessmentId(r.title) : r[h]))]
+        .map((r) => r.map(cell).join(',')).join('\r\n') + '\r\n';
 }
-const H_ROSTER = ['student_id', 'first_name', 'last_name', 'email', 'program', 'year_level', 'course_code', 'section',
-    'adviser_email', 'ai_consent'];
+function demoAssessmentId(title) {
+    return 'demo-' + title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+}
+const H_ROSTER = ['student_id', 'course_code', 'section'];
 const H_ATT = ['student_id', 'course_code', 'section', 'class_date', 'status'];
-const H_ASM = ['student_id', 'course_code', 'section', 'type', 'title', 'score', 'max_score', 'due_date', 'submitted',
+const H_ASM = ['student_id', 'course_code', 'section', 'assessment_id', 'type', 'title', 'score', 'max_score', 'due_date', 'submitted',
     'submitted_on'];
 
 // ---------- generate (same loop and rnd() order as seed-data.js) ----------

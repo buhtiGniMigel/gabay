@@ -55,8 +55,7 @@ ImportSet({
     copyEmptyFields: false,
     createOnEmptyCoalesce: true,
     fields: {
-        // The user account and the Student are created or updated by GabayUpload before this map runs;
-        // student_ref and instructor_ref are their sys_ids.
+        // Only registrar-provisioned students and approved teaching assignments are staged.
         student: { sourceField: 'student_ref', coalesce: true, referenceValueField: 'sys_id' },
         course_code: { sourceField: 'course_code', coalesce: true, coalesceCaseSensitive: true },
         section: { sourceField: 'section', coalesce: true, coalesceCaseSensitive: true },
@@ -94,10 +93,11 @@ ImportSet({
     enforceMandatoryFields: 'onlyMappedFields',
     // A re-upload that changes submitted to N must clear the old score
     copyEmptyFields: true,
-    createOnEmptyCoalesce: true,
+    createOnEmptyCoalesce: false,
     fields: {
         enrollment: { sourceField: 'enrollment_ref', coalesce: true, referenceValueField: 'sys_id' },
-        title: { sourceField: 'title', coalesce: true },
+        source_id: { sourceField: 'assessment_id', coalesce: true },
+        title: 'title',
         assessment_type: { sourceField: 'type', choiceAction: 'reject' },
         score: 'score',
         max_score: 'max_score',

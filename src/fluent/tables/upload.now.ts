@@ -41,7 +41,7 @@ export const x_2252533_gabay_upload_batch = Table({
                 assessment: { label: 'Assessments', sequence: 30 },
             },
         }),
-        term: StringColumn({ label: 'Term', maxLength: 40, mandatory: true, default: DEFAULT_TERM }),
+        term: StringColumn({ label: 'Term', maxLength: 40, mandatory: true, default: "javascript:gs.getProperty('x_2252533_gabay.active_term', '1st Sem AY 2026-2027');" }),
         status: ChoiceColumn({
             label: 'Status',
             mandatory: true,
@@ -52,6 +52,7 @@ export const x_2252533_gabay_upload_batch = Table({
                 processing: { label: 'Processing', sequence: 10 },
                 complete: { label: 'Complete', sequence: 20 },
                 failed: { label: 'Failed', sequence: 30 },
+                partial: { label: 'Complete with errors', sequence: 40 },
             },
         }),
         uploaded_by: ReferenceColumn({
@@ -80,10 +81,13 @@ export const x_2252533_gabay_upload_batch = Table({
             },
         }),
         finished_on: DateTimeColumn({ label: 'Finished on', readOnly: true }),
+        payload_purged_on: DateTimeColumn({ label: 'Upload data purged on', readOnly: true }),
         // One-time ID from scripts/run-upload.mjs: if the CLI sends the same script twice, the second copy
         // finds this batch and does nothing (prevents two loads of one file running at the same time).
         request_id: StringColumn({ label: 'Request ID', maxLength: 40, readOnly: true }),
+        processing_token: StringColumn({ label: 'Worker claim', maxLength: 40, readOnly: true }),
     },
+    index: [{ name: 'gabay_upload_request_unique', element: ['uploaded_by', 'request_id'], unique: true }],
 })
 
 Form({
@@ -248,6 +252,7 @@ export const x_2252533_gabay_imp_assessment = Table({
         submitted: StringColumn({ label: 'submitted', maxLength: 10 }),
         submitted_on: StringColumn({ label: 'submitted_on (local)', maxLength: 30 }),
         submitted_on_utc: StringColumn({ label: 'submitted_on (UTC)', maxLength: 30 }),
+        assessment_id: StringColumn({ label: 'assessment_id', maxLength: 64 }),
         enrollment_ref: StringColumn({ label: 'Enrollment sys_id', maxLength: 32 }),
     },
 })

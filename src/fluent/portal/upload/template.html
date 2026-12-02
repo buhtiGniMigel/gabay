@@ -50,9 +50,9 @@
           <div>
             <strong>{{b.number}}</strong> {{b.type_label}} <span class="text-muted">{{b.file_name}}</span>
             <div class="text-muted">{{b.term}}. Uploaded {{b.created}}<span ng-if="c.data.isAdmin"> by {{b.uploaded_by}}</span>.</div>
-            <div ng-if="b.status === 'complete'">
+            <div ng-if="b.status === 'complete' || b.status === 'partial'">
               {{b.total}} lines: {{b.created_n}} created, {{b.updated}} updated, {{b.unchanged}} unchanged,
-              <span ng-class="{'gabay-bad': b.rejected}">{{b.rejected}} rejected</span><span ng-if="b.type === 'roster'">. Students: {{b.students_created}} created, {{b.students_updated}} updated</span>.
+              <span ng-class="{'gabay-bad': b.rejected}">{{b.rejected}} rejected</span>.
             </div>
             <div class="gabay-bad" ng-if="b.status === 'failed'">{{b.message}}</div>
           </div>

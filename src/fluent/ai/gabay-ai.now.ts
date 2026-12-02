@@ -82,12 +82,10 @@ BusinessRule({
 })
 
 // Throttled queue worker: every minute, summarize pending cases within the rate budget.
-// Activated 2026-11-28 after Juan's case was approved. Off again for the Phase 8 verification run (summaries
-// are generated in controlled batches by scripts/ai-batch.mjs); set back to true in Phase 8 step 3.
 ScheduledScript({
     $id: Now.ID['job_ai_queue_worker'],
     name: 'GABAY - AI queue worker',
-    active: false,
+    active: true,
     frequency: 'periodically',
     executionInterval: { minutes: 1 },
     executionStart: '2026-11-28 00:00:00',

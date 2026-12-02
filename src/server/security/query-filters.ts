@@ -113,13 +113,22 @@ function counselorSharedNoteIds(): string[] {
 // setWorkflow(false) skips the enrollment query rule, which gives faculty no enrollment rows.
 function facultyStudentIds(): string[] {
     const ids: string[] = []
+    const term = gs.getProperty('x_2252533_gabay.active_term', '1st Sem AY 2026-2027')
+    const assignments = new GlideRecord('x_2252533_gabay_teaching_assignment')
+    assignments.addQuery('term', term)
+    assignments.addQuery('instructor', gs.getUserID())
+    assignments.query()
+    const sections: string[] = []
+    while (assignments.next()) sections.push(JSON.stringify([assignments.getValue('course_code'), assignments.getValue('section')]))
+    if (!sections.length) return ids
     const en = new GlideRecord('x_2252533_gabay_enrollment')
     en.setWorkflow(false)
-    en.addQuery('instructor', gs.getUserID())
+    en.addQuery('term', term)
     en.query()
     while (en.next()) {
         const studentId = en.getValue('student')
-        if (studentId && ids.indexOf(studentId) < 0) ids.push(studentId)
+        const section = JSON.stringify([en.getValue('course_code'), en.getValue('section')])
+        if (studentId && sections.indexOf(section) >= 0 && ids.indexOf(studentId) < 0) ids.push(studentId)
     }
     return ids
 }

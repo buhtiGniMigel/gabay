@@ -19,6 +19,9 @@
 var GabayUpload = Class.create();
 
 GabayUpload.DEFAULT_TERM = '1st Sem AY 2026-2027';
+GabayUpload.activeTerm = function () {
+    return gs.getProperty('x_2252533_gabay.active_term', GabayUpload.DEFAULT_TERM);
+};
 
 GabayUpload.TEMPLATES = {
     roster: {
@@ -26,7 +29,7 @@ GabayUpload.TEMPLATES = {
         staging: 'x_2252533_gabay_imp_roster',
         columns: ['student_id', 'first_name', 'last_name', 'email', 'program', 'year_level', 'course_code', 'section',
             'adviser_email', 'ai_consent'],
-        optional: { ai_consent: true },
+        optional: { first_name: true, last_name: true, email: true, program: true, year_level: true, adviser_email: true, ai_consent: true },
     },
     attendance: {
         label: 'Attendance',
@@ -37,7 +40,7 @@ GabayUpload.TEMPLATES = {
     assessment: {
         label: 'Assessments',
         staging: 'x_2252533_gabay_imp_assessment',
-        columns: ['student_id', 'course_code', 'section', 'type', 'title', 'score', 'max_score', 'due_date', 'submitted',
+        columns: ['student_id', 'course_code', 'section', 'assessment_id', 'type', 'title', 'score', 'max_score', 'due_date', 'submitted',
             'submitted_on'],
         optional: { score: true, submitted_on: true },
     },
@@ -50,14 +53,11 @@ GabayUpload.prototype = {
     MAX_FILE_BYTES: 5 * 1024 * 1024,
     ROLE_FACULTY: 'x_2252533_gabay.faculty',
     ROLE_ADMIN: 'x_2252533_gabay.admin',
-    ROLE_ADVISER: 'x_2252533_gabay.adviser',
-    ROLE_STUDENT: 'x_2252533_gabay.student',
     ATTENDANCE: { present: true, late: true, absent: true, excused: true },
     ASSESSMENT_TYPES: { quiz: true, exam: true, project: true, activity: true },
 
     initialize: function () {
         this._roleCache = {};
-        this._userCache = {};
     },
 
     // ================================================================== portal entry points
@@ -70,8 +70,9 @@ GabayUpload.prototype = {
         options = options || {};
         if (!this.canUpload(userId)) return { ok: false, error: 'Only faculty and GABAY admins can upload class records.' };
         if (!GabayUpload.TEMPLATES[type]) return { ok: false, error: 'Pick a template: class roster, attendance or assessments.' };
-        term = (term || '').trim() || GabayUpload.DEFAULT_TERM;
+        term = (term || '').trim() || GabayUpload.activeTerm();
         if (term.length > 40) return { ok: false, error: 'The term name is too long (40 characters at most).' };
+        if (term !== GabayUpload.activeTerm() && !this.isAdmin(userId)) return { ok: false, error: 'Use the active term for class uploads.' };
         fileName = (fileName || '').replace(/[\\\/]/g, '_').trim();
         var ext = this._ext(fileName);
         if (ext !== 'csv' && ext !== 'xlsx') return { ok: false, error: 'Upload a .csv or .xlsx file made from the GABAY template.' };
@@ -79,14 +80,20 @@ GabayUpload.prototype = {
         if (base64.length * 0.75 > this.MAX_FILE_BYTES) return { ok: false, error: 'The file is larger than 5 MB. Split it by section.' };
 
         var b = new GlideRecord(this.P + 'upload_batch');
-        if (options.requestId) {
-            if (b.get('request_id', options.requestId)) {
+        var requestId = options.requestId ? String(options.requestId) : '';
+        if (requestId && !/^[A-Za-z0-9_-]{8,40}$/.test(requestId)) return { ok: false, error: 'The upload request ID is invalid.' };
+        if (requestId) {
+            b.addQuery('request_id', requestId);
+            b.addQuery('uploaded_by', userId);
+            b.setLimit(1);
+            b.query();
+            if (b.next()) {
                 return { ok: true, duplicate: true, batchId: b.getUniqueValue(), number: b.getValue('number') };
             }
             b = new GlideRecord(this.P + 'upload_batch');
         }
         b.initialize();
-        if (options.requestId) b.setValue('request_id', String(options.requestId).substring(0, 40));
+        if (requestId) b.setValue('request_id', requestId);
         b.setValue('upload_type', type);
         b.setValue('term', term);
         b.setValue('status', 'processing');
@@ -180,6 +187,14 @@ GabayUpload.prototype = {
             gs.warn('GABAY upload: ' + b.getValue('number') + ' is ' + b.getValue('status') + '; not processed again');
             return null;
         }
+        var token = gs.generateGUID();
+        var claim = new GlideRecord(this.P + 'upload_batch');
+        claim.addQuery('sys_id', batchId);
+        claim.addQuery('status', 'processing');
+        claim.addNullQuery('processing_token');
+        claim.setValue('processing_token', token);
+        claim.updateMultiple();
+        if (!b.get(batchId) || b.getValue('processing_token') !== token) return null;
         try {
             return this._process(b);
         } catch (e) {
@@ -197,6 +212,7 @@ GabayUpload.prototype = {
         if (!T) this._userError('Unknown template "' + type + '".');
         var uploader = b.getValue('uploaded_by');
         if (!uploader || !this.canUpload(uploader)) this._userError('The person who uploaded this file is not faculty or a GABAY admin.');
+        if (b.getValue('term') !== GabayUpload.activeTerm() && !this.isAdmin(uploader)) this._userError('The upload is no longer for the active term.');
 
         var file = this._readFile(b, T);
         var ctx = this._context(b, type, uploader);
@@ -213,7 +229,7 @@ GabayUpload.prototype = {
         set.setValue('table_name', T.staging);
         set.setValue('mode', 'synchronous');
         set.setValue('state', 'loading');
-        set.setValue('short_description', 'GABAY ' + b.getValue('number') + ' ' + T.label + ' ' + b.getValue('file_name'));
+        set.setValue('short_description', 'GABAY ' + b.getValue('number') + ' ' + T.label);
         var setId = set.insert();
         if (!setId) this._userError('Could not create the import set. Ask a GABAY admin to check the system log.');
         b.setValue('import_set', setId);
@@ -238,7 +254,8 @@ GabayUpload.prototype = {
         var counts;
         if (gs.getProperty('x_2252533_gabay.upload.direct_write', 'false') === 'true') {
             b.setValue('method', 'direct');
-            counts = this._directWrite(type, setId, T.staging);
+            this._directWrite(type, setId, T.staging);
+            counts = this._transformCounts(setId, T.staging, b, result);
         } else {
             b.setValue('method', 'transform');
             var tr = new GlideImportSetTransformer();
@@ -261,20 +278,29 @@ GabayUpload.prototype = {
             ' updated, ' + counts.unchanged + ' unchanged, ' + result.errors.length + ' rejected.';
         if (type === 'roster') msg += ' Students: ' + result.studentsCreated + ' created, ' + result.studentsUpdated + ' updated.';
         if (result.errors.length) msg += ' See the rejected lines below; fix them in your file and upload it again (accepted lines are not duplicated).';
-        this._finish(b, 'complete', msg);
-        return { status: 'complete', message: msg, counts: counts, rejected: result.errors.length };
+        var total = counts.created + counts.updated + counts.unchanged + result.errors.length;
+        var status = total !== file.rows.length ? 'failed' : (result.errors.length ? 'partial' : 'complete');
+        if (status === 'failed') msg += ' Row totals do not reconcile. Review this batch before retrying.';
+        this._finish(b, status, msg);
+        return { status: status, message: msg, counts: counts, rejected: result.errors.length };
     },
 
     _context: function (b, type, uploader) {
-        var term = b.getValue('term') || GabayUpload.DEFAULT_TERM;
+        var term = b.getValue('term') || GabayUpload.activeTerm();
         var ctx = {
             batch: b, type: type, uploader: uploader, isAdmin: this.isAdmin(uploader), term: term,
             today: this._todayManila(), window: this._termWindow(term),
             students: {}, // student_id -> { id, user }
             enrollments: {}, // student_id|course|section -> { id, instructor }
-            owners: {}, // course|section -> instructor sys_id (first enrollment found)
+            owners: {}, // course|section -> instructor from registrar-approved teaching assignments
+            legacyAssessments: {},
         };
+        var assignment = new GlideRecord(this.P + 'teaching_assignment');
+        assignment.addQuery('term', term);
+        assignment.query();
+        while (assignment.next()) ctx.owners[assignment.getValue('course_code') + '|' + assignment.getValue('section')] = assignment.getValue('instructor');
         var st = new GlideRecord(this.P + 'student');
+        st.addQuery('active', true);
         st.query();
         while (st.next()) ctx.students[st.getValue('student_id')] = { id: st.getUniqueValue(), user: st.getValue('user') };
         var en = new GlideRecord(this.P + 'enrollment');
@@ -284,8 +310,13 @@ GabayUpload.prototype = {
             var sid = en.student.student_id + '';
             var key = sid + '|' + en.getValue('course_code') + '|' + (en.getValue('section') || '');
             ctx.enrollments[key] = { id: en.getUniqueValue(), instructor: en.getValue('instructor') || '' };
-            var sec = en.getValue('course_code') + '|' + (en.getValue('section') || '');
-            if (!ctx.owners[sec] && en.getValue('instructor')) ctx.owners[sec] = en.getValue('instructor');
+        }
+        if (type === 'assessment') {
+            var legacy = new GlideRecord(this.P + 'assessment');
+            legacy.addQuery('enrollment.term', term);
+            legacy.addNullQuery('source_id');
+            legacy.query();
+            while (legacy.next()) ctx.legacyAssessments[legacy.getValue('enrollment')] = true;
         }
         return ctx;
     },
@@ -293,158 +324,26 @@ GabayUpload.prototype = {
     // ================================================================== line checks
 
     _checkRoster: function (rows, ctx, result) {
-        var seen = {}; // student_id -> first accepted line's values
-        var keys = {}; // student|course|section -> line
-        var advisers = {};
-        var plans = [];
+        var keys = Object.create(null);
         for (var i = 0; i < rows.length; i++) {
             var r = rows[i], v = r.values;
             var err = this._required(v, 'roster');
-            var consent = null, year = null, adviserId = null;
-            if (!err && !/^[A-Za-z0-9._-]{1,40}$/.test(v.student_id)) err = 'Student ID "' + v.student_id + '" may only use letters, numbers, dot, dash and underscore (40 characters at most).';
-            if (!err && !this._isEmail(v.email)) err = 'Email "' + v.email + '" is not a valid email address.';
-            if (!err && !this._isEmail(v.adviser_email)) err = 'Adviser email "' + v.adviser_email + '" is not a valid email address.';
-            if (!err) {
-                year = this._int(v.year_level);
-                if (year === null || year < 1 || year > 6) err = 'Year level "' + v.year_level + '" must be a whole number from 1 to 6.';
-            }
-            if (!err) {
-                consent = this._yesNo(v.ai_consent, false);
-                if (consent === null) err = 'AI consent "' + v.ai_consent + '" must be Y, N or blank (blank means no consent).';
-            }
-            if (!err) {
-                var ak = v.adviser_email.toLowerCase();
-                if (advisers[ak] === undefined) advisers[ak] = this._adviserByEmail(ak);
-                adviserId = advisers[ak];
-                if (!adviserId) err = 'No active GABAY adviser has the email ' + v.adviser_email + '.';
-            }
-            if (!err && v.first_name.length > 40) err = 'First name is longer than 40 characters.';
-            if (!err && v.last_name.length > 40) err = 'Last name is longer than 40 characters.';
-            if (!err && (v.course_code.length > 40 || v.section.length > 40)) err = 'Course code and section must be 40 characters or fewer.';
-            var sec = v.course_code + '|' + v.section;
-            var instructor = ctx.uploader;
-            if (!err) {
-                var owner = ctx.owners[sec];
-                if (owner && owner !== ctx.uploader && !ctx.isAdmin) err = v.course_code + ' ' + v.section + ' belongs to another instructor. Only its instructor or a GABAY admin can upload for it.';
-                else if (owner) instructor = owner; // admins keep the existing instructor
-            }
-            var k = v.student_id + '|' + sec;
-            if (!err && keys[k]) err = 'Same student, course and section as line ' + keys[k] + '.';
-            var cur = { first: v.first_name, last: v.last_name, email: v.email.toLowerCase(), program: v.program, year: year,
-                adviser: adviserId, consent: consent };
-            if (!err && seen[v.student_id]) {
-                var p = seen[v.student_id];
-                var diff = [];
-                for (var f in cur) if (String(p.vals[f]) !== String(cur[f])) diff.push(f === 'adviser' ? 'adviser_email' : f === 'year' ? 'year_level' : f === 'consent' ? 'ai_consent' : f === 'first' ? 'first_name' : f === 'last' ? 'last_name' : f);
-                if (diff.length) err = v.student_id + ' has a different ' + diff.join(', ') + ' than on line ' + p.line + '. Use the same student details on every line.';
-            }
-            if (!err && !seen[v.student_id]) {
-                var linkErr = this._checkStudentLink(v.student_id, cur.email, ctx);
-                if (linkErr) err = linkErr;
-            }
+            var student = ctx.students[v.student_id];
+            var section = v.course_code + '|' + v.section;
+            var owner = ctx.owners[section];
+            var key = v.student_id + '|' + section;
+            if (!err && (!student || !student.user)) err = 'Student ' + v.student_id + ' must be registered before enrolling. Ask a GABAY admin.';
+            if (!err && !owner) err = 'No approved teaching assignment for this course, section and term.';
+            if (!err && owner !== ctx.uploader && !ctx.isAdmin) err = 'This section is assigned to another instructor.';
+            if (!err && keys[key]) err = 'Duplicate enrollment from line ' + keys[key] + '.';
             if (err) { this._reject(result, r, err); continue; }
-            if (!seen[v.student_id]) seen[v.student_id] = { line: r.line, vals: cur, section: v.section };
-            keys[k] = r.line;
-            if (!ctx.owners[sec]) ctx.owners[sec] = instructor; // a new section belongs to whoever uploaded it first
-            plans.push({ row: r, instructor: instructor });
+            keys[key] = r.line;
+            // Student identity, adviser, program and consent belong to the registrar record.
+            result.rows.push({ line: r.line, fields: {
+                student_id: v.student_id, course_code: v.course_code, section: v.section,
+                student_ref: student.id, instructor_ref: owner,
+            } });
         }
-
-        // Create or update users and students (once per student), then the staging rows.
-        var done = {};
-        for (var j = 0; j < plans.length; j++) {
-            var pr = plans[j], vv = pr.row.values;
-            if (!done[vv.student_id]) {
-                var s = seen[vv.student_id];
-                var res = this._upsertStudent(vv.student_id, s.vals, s.section, ctx);
-                if (res.error) { done[vv.student_id] = { error: res.error }; }
-                else {
-                    done[vv.student_id] = { id: res.id };
-                    if (res.created) result.studentsCreated++; else if (res.updated) result.studentsUpdated++;
-                }
-            }
-            var d = done[vv.student_id];
-            if (d.error) { this._reject(result, pr.row, d.error); continue; }
-            result.rows.push({ line: pr.row.line, fields: this._stagingFields(vv, {
-                student_ref: d.id, instructor_ref: pr.instructor, ai_consent: seen[vv.student_id].vals.consent ? 'true' : 'false',
-                email: vv.email.toLowerCase(), adviser_email: vv.adviser_email.toLowerCase() }) });
-        }
-    },
-
-    // An email already used by another student's account, or a student ID linked to another email, is refused.
-    _checkStudentLink: function (studentId, email, ctx) {
-        var u = this._userByEmail(email);
-        var existing = ctx.students[studentId];
-        if (existing && existing.user && (!u || u.id !== existing.user)) {
-            return studentId + ' is already linked to a different email. Ask a GABAY admin to change it.';
-        }
-        if (u) {
-            for (var sid in ctx.students) {
-                if (sid !== studentId && ctx.students[sid].user === u.id) return 'The email ' + email + ' already belongs to student ' + sid + '.';
-            }
-        }
-        return '';
-    },
-
-    _upsertStudent: function (studentId, vals, homeSection, ctx) {
-        // user account: reuse by email, else create (user name = the part before @, no password)
-        var u = this._userByEmail(vals.email);
-        var userId;
-        if (u) {
-            userId = u.id;
-            var ug = new GlideRecord('sys_user');
-            if (ug.get(userId) && (ug.getValue('first_name') !== vals.first || ug.getValue('last_name') !== vals.last)) {
-                ug.setValue('first_name', vals.first);
-                ug.setValue('last_name', vals.last);
-                ug.update();
-            }
-        } else {
-            var nu = new GlideRecord('sys_user');
-            var userName = vals.email.split('@')[0];
-            var taken = new GlideRecord('sys_user');
-            if (taken.get('user_name', userName)) userName = vals.email;
-            nu.initialize();
-            nu.setValue('user_name', userName);
-            nu.setValue('first_name', vals.first);
-            nu.setValue('last_name', vals.last);
-            nu.setValue('email', vals.email);
-            nu.setValue('active', 'true');
-            userId = nu.insert();
-            if (!userId) return { error: 'Could not create the user account for ' + vals.email + ': ' + (nu.getLastErrorMessage() || 'no reason given') + '.' };
-            this._userCache[vals.email] = { id: userId };
-        }
-        this._grantStudentRole(userId);
-
-        var st = new GlideRecord(this.P + 'student');
-        var exists = st.get('student_id', studentId);
-        if (!exists) { st.initialize(); st.setValue('student_id', studentId); }
-        var before = exists ? [st.getValue('user'), st.getValue('program'), st.getValue('year_level'), st.getValue('section'),
-            st.getValue('adviser'), st.getValue('ai_consent'), st.getValue('active')].join('|') : '';
-        st.setValue('user', userId);
-        st.setValue('program', vals.program);
-        st.setValue('year_level', vals.year);
-        if (!exists || !st.getValue('section')) st.setValue('section', homeSection);
-        st.setValue('adviser', vals.adviser);
-        st.setValue('ai_consent', vals.consent ? 'true' : 'false');
-        st.setValue('active', 'true');
-        var after = [st.getValue('user'), st.getValue('program'), st.getValue('year_level'), st.getValue('section'),
-            st.getValue('adviser'), st.getValue('ai_consent'), st.getValue('active')].join('|');
-        if (exists && before === after) return { id: st.getUniqueValue(), created: false, updated: false };
-        var id = exists ? st.update() : st.insert();
-        if (!id) return { error: 'Could not save student ' + studentId + ': ' + (st.getLastErrorMessage() || 'no reason given') + '.' };
-        ctx.students[studentId] = { id: id, user: userId };
-        return { id: id, created: !exists, updated: exists };
-    },
-
-    _grantStudentRole: function (userId) {
-        if (this.hasRole(userId, this.ROLE_STUDENT)) return;
-        var role = new GlideRecord('sys_user_role');
-        if (!role.get('name', this.ROLE_STUDENT)) return;
-        var link = new GlideRecord('sys_user_has_role');
-        link.initialize();
-        link.setValue('user', userId);
-        link.setValue('role', role.getUniqueValue());
-        if (link.insert()) this._roleCache[userId + '|' + this.ROLE_STUDENT] = true;
-        else gs.warn('GABAY upload: could not grant the student role to user ' + userId + ': ' + link.getLastErrorMessage());
     },
 
     _checkAttendance: function (rows, ctx, result) {
@@ -475,6 +374,9 @@ GabayUpload.prototype = {
             var err = this._required(v, 'assessment');
             var en = null, type = null, max = null, score = null, due = null, sub = null, on = null;
             if (!err) { en = this._enrollmentFor(v, ctx); if (en.error) err = en.error; }
+            var assessmentId = v.assessment_id.toLowerCase();
+            if (!err && !/^[a-z0-9._-]{1,64}$/.test(assessmentId)) err = 'Use a stable assessment ID of up to 64 letters, numbers, dots, dashes or underscores.';
+            if (!err && ctx.legacyAssessments[en.id]) err = 'This enrollment has assessments without IDs. Ask a GABAY admin to assign their existing IDs before importing.';
             if (!err) {
                 type = v.type.toLowerCase();
                 if (!this.ASSESSMENT_TYPES[type]) err = 'Type "' + v.type + '" must be quiz, exam, project or activity.';
@@ -503,12 +405,12 @@ GabayUpload.prototype = {
                 var s0 = this._num(v.score);
                 if (v.score !== '' && s0 !== 0) err = 'Score must be blank (or 0) when submitted is N.';
             }
-            var k = en && en.id ? en.id + '|' + v.title.toLowerCase() : '';
-            if (!err && keys[k]) err = 'Same student, course, section and title as line ' + keys[k] + '.';
+            var k = en && en.id ? en.id + '|' + assessmentId : '';
+            if (!err && keys[k]) err = 'Same enrollment and assessment ID as line ' + keys[k] + '.';
             if (err) { this._reject(result, r, err); continue; }
             keys[k] = r.line;
             result.rows.push({ line: r.line, fields: this._stagingFields(v, {
-                type: type, max_score: String(max), score: sub ? String(score) : '', due_date: due,
+                assessment_id: assessmentId, type: type, max_score: String(max), score: sub ? String(score) : '', due_date: due,
                 submitted: sub ? 'true' : 'false', submitted_on: sub ? on : '', submitted_on_utc: sub ? this._manilaToUtc(on) : '',
                 enrollment_ref: en.id }) });
         }
@@ -517,13 +419,13 @@ GabayUpload.prototype = {
     // Attendance and assessments attach only to a student already on an uploaded roster for that
     // course and section (this term), and only for the section's instructor or a GABAY admin.
     _enrollmentFor: function (v, ctx) {
+        var owner = ctx.owners[v.course_code + '|' + v.section];
+        if (!owner) return { error: 'No approved teaching assignment for this course, section and term.' };
+        if (!ctx.isAdmin && owner !== ctx.uploader) return { error: 'This section is assigned to another instructor.' };
         var en = ctx.enrollments[v.student_id + '|' + v.course_code + '|' + v.section];
         if (!en) {
             if (!ctx.students[v.student_id]) return { error: 'Student ' + v.student_id + ' is not on any uploaded roster. Upload the class roster first.' };
             return { error: v.student_id + ' is not on the roster for ' + v.course_code + ' ' + v.section + ' (' + ctx.term + '). Upload the class roster first.' };
-        }
-        if (!ctx.isAdmin && en.instructor !== ctx.uploader) {
-            return { error: v.course_code + ' ' + v.section + ' belongs to another instructor. Only its instructor or a GABAY admin can upload for it.' };
         }
         return en;
     },
@@ -576,7 +478,6 @@ GabayUpload.prototype = {
 
     // Fallback without the transform map: same coalesce keys, written directly.
     _directWrite: function (type, setId, staging) {
-        var c = { created: 0, updated: 0, unchanged: 0 };
         var st = new GlideRecord(staging);
         st.addQuery('sys_import_set', setId);
         st.addQuery('gabay_error', '');
@@ -595,8 +496,8 @@ GabayUpload.prototype = {
                 vals = { status: st.getValue('status') };
             } else {
                 t = this.P + 'assessment';
-                keys = { enrollment: st.getValue('enrollment_ref'), title: st.getValue('title') };
-                vals = { assessment_type: st.getValue('type'), score: st.getValue('score'), max_score: st.getValue('max_score'),
+                keys = { enrollment: st.getValue('enrollment_ref'), source_id: st.getValue('assessment_id') };
+                vals = { title: st.getValue('title'), assessment_type: st.getValue('type'), score: st.getValue('score'), max_score: st.getValue('max_score'),
                     due_date: st.getValue('due_date'), submitted: st.getValue('submitted'), submitted_on: st.getValue('submitted_on_utc') };
             }
             var gr = new GlideRecord(t);
@@ -610,14 +511,10 @@ GabayUpload.prototype = {
             if (!exists) state = gr.insert() ? 'inserted' : 'error';
             else if (!gr.changes()) state = 'ignored';
             else state = gr.update() ? 'updated' : 'error';
-            if (state === 'inserted') c.created++;
-            else if (state === 'updated') c.updated++;
-            else if (state === 'ignored') c.unchanged++;
             st.setValue('sys_import_state', state);
             if (state === 'error') st.setValue('sys_import_state_comment', gr.getLastErrorMessage() || 'write failed');
             st.update();
         }
-        return c;
     },
 
     _saveError: function (b, e) {
@@ -627,7 +524,6 @@ GabayUpload.prototype = {
         g.setValue('line', e.line);
         g.setValue('student_id', (e.student_id || '').substring(0, 40));
         g.setValue('reason', e.reason.substring(0, 500));
-        g.setValue('raw', (e.raw || '').substring(0, 2000));
         g.insert();
     },
 
@@ -746,29 +642,6 @@ GabayUpload.prototype = {
     },
 
     // ================================================================== value helpers
-
-    _userByEmail: function (email) {
-        email = (email || '').toLowerCase();
-        if (this._userCache[email] !== undefined) return this._userCache[email];
-        var u = new GlideRecord('sys_user');
-        u.addQuery('email', email);
-        u.orderBy('sys_created_on');
-        u.setLimit(1);
-        u.query();
-        this._userCache[email] = u.next() ? { id: u.getUniqueValue() } : null;
-        return this._userCache[email];
-    },
-
-    _adviserByEmail: function (email) {
-        var u = new GlideRecord('sys_user');
-        u.addQuery('email', email);
-        u.addQuery('active', true);
-        u.query();
-        while (u.next()) if (this.hasRole(u.getUniqueValue(), this.ROLE_ADVISER)) return u.getUniqueValue();
-        return '';
-    },
-
-    _isEmail: function (s) { return /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(s || ''); },
 
     _int: function (s) {
         var n = this._num(s);

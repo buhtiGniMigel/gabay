@@ -1,136 +1,136 @@
-student_id,first_name,last_name,email,program,year_level,course_code,section,adviser_email,ai_consent
-GBY-0031,Maria,Valdez,gby.student.0031@example.com,BS Computer Science,2,CS 211,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0031,Maria,Valdez,gby.student.0031@example.com,BS Computer Science,2,CS 212,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0031,Maria,Valdez,gby.student.0031@example.com,BS Computer Science,2,CS 213,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0031,Maria,Valdez,gby.student.0031@example.com,BS Computer Science,2,GE 105,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0032,Kristine,Manalo,gby.student.0032@example.com,BS Computer Science,2,CS 211,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0032,Kristine,Manalo,gby.student.0032@example.com,BS Computer Science,2,CS 212,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0032,Kristine,Manalo,gby.student.0032@example.com,BS Computer Science,2,CS 213,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0032,Kristine,Manalo,gby.student.0032@example.com,BS Computer Science,2,GE 105,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0033,Nicole,Lim,gby.student.0033@example.com,BS Computer Science,2,CS 211,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0033,Nicole,Lim,gby.student.0033@example.com,BS Computer Science,2,CS 212,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0033,Nicole,Lim,gby.student.0033@example.com,BS Computer Science,2,CS 213,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0033,Nicole,Lim,gby.student.0033@example.com,BS Computer Science,2,GE 105,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0033,Nicole,Lim,gby.student.0033@example.com,BS Computer Science,2,GE 107,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0034,Erika,Lacson,gby.student.0034@example.com,BS Computer Science,2,CS 211,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0034,Erika,Lacson,gby.student.0034@example.com,BS Computer Science,2,CS 212,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0034,Erika,Lacson,gby.student.0034@example.com,BS Computer Science,2,CS 213,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0034,Erika,Lacson,gby.student.0034@example.com,BS Computer Science,2,GE 105,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0035,Gabriel,Valdez,gby.student.0035@example.com,BS Computer Science,2,CS 211,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0035,Gabriel,Valdez,gby.student.0035@example.com,BS Computer Science,2,CS 212,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0035,Gabriel,Valdez,gby.student.0035@example.com,BS Computer Science,2,CS 213,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0035,Gabriel,Valdez,gby.student.0035@example.com,BS Computer Science,2,GE 105,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0036,Janelle,Ocampo,gby.student.0036@example.com,BS Computer Science,2,CS 211,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0036,Janelle,Ocampo,gby.student.0036@example.com,BS Computer Science,2,CS 212,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0036,Janelle,Ocampo,gby.student.0036@example.com,BS Computer Science,2,CS 213,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0036,Janelle,Ocampo,gby.student.0036@example.com,BS Computer Science,2,GE 105,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0036,Janelle,Ocampo,gby.student.0036@example.com,BS Computer Science,2,GE 107,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0037,John Paul,Gutierrez,gby.student.0037@example.com,BS Computer Science,2,CS 211,CS-2A,gabay.adviser.b@example.com,N
-GBY-0037,John Paul,Gutierrez,gby.student.0037@example.com,BS Computer Science,2,CS 212,CS-2A,gabay.adviser.b@example.com,N
-GBY-0037,John Paul,Gutierrez,gby.student.0037@example.com,BS Computer Science,2,CS 213,CS-2A,gabay.adviser.b@example.com,N
-GBY-0037,John Paul,Gutierrez,gby.student.0037@example.com,BS Computer Science,2,GE 105,CS-2A,gabay.adviser.b@example.com,N
-GBY-0037,John Paul,Gutierrez,gby.student.0037@example.com,BS Computer Science,2,GE 107,CS-2A,gabay.adviser.b@example.com,N
-GBY-0038,Jose,Panganiban,gby.student.0038@example.com,BS Computer Science,2,CS 211,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0038,Jose,Panganiban,gby.student.0038@example.com,BS Computer Science,2,CS 212,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0038,Jose,Panganiban,gby.student.0038@example.com,BS Computer Science,2,CS 213,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0038,Jose,Panganiban,gby.student.0038@example.com,BS Computer Science,2,GE 105,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0039,Kristine,Santos,gby.student.0039@example.com,BS Computer Science,2,CS 211,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0039,Kristine,Santos,gby.student.0039@example.com,BS Computer Science,2,CS 212,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0039,Kristine,Santos,gby.student.0039@example.com,BS Computer Science,2,CS 213,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0039,Kristine,Santos,gby.student.0039@example.com,BS Computer Science,2,GE 105,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0040,Rafael,Evangelista,gby.student.0040@example.com,BS Computer Science,2,CS 211,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0040,Rafael,Evangelista,gby.student.0040@example.com,BS Computer Science,2,CS 212,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0040,Rafael,Evangelista,gby.student.0040@example.com,BS Computer Science,2,CS 213,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0040,Rafael,Evangelista,gby.student.0040@example.com,BS Computer Science,2,GE 105,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0040,Rafael,Evangelista,gby.student.0040@example.com,BS Computer Science,2,GE 107,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0041,Janelle,Tolentino,gby.student.0041@example.com,BS Computer Science,2,CS 211,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0041,Janelle,Tolentino,gby.student.0041@example.com,BS Computer Science,2,CS 212,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0041,Janelle,Tolentino,gby.student.0041@example.com,BS Computer Science,2,CS 213,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0041,Janelle,Tolentino,gby.student.0041@example.com,BS Computer Science,2,GE 105,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0041,Janelle,Tolentino,gby.student.0041@example.com,BS Computer Science,2,GE 107,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0042,Rhea,Sison,gby.student.0042@example.com,BS Computer Science,2,CS 211,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0042,Rhea,Sison,gby.student.0042@example.com,BS Computer Science,2,CS 212,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0042,Rhea,Sison,gby.student.0042@example.com,BS Computer Science,2,CS 213,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0042,Rhea,Sison,gby.student.0042@example.com,BS Computer Science,2,GE 105,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0042,Rhea,Sison,gby.student.0042@example.com,BS Computer Science,2,GE 107,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0043,Bea,Castillo,gby.student.0043@example.com,BS Computer Science,2,CS 211,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0043,Bea,Castillo,gby.student.0043@example.com,BS Computer Science,2,CS 212,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0043,Bea,Castillo,gby.student.0043@example.com,BS Computer Science,2,CS 213,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0043,Bea,Castillo,gby.student.0043@example.com,BS Computer Science,2,GE 105,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0044,Joshua,Lim,gby.student.0044@example.com,BS Computer Science,2,CS 211,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0044,Joshua,Lim,gby.student.0044@example.com,BS Computer Science,2,CS 212,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0044,Joshua,Lim,gby.student.0044@example.com,BS Computer Science,2,CS 213,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0044,Joshua,Lim,gby.student.0044@example.com,BS Computer Science,2,GE 105,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0044,Joshua,Lim,gby.student.0044@example.com,BS Computer Science,2,GE 107,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0045,Jasmine,Santos,gby.student.0045@example.com,BS Computer Science,2,CS 211,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0045,Jasmine,Santos,gby.student.0045@example.com,BS Computer Science,2,CS 212,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0045,Jasmine,Santos,gby.student.0045@example.com,BS Computer Science,2,CS 213,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0045,Jasmine,Santos,gby.student.0045@example.com,BS Computer Science,2,GE 105,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0046,Miguel,Cruz,gby.student.0046@example.com,BS Computer Science,2,CS 211,CS-2A,gabay.adviser.b@example.com,N
-GBY-0046,Miguel,Cruz,gby.student.0046@example.com,BS Computer Science,2,CS 212,CS-2A,gabay.adviser.b@example.com,N
-GBY-0046,Miguel,Cruz,gby.student.0046@example.com,BS Computer Science,2,CS 213,CS-2A,gabay.adviser.b@example.com,N
-GBY-0046,Miguel,Cruz,gby.student.0046@example.com,BS Computer Science,2,GE 105,CS-2A,gabay.adviser.b@example.com,N
-GBY-0046,Miguel,Cruz,gby.student.0046@example.com,BS Computer Science,2,GE 107,CS-2A,gabay.adviser.b@example.com,N
-GBY-0047,Miguel,Soriano,gby.student.0047@example.com,BS Computer Science,2,CS 211,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0047,Miguel,Soriano,gby.student.0047@example.com,BS Computer Science,2,CS 212,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0047,Miguel,Soriano,gby.student.0047@example.com,BS Computer Science,2,CS 213,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0047,Miguel,Soriano,gby.student.0047@example.com,BS Computer Science,2,GE 105,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0048,Kristine,Gutierrez,gby.student.0048@example.com,BS Computer Science,2,CS 211,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0048,Kristine,Gutierrez,gby.student.0048@example.com,BS Computer Science,2,CS 212,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0048,Kristine,Gutierrez,gby.student.0048@example.com,BS Computer Science,2,CS 213,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0048,Kristine,Gutierrez,gby.student.0048@example.com,BS Computer Science,2,GE 105,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0048,Kristine,Gutierrez,gby.student.0048@example.com,BS Computer Science,2,GE 107,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0049,Joanna,Manalo,gby.student.0049@example.com,BS Computer Science,2,CS 211,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0049,Joanna,Manalo,gby.student.0049@example.com,BS Computer Science,2,CS 212,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0049,Joanna,Manalo,gby.student.0049@example.com,BS Computer Science,2,CS 213,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0049,Joanna,Manalo,gby.student.0049@example.com,BS Computer Science,2,GE 105,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0050,Mark,Aquino,gby.student.0050@example.com,BS Computer Science,2,CS 211,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0050,Mark,Aquino,gby.student.0050@example.com,BS Computer Science,2,CS 212,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0050,Mark,Aquino,gby.student.0050@example.com,BS Computer Science,2,CS 213,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0050,Mark,Aquino,gby.student.0050@example.com,BS Computer Science,2,GE 105,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0051,Mark,Reyes,gby.student.0051@example.com,BS Computer Science,2,CS 211,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0051,Mark,Reyes,gby.student.0051@example.com,BS Computer Science,2,CS 212,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0051,Mark,Reyes,gby.student.0051@example.com,BS Computer Science,2,CS 213,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0051,Mark,Reyes,gby.student.0051@example.com,BS Computer Science,2,GE 105,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0051,Mark,Reyes,gby.student.0051@example.com,BS Computer Science,2,GE 107,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0052,Kenneth,Castro,gby.student.0052@example.com,BS Computer Science,2,CS 211,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0052,Kenneth,Castro,gby.student.0052@example.com,BS Computer Science,2,CS 212,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0052,Kenneth,Castro,gby.student.0052@example.com,BS Computer Science,2,CS 213,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0052,Kenneth,Castro,gby.student.0052@example.com,BS Computer Science,2,GE 105,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0052,Kenneth,Castro,gby.student.0052@example.com,BS Computer Science,2,GE 107,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0053,Jose,Tolentino,gby.student.0053@example.com,BS Computer Science,2,CS 211,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0053,Jose,Tolentino,gby.student.0053@example.com,BS Computer Science,2,CS 212,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0053,Jose,Tolentino,gby.student.0053@example.com,BS Computer Science,2,CS 213,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0053,Jose,Tolentino,gby.student.0053@example.com,BS Computer Science,2,GE 105,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0053,Jose,Tolentino,gby.student.0053@example.com,BS Computer Science,2,GE 107,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0054,Andrea,Mendoza,gby.student.0054@example.com,BS Computer Science,2,CS 211,CS-2A,gabay.adviser.b@example.com,N
-GBY-0054,Andrea,Mendoza,gby.student.0054@example.com,BS Computer Science,2,CS 212,CS-2A,gabay.adviser.b@example.com,N
-GBY-0054,Andrea,Mendoza,gby.student.0054@example.com,BS Computer Science,2,CS 213,CS-2A,gabay.adviser.b@example.com,N
-GBY-0054,Andrea,Mendoza,gby.student.0054@example.com,BS Computer Science,2,GE 105,CS-2A,gabay.adviser.b@example.com,N
-GBY-0054,Andrea,Mendoza,gby.student.0054@example.com,BS Computer Science,2,GE 107,CS-2A,gabay.adviser.b@example.com,N
-GBY-0055,Shiela,Pascual,gby.student.0055@example.com,BS Computer Science,2,CS 211,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0055,Shiela,Pascual,gby.student.0055@example.com,BS Computer Science,2,CS 212,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0055,Shiela,Pascual,gby.student.0055@example.com,BS Computer Science,2,CS 213,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0055,Shiela,Pascual,gby.student.0055@example.com,BS Computer Science,2,GE 105,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0055,Shiela,Pascual,gby.student.0055@example.com,BS Computer Science,2,GE 107,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0056,Christian,Lacson,gby.student.0056@example.com,BS Computer Science,2,CS 211,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0056,Christian,Lacson,gby.student.0056@example.com,BS Computer Science,2,CS 212,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0056,Christian,Lacson,gby.student.0056@example.com,BS Computer Science,2,CS 213,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0056,Christian,Lacson,gby.student.0056@example.com,BS Computer Science,2,GE 105,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0057,Kenneth,Aguilar,gby.student.0057@example.com,BS Computer Science,2,CS 211,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0057,Kenneth,Aguilar,gby.student.0057@example.com,BS Computer Science,2,CS 212,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0057,Kenneth,Aguilar,gby.student.0057@example.com,BS Computer Science,2,CS 213,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0057,Kenneth,Aguilar,gby.student.0057@example.com,BS Computer Science,2,GE 105,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0058,Renz,Gutierrez,gby.student.0058@example.com,BS Computer Science,2,CS 211,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0058,Renz,Gutierrez,gby.student.0058@example.com,BS Computer Science,2,CS 212,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0058,Renz,Gutierrez,gby.student.0058@example.com,BS Computer Science,2,CS 213,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0058,Renz,Gutierrez,gby.student.0058@example.com,BS Computer Science,2,GE 105,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0059,Carlo,Valdez,gby.student.0059@example.com,BS Computer Science,2,CS 211,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0059,Carlo,Valdez,gby.student.0059@example.com,BS Computer Science,2,CS 212,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0059,Carlo,Valdez,gby.student.0059@example.com,BS Computer Science,2,CS 213,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0059,Carlo,Valdez,gby.student.0059@example.com,BS Computer Science,2,GE 105,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0059,Carlo,Valdez,gby.student.0059@example.com,BS Computer Science,2,GE 107,CS-2A,gabay.adviser.b@example.com,Y
-GBY-0060,Mary Grace,Castro,gby.student.0060@example.com,BS Computer Science,2,CS 211,CS-2A,gabay.adviser.b@example.com,N
-GBY-0060,Mary Grace,Castro,gby.student.0060@example.com,BS Computer Science,2,CS 212,CS-2A,gabay.adviser.b@example.com,N
-GBY-0060,Mary Grace,Castro,gby.student.0060@example.com,BS Computer Science,2,CS 213,CS-2A,gabay.adviser.b@example.com,N
-GBY-0060,Mary Grace,Castro,gby.student.0060@example.com,BS Computer Science,2,GE 105,CS-2A,gabay.adviser.b@example.com,N
+student_id,course_code,section
+GBY-0031,CS 211,CS-2A
+GBY-0031,CS 212,CS-2A
+GBY-0031,CS 213,CS-2A
+GBY-0031,GE 105,CS-2A
+GBY-0032,CS 211,CS-2A
+GBY-0032,CS 212,CS-2A
+GBY-0032,CS 213,CS-2A
+GBY-0032,GE 105,CS-2A
+GBY-0033,CS 211,CS-2A
+GBY-0033,CS 212,CS-2A
+GBY-0033,CS 213,CS-2A
+GBY-0033,GE 105,CS-2A
+GBY-0033,GE 107,CS-2A
+GBY-0034,CS 211,CS-2A
+GBY-0034,CS 212,CS-2A
+GBY-0034,CS 213,CS-2A
+GBY-0034,GE 105,CS-2A
+GBY-0035,CS 211,CS-2A
+GBY-0035,CS 212,CS-2A
+GBY-0035,CS 213,CS-2A
+GBY-0035,GE 105,CS-2A
+GBY-0036,CS 211,CS-2A
+GBY-0036,CS 212,CS-2A
+GBY-0036,CS 213,CS-2A
+GBY-0036,GE 105,CS-2A
+GBY-0036,GE 107,CS-2A
+GBY-0037,CS 211,CS-2A
+GBY-0037,CS 212,CS-2A
+GBY-0037,CS 213,CS-2A
+GBY-0037,GE 105,CS-2A
+GBY-0037,GE 107,CS-2A
+GBY-0038,CS 211,CS-2A
+GBY-0038,CS 212,CS-2A
+GBY-0038,CS 213,CS-2A
+GBY-0038,GE 105,CS-2A
+GBY-0039,CS 211,CS-2A
+GBY-0039,CS 212,CS-2A
+GBY-0039,CS 213,CS-2A
+GBY-0039,GE 105,CS-2A
+GBY-0040,CS 211,CS-2A
+GBY-0040,CS 212,CS-2A
+GBY-0040,CS 213,CS-2A
+GBY-0040,GE 105,CS-2A
+GBY-0040,GE 107,CS-2A
+GBY-0041,CS 211,CS-2A
+GBY-0041,CS 212,CS-2A
+GBY-0041,CS 213,CS-2A
+GBY-0041,GE 105,CS-2A
+GBY-0041,GE 107,CS-2A
+GBY-0042,CS 211,CS-2A
+GBY-0042,CS 212,CS-2A
+GBY-0042,CS 213,CS-2A
+GBY-0042,GE 105,CS-2A
+GBY-0042,GE 107,CS-2A
+GBY-0043,CS 211,CS-2A
+GBY-0043,CS 212,CS-2A
+GBY-0043,CS 213,CS-2A
+GBY-0043,GE 105,CS-2A
+GBY-0044,CS 211,CS-2A
+GBY-0044,CS 212,CS-2A
+GBY-0044,CS 213,CS-2A
+GBY-0044,GE 105,CS-2A
+GBY-0044,GE 107,CS-2A
+GBY-0045,CS 211,CS-2A
+GBY-0045,CS 212,CS-2A
+GBY-0045,CS 213,CS-2A
+GBY-0045,GE 105,CS-2A
+GBY-0046,CS 211,CS-2A
+GBY-0046,CS 212,CS-2A
+GBY-0046,CS 213,CS-2A
+GBY-0046,GE 105,CS-2A
+GBY-0046,GE 107,CS-2A
+GBY-0047,CS 211,CS-2A
+GBY-0047,CS 212,CS-2A
+GBY-0047,CS 213,CS-2A
+GBY-0047,GE 105,CS-2A
+GBY-0048,CS 211,CS-2A
+GBY-0048,CS 212,CS-2A
+GBY-0048,CS 213,CS-2A
+GBY-0048,GE 105,CS-2A
+GBY-0048,GE 107,CS-2A
+GBY-0049,CS 211,CS-2A
+GBY-0049,CS 212,CS-2A
+GBY-0049,CS 213,CS-2A
+GBY-0049,GE 105,CS-2A
+GBY-0050,CS 211,CS-2A
+GBY-0050,CS 212,CS-2A
+GBY-0050,CS 213,CS-2A
+GBY-0050,GE 105,CS-2A
+GBY-0051,CS 211,CS-2A
+GBY-0051,CS 212,CS-2A
+GBY-0051,CS 213,CS-2A
+GBY-0051,GE 105,CS-2A
+GBY-0051,GE 107,CS-2A
+GBY-0052,CS 211,CS-2A
+GBY-0052,CS 212,CS-2A
+GBY-0052,CS 213,CS-2A
+GBY-0052,GE 105,CS-2A
+GBY-0052,GE 107,CS-2A
+GBY-0053,CS 211,CS-2A
+GBY-0053,CS 212,CS-2A
+GBY-0053,CS 213,CS-2A
+GBY-0053,GE 105,CS-2A
+GBY-0053,GE 107,CS-2A
+GBY-0054,CS 211,CS-2A
+GBY-0054,CS 212,CS-2A
+GBY-0054,CS 213,CS-2A
+GBY-0054,GE 105,CS-2A
+GBY-0054,GE 107,CS-2A
+GBY-0055,CS 211,CS-2A
+GBY-0055,CS 212,CS-2A
+GBY-0055,CS 213,CS-2A
+GBY-0055,GE 105,CS-2A
+GBY-0055,GE 107,CS-2A
+GBY-0056,CS 211,CS-2A
+GBY-0056,CS 212,CS-2A
+GBY-0056,CS 213,CS-2A
+GBY-0056,GE 105,CS-2A
+GBY-0057,CS 211,CS-2A
+GBY-0057,CS 212,CS-2A
+GBY-0057,CS 213,CS-2A
+GBY-0057,GE 105,CS-2A
+GBY-0058,CS 211,CS-2A
+GBY-0058,CS 212,CS-2A
+GBY-0058,CS 213,CS-2A
+GBY-0058,GE 105,CS-2A
+GBY-0059,CS 211,CS-2A
+GBY-0059,CS 212,CS-2A
+GBY-0059,CS 213,CS-2A
+GBY-0059,GE 105,CS-2A
+GBY-0059,GE 107,CS-2A
+GBY-0060,CS 211,CS-2A
+GBY-0060,CS 212,CS-2A
+GBY-0060,CS 213,CS-2A
+GBY-0060,GE 105,CS-2A

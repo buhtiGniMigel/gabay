@@ -6,6 +6,7 @@ api.controller = function ($scope, $timeout) {
     c.notice = '';
     c.open = null; // batch whose rejected lines are shown
     var poll = null;
+    var requestId = '';
 
     c.download = function (key) {
         c.server.get({ action: 'template', key: key }).then(function (r) {
@@ -24,6 +25,7 @@ api.controller = function ($scope, $timeout) {
     c.fileChosen = function (input) {
         $scope.$apply(function () {
             c.form.file = input.files && input.files[0] ? input.files[0] : null;
+            requestId = '';
             c.error = '';
         });
     };
@@ -34,17 +36,19 @@ api.controller = function ($scope, $timeout) {
         if (!f) { c.error = 'Choose a .csv or .xlsx file first.'; return; }
         if (!/\.(csv|xlsx)$/i.test(f.name)) { c.error = 'Upload a .csv or .xlsx file made from the GABAY template.'; return; }
         if (f.size > 5 * 1024 * 1024) { c.error = 'The file is larger than 5 MB. Split it by section.'; return; }
+        if (!requestId) requestId = window.crypto.randomUUID();
         c.busy = true;
         var reader = new FileReader();
         reader.onload = function () {
             var base64 = String(reader.result).split(',')[1] || '';
-            c.server.get({ action: 'upload', type: c.form.type, term: c.form.term, fileName: f.name, base64: base64 }).then(function (r) {
+            c.server.get({ action: 'upload', type: c.form.type, term: c.form.term, fileName: f.name, base64: base64, requestId: requestId }).then(function (r) {
                 c.busy = false;
                 c.data.batches = r.data.batches;
                 var res = r.data.result || {};
                 if (!res.ok) { c.error = res.error || 'The upload did not go through.'; return; }
                 c.notice = res.number + ' received. GABAY is checking it now; this list updates by itself.';
                 c.form.file = null;
+                requestId = '';
                 var el = document.getElementById('gabay-upload-file');
                 if (el) el.value = '';
                 watch();
@@ -77,7 +81,7 @@ api.controller = function ($scope, $timeout) {
             c.server.get({ action: 'refresh' }).then(function (r) {
                 c.data.batches = r.data.batches;
                 watch();
-            });
+            }, watch);
         }, 4000);
     }
     watch();

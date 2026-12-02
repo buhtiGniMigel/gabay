@@ -18,6 +18,39 @@ GabayLifecycle.prototype = {
 
     initialize: function () {},
 
+    prepareCase: function (c) {
+        if (!c.getValue('term')) {
+            var snapshot = c.latest_snapshot.getRefRecord();
+            c.setValue('term', snapshot.isValidRecord() ? snapshot.getValue('term') : RiskScoringEngine.activeTerm());
+        }
+        if (c.isNewRecord()) {
+            var student = c.student.getRefRecord();
+            if (student.isValidRecord()) c.setValue('program_at_open', student.getValue('program') || '(no program)');
+            if (c.getValue('source') === 'faculty' || c.getValue('source') === 'self') {
+                c.setValue('concern_received_on', new GlideDateTime().getValue());
+            }
+        }
+        if (c.getValue('active') === '1' && c.getValue('student')) {
+            c.setValue('open_case_key', c.getValue('student') + ':' + c.getValue('term'));
+        } else c.setValue('open_case_key', '');
+        if (c.getValue('active') === '1' && !c.getValue('assigned_to')) {
+            var group = new GlideRecord('sys_user_group');
+            if (group.get('name', 'GABAY Intake')) c.setValue('assignment_group', group.getUniqueValue());
+        }
+    },
+
+    validCounselor: function (userId) {
+        if (!userId) return false;
+        var membership = new GlideRecord('sys_user_has_role');
+        membership.addQuery('user', userId);
+        membership.addQuery('user.active', true);
+        membership.addQuery('role.name', this.P.slice(0, -1) + '.counselor');
+        membership.addQuery('state', 'active');
+        membership.setLimit(1);
+        membership.query();
+        return membership.hasNext();
+    },
+
     // ------------------------------------------------------------------ case decision
 
     // Before-update rule on the case when adviser_decision changes. Returns an error message to abort,
@@ -43,18 +76,20 @@ GabayLifecycle.prototype = {
             if (!svc.isValidRecord() || svc.getValue('active') !== '1') {
                 return 'Select an active support service before confirming the case.';
             }
-            if (!svc.getValue('counselor')) {
-                return 'The selected service "' + svc.getValue('name') + '" has no counselor yet. Ask a GABAY admin to set one.';
+            if (!this.validCounselor(svc.getValue('counselor'))) {
+                return 'Select a service with an active GABAY counselor. Ask a GABAY admin if it needs to be reassigned.';
             }
             current.setValue('state', S.WIP);
-            this.recordUserAction(current, 'case_summary', this._pickedRecommended(current) ? 'accepted' : 'edited');
+            current.setValue('referral_creation_status', 'pending');
+            var suggestions = current.getValue('ai_recommendations');
+            current.setValue('suggested_service_selection', current.getValue('ai_summary_log') && suggestions ?
+                (this._pickedRecommended(current) ? 'yes' : 'no') : '');
         } else if (now === 'dismissed') {
             if (!String(current.getValue('dismissal_reason') || '').trim()) {
                 return 'A dismissal reason is required to dismiss a case.';
             }
             current.setValue('state', S.CLOSED_SKIPPED);
             current.setValue('active', false);
-            this.recordUserAction(current, 'case_summary', 'rejected');
         } else if (now === 'needs_info') {
             current.setValue('state', S.PENDING);
         } else if (now === '') {
@@ -83,35 +118,197 @@ GabayLifecycle.prototype = {
         if (c.getValue('adviser_decision') !== 'confirmed') {
             return 'Referrals can only be created after the adviser confirms the case (' + c.getValue('number') + ').';
         }
+        if (c.getValue('active') !== '1') return 'Referrals require an active case.';
+        var service = current.service.getRefRecord();
+        if (!service.isValidRecord() || service.getValue('active') !== '1' || !this.validCounselor(current.getValue('assigned_to'))) {
+            return 'A referral needs an active support service and an active GABAY counselor.';
+        }
+        if (!current.getValue('previous_referral')) {
+            if (this._caseReferral(c.getUniqueValue())) return 'An initial referral already exists for this case.';
+            current.setValue('initial_case_key', c.getUniqueValue());
+        }
         current.setValue('state', GabayLifecycle.STATE.OPEN);
         if (!current.getValue('ai_status')) current.setValue('ai_status', 'pending');
         return '';
     },
 
-    // "Send to counselor" UI action. Returns { ok, message }.
-    sendToCounselor: function (r) {
+    // "Send to counselor" UI action. Read the stored state before applying submitted note edits.
+    sendToCounselor: function (submitted) {
+        var r = new GlideRecord(this.P + 'referral');
+        if (!r.get(submitted.getUniqueValue()) || !r.canWrite() || !this._canManageCase(r.at_risk_case.getRefRecord())) {
+            return { ok: false, message: 'This referral is unavailable.' };
+        }
         if (r.getValue('sent_on')) return { ok: false, message: 'This referral was already sent on ' + r.getDisplayValue('sent_on') + '.' };
-        if (!String(r.getValue('final_note') || '').trim()) return { ok: false, message: 'Write the final note before sending.' };
-        if (!r.getValue('assigned_to')) return { ok: false, message: 'The referral has no counselor assigned.' };
+        if (r.getValue('active') !== '1') return { ok: false, message: 'Only an active referral can be sent.' };
+        var note = String(submitted.getValue('final_note') || '');
+        if (!note.trim()) return { ok: false, message: 'Write and review the final note before sending.' };
+        if (!this.validCounselor(r.getValue('assigned_to'))) return { ok: false, message: 'Assign an active GABAY counselor before sending.' };
         if (r.getValue('ai_status') === 'pending') {
-            return { ok: false, message: 'The AI draft is still being prepared. Wait a minute, or clear and write the final note yourself.' };
+            r.setValue('ai_status', 'manual');
+            r.setValue('ai_queued_on', '');
         }
         var draft = String(r.getValue('ai_draft_note') || '').trim();
-        var final = String(r.getValue('final_note') || '').trim();
+        r.setValue('final_note', note);
         r.setValue('sent_on', new GlideDateTime().getValue());
         r.setValue('due_date', this.nextFollowUp()); // the "GABAY - Referral follow-up" flow waits until this
         r.setValue('state', GabayLifecycle.STATE.WIP);
         r.work_notes = 'Sent to ' + r.assigned_to.getDisplayValue() + ' by ' + gs.getUserDisplayName() + '.';
         if (!r.update()) return { ok: false, message: 'Could not save the referral. ' + (r.getLastErrorMessage() || '') };
-        if (draft) this.recordUserAction(r.at_risk_case.getRefRecord(), 'referral_note', draft === final ? 'accepted' : 'edited');
+        if (draft) this._recordUserAction(r.getValue('ai_draft_log'), r.getValue('at_risk_case'), 'referral_note',
+            draft === note.trim() ? 'accepted' : 'edited');
         return { ok: true, message: 'Referral sent to ' + r.assigned_to.getDisplayValue() + '.' };
     },
 
+    _canManageCase: function (c) {
+        return c.isValidRecord() && c.canWrite() && (gs.hasRole('x_2252533_gabay.admin') ||
+            (gs.hasRole('x_2252533_gabay.adviser') && String(c.student.adviser) === gs.getUserID()));
+    },
+
+    _caseReferral: function (caseId) {
+        var r = new GlideRecord(this.P + 'referral');
+        r.addQuery('at_risk_case', caseId);
+        r.orderBy('sys_created_on');
+        r.setLimit(1);
+        r.query();
+        return r.next() ? r : null;
+    },
+
+    canRetryInitialReferral: function (c) {
+        return this._canManageCase(c) && c.getValue('active') === '1' && c.getValue('adviser_decision') === 'confirmed' &&
+            !this._caseReferral(c.getUniqueValue());
+    },
+
+    retryInitialReferral: function (c) {
+        if (!this.canRetryInitialReferral(c)) return null;
+        var service = c.selected_service.getRefRecord();
+        if (!service.isValidRecord() || service.getValue('active') !== '1' || !this.validCounselor(service.getValue('counselor'))) return null;
+        var ref = new GlideRecord(this.P + 'referral');
+        ref.initialize();
+        ref.setValue('at_risk_case', c.getUniqueValue());
+        ref.setValue('service', service.getUniqueValue());
+        ref.setValue('assigned_to', service.getValue('counselor'));
+        ref.setValue('short_description', 'Referral for ' + c.getValue('number'));
+        return ref.insert() ? ref : this._caseReferral(c.getUniqueValue());
+    },
+
+    markReferralCreated: function (r) {
+        var c = r.at_risk_case.getRefRecord();
+        if (!c.isValidRecord() || c.getValue('referral_creation_status') === 'ready') return;
+        c.setValue('referral_creation_status', 'ready');
+        c.update();
+    },
+
+    acknowledgeConcern: function (c) {
+        if (!this._canManageCase(c) || !c.getValue('concern_received_on')) return false;
+        var check = new GlideRecord(this.P + 'at_risk_case');
+        if (!check.get(c.getUniqueValue()) || check.getValue('concern_received_on') !== c.getValue('concern_received_on')) return false;
+        check.setValue('concern_acknowledged_on', new GlideDateTime().getValue());
+        return !!check.update();
+    },
+
+    _lastFailedReferral: function (c) {
+        var r = new GlideRecord(this.P + 'referral');
+        r.addQuery('at_risk_case', c.getUniqueValue());
+        r.addQuery('active', true);
+        r.setLimit(1);
+        r.query();
+        if (r.hasNext()) return '';
+        var last = new GlideRecord(this.P + 'referral');
+        last.addQuery('at_risk_case', c.getUniqueValue());
+        last.orderByDesc('sys_created_on');
+        last.orderByDesc('number');
+        last.setLimit(1);
+        last.query();
+        if (!last.next() || ['declined', 'no_show'].indexOf(last.getValue('outcome')) < 0) return '';
+        return last.getUniqueValue();
+    },
+
+    canFollowUp: function (c) {
+        return this._canManageCase(c) && c.getValue('active') === '1' &&
+            c.getValue('adviser_decision') === 'confirmed' && !!this._lastFailedReferral(c);
+    },
+
+    followUpAfterReferral: function (submitted, closeCase) {
+        var c = new GlideRecord(this.P + 'at_risk_case');
+        var caseId = submitted.getUniqueValue();
+        if (!c.get(caseId) || !this._canManageCase(c)) {
+            return { ok: false, message: 'This case is unavailable for follow-up.' };
+        }
+        var now = new GlideDateTime();
+        var expiry = new GlideDateTime(now.getValue());
+        expiry.addSeconds(-120);
+        var token = gs.generateGUID();
+        var claim = new GlideRecord(this.P + 'at_risk_case');
+        claim.addQuery('sys_id', caseId);
+        claim.addQuery('active', true);
+        claim.addQuery('adviser_decision', 'confirmed');
+        claim.addEncodedQuery('follow_up_lockISEMPTY^ORfollow_up_locked_on<' + expiry.getValue());
+        claim.setValue('follow_up_lock', token);
+        claim.setValue('follow_up_locked_on', now.getValue());
+        claim.setWorkflow(false);
+        claim.updateMultiple();
+        if (!c.get(caseId) || c.getValue('follow_up_lock') !== token) {
+            return { ok: false, message: 'This case is closed or another follow-up is already in progress.' };
+        }
+        try {
+            return this._applyFollowUp(c, submitted, closeCase);
+        } finally {
+            var release = new GlideRecord(this.P + 'at_risk_case');
+            release.addQuery('sys_id', caseId);
+            release.addQuery('follow_up_lock', token);
+            release.setValue('follow_up_lock', '');
+            release.setValue('follow_up_locked_on', '');
+            release.setWorkflow(false);
+            release.updateMultiple();
+        }
+    },
+
+    _applyFollowUp: function (c, submitted, closeCase) {
+        var previousRef = this._lastFailedReferral(c);
+        if (!previousRef) return { ok: false, message: 'Follow-up requires a declined or missed referral and no active referral.' };
+        var reason = String(submitted.getValue('follow_up_note') || '').trim();
+        if (!reason) return { ok: false, message: 'Enter a follow-up or closure reason before continuing.' };
+        if (closeCase) {
+            c.setValue('state', GabayLifecycle.STATE.CLOSED_INCOMPLETE);
+            c.setValue('active', false);
+            c.setValue('follow_up_note', reason);
+            c.work_notes = 'Closed after unsuccessful referral: ' + reason;
+            return c.update() ? { ok: true, message: 'Case closed with the follow-up reason.' } : { ok: false, message: 'The case could not be closed.' };
+        }
+        var service = submitted.selected_service.getRefRecord();
+        if (!service.isValidRecord() || service.getValue('active') !== '1' || !this.validCounselor(service.getValue('counselor'))) {
+            return { ok: false, message: 'Select an active support service with an assigned counselor.' };
+        }
+        var r = new GlideRecord(this.P + 'referral');
+        r.initialize();
+        r.setValue('at_risk_case', c.getUniqueValue());
+        r.setValue('service', service.getUniqueValue());
+        r.setValue('assigned_to', service.getValue('counselor'));
+        r.setValue('previous_referral', previousRef);
+        r.setValue('short_description', 'Follow-up referral for ' + c.getValue('number'));
+        r.work_notes = 'Adviser follow-up reason: ' + reason;
+        var id = r.insert();
+        return id ? { ok: true, message: 'Follow-up referral created. Review and send it to the counselor.', referral: r } :
+            { ok: false, message: 'The referral could not be created. Refresh the case and check for an existing follow-up.' };
+    },
+
     // Before-update rule on Referral when outcome changes.
-    applyOutcome: function (current) {
+    applyOutcome: function (current, previous) {
         var S = GabayLifecycle.STATE;
         var outcome = current.getValue('outcome');
         if (!current.getValue('sent_on')) return 'Record an outcome only after the referral has been sent.';
+        if (['resolved', 'ongoing', 'declined', 'no_show'].indexOf(outcome) < 0) return 'An outcome cannot be cleared. Select a valid outcome.';
+        var prior = previous && previous.getValue('outcome');
+        if (['resolved', 'declined', 'no_show'].indexOf(prior) >= 0 && prior !== outcome) {
+            var reason = String(current.getValue('outcome_correction_reason') || '').trim();
+            if (!gs.hasRole('x_2252533_gabay.admin') || !reason) return 'A GABAY admin must enter a correction reason before changing a final outcome.';
+            var parent = current.at_risk_case.getRefRecord();
+            if (outcome === 'ongoing' || (prior === 'resolved' && outcome !== 'resolved' && parent.getValue('active') !== '1')) {
+                return 'Keep this referral closed and open a new case for further support.';
+            }
+            current.work_notes = 'Outcome corrected: ' + reason;
+            current.setValue('outcome_correction_reason', '');
+        }
         if (outcome === 'resolved') {
             current.setValue('state', S.CLOSED_COMPLETE);
             current.setValue('active', false);
@@ -175,18 +372,26 @@ GabayLifecycle.prototype = {
 
     // ------------------------------------------------------------------ AI Log user_action
 
-    // Marks the latest AI Log row for this case + feature with what the adviser did with the AI output.
-    recordUserAction: function (c, feature, userAction) {
-        if (!c || !c.isValidRecord()) return false;
+    recordSummaryFeedback: function (c) {
+        var feedback = c.getValue('summary_feedback');
+        if (!this.canRecordSummaryFeedback(c)) return false;
+        return this._recordUserAction(c.getValue('ai_summary_log'), c.getUniqueValue(), 'case_summary', feedback, true);
+    },
+
+    canRecordSummaryFeedback: function (c) {
+        return !!c.getValue('ai_summary_log') &&
+            ['accepted', 'needs_correction', 'rejected'].indexOf(c.getValue('summary_feedback')) >= 0 &&
+            ['generated', 'fallback'].indexOf(c.getValue('ai_status')) >= 0;
+    },
+
+    // Link feedback to the output the adviser reviewed, including when a case has multiple referrals.
+    _recordUserAction: function (logId, caseId, feature, userAction, explicitFeedback) {
+        if (!logId) return false;
         var l = new GlideRecord(this.P + 'ai_log');
-        l.addQuery('at_risk_case', c.getUniqueValue());
-        l.addQuery('feature', feature);
-        l.addQuery('status', 'IN', 'success,fallback');
-        l.orderByDesc('sys_created_on');
-        l.setLimit(1);
-        l.query();
-        if (!l.next()) return false;
+        if (!l.get(logId) || l.getValue('at_risk_case') !== caseId || l.getValue('feature') !== feature ||
+            ['success', 'fallback'].indexOf(l.getValue('status')) < 0) return false;
         l.setValue('user_action', userAction);
+        if (explicitFeedback) l.setValue('feedback_recorded_on', new GlideDateTime().getValue());
         if (!l.update()) { gs.error('GabayLifecycle: could not set user_action on AI Log ' + l.getUniqueValue()); return false; }
         return true;
     },

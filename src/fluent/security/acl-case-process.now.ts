@@ -69,6 +69,7 @@ Acl({ $id: Now.ID['acl_ref_delete'], type: 'record', table: T_REF, operation: 'd
 Acl({ $id: Now.ID['acl_ref_case_write'], type: 'record', table: T_REF, field: 'at_risk_case', operation: 'write', roles: [gabay_admin, adviser] })
 Acl({ $id: Now.ID['acl_ref_service_write'], type: 'record', table: T_REF, field: 'service', operation: 'write', roles: [gabay_admin, adviser] })
 Acl({ $id: Now.ID['acl_ref_final_note_write'], type: 'record', table: T_REF, field: 'final_note', operation: 'write', roles: [gabay_admin, adviser] })
+Acl({ $id: Now.ID['acl_ref_outcome_correction_write'], type: 'record', table: T_REF, field: 'outcome_correction_reason', operation: 'write', roles: [gabay_admin] })
 Acl({ $id: Now.ID['acl_ref_assigned_to_write'], type: 'record', table: T_REF, field: 'assigned_to', operation: 'write', roles: [gabay_admin, adviser] })
 Acl({ $id: Now.ID['acl_ref_ai_draft_write'], type: 'record', table: T_REF, field: 'ai_draft_note', operation: 'write', roles: [gabay_admin], description: 'AI field: read-only except GABAY admin and system' })
 Acl({ $id: Now.ID['acl_ref_ai_status_write'], type: 'record', table: T_REF, field: 'ai_status', operation: 'write', roles: [gabay_admin], description: 'AI field: read-only except GABAY admin and system' })

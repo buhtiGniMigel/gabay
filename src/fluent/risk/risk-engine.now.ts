@@ -15,15 +15,38 @@ ScriptInclude({
 })
 
 // Nightly scan at 2:00 AM Manila time. Creates or updates cases.
-// Inactive until the dry run is approved; switched on in the same phase.
 ScheduledScript({
     $id: Now.ID['job_nightly_risk_scan'],
     name: 'GABAY - Nightly risk scan',
-    active: false,
+    active: true,
     frequency: 'daily',
     executionTime: { hours: 2, minutes: 0, seconds: 0 },
     timeZone: 'Asia/Manila',
-    script: `new x_2252533_gabay.RiskScoringEngine().runScan({ createCases: true });`,
+    script: `try {
+    new x_2252533_gabay.RiskScoringEngine().runScan({ createCases: true });
+} catch (e) {
+    gs.setProperty('x_2252533_gabay.last_risk_scan', new GlideDateTime().getValue() + ' UTC (failed; see System Logs)');
+    gs.error('GABAY nightly risk scan failed: ' + e.message);
+}`,
+})
+
+UiAction({
+    $id: Now.ID['ua_gabay_processing_status'],
+    table: 'x_2252533_gabay_at_risk_case',
+    name: 'Processing status',
+    actionName: 'gabay_processing_status',
+    hint: 'Check the last risk scan and overdue AI work.',
+    active: true,
+    roles: [gabay_admin],
+    list: { showBannerButton: true },
+    client: { isClient: true, isUi11Compatible: true, isUi16Compatible: true, onClick: 'gabayProcessingStatus()' },
+    script: `function gabayProcessingStatus() {
+    var ga = new GlideAjax('x_2252533_gabay.GabayAjax');
+    ga.addParam('sysparm_name', 'processingStatus');
+    ga.getXMLAnswer(function (answer) { alert(answer || 'Processing status is unavailable.'); });
+    return false;
+}`,
+    order: 120,
 })
 
 // Demo button on the At-Risk Case list: runs the same scan immediately.
@@ -94,7 +117,7 @@ GabayAjax.prototype = Object.extendsObject(global.AbstractAjaxProcessor, {
         if (!gs.hasRole('x_2252533_gabay.admin')) return 'Only GABAY admins can run the risk scan.';
         var r = new RiskScoringEngine().runScan({ createCases: true });
         return 'Risk scan done for ' + r.students + ' students as of ' + r.asOf + ': high ' + r.high + ', medium ' +
-            r.medium + ', low ' + r.low + '. Cases created: ' + r.casesCreated + ', updated: ' + r.casesUpdated + '.' +
+            r.medium + ', low ' + r.low + ', insufficient evidence ' + r.insufficient + ', stale ' + r.stale + '. Cases created: ' + r.casesCreated + ', updated: ' + r.casesUpdated + '.' +
             (r.failures ? ' WARNING: ' + r.failures + ' record write(s) failed; see the system log.' : '');
     },
 
@@ -102,6 +125,30 @@ GabayAjax.prototype = Object.extendsObject(global.AbstractAjaxProcessor, {
     rebuildRiskHistory: function () {
         if (!gs.hasRole('x_2252533_gabay.admin')) return 'Only GABAY admins can rebuild risk history.';
         return new RiskScoringEngine().rebuildHistory().message;
+    },
+
+    processingStatus: function () {
+        if (!gs.hasRole('x_2252533_gabay.admin')) return 'Only GABAY admins can see processing status.';
+        var cutoff = new GlideDateTime();
+        cutoff.addSeconds(-1800);
+        function statusFor(table, referral) {
+            var pending = new GlideRecord(table);
+            pending.addQuery('active', true);
+            pending.addQuery('ai_status', 'IN', referral ? 'pending' : 'pending,processing');
+            if (referral) pending.addNullQuery('sent_on');
+            pending.query();
+            var oldest = '', overdue = 0;
+            while (pending.next()) {
+                var queued = pending.getValue('ai_queued_on') || pending.getValue('sys_created_on');
+                if (!oldest || queued < oldest) oldest = queued;
+                if (queued <= cutoff.getValue()) overdue++;
+            }
+            return overdue + ' overdue' + (oldest ? ', oldest queued ' + oldest + ' UTC' : '');
+        }
+        return 'Last scan: ' + gs.getProperty('x_2252533_gabay.last_risk_scan', 'No scan recorded') +
+            '\\nLast successful scan: ' + gs.getProperty('x_2252533_gabay.last_successful_risk_scan', 'No successful scan recorded') +
+            '\\nCase summaries: ' + statusFor('x_2252533_gabay_at_risk_case', false) +
+            '\\nReferral drafts: ' + statusFor('x_2252533_gabay_referral', true);
     },
 
     type: 'GabayAjax',

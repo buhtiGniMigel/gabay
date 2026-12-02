@@ -13,6 +13,9 @@
 var RiskScoringEngine = Class.create();
 
 RiskScoringEngine.DEFAULT_TERM = '1st Sem AY 2026-2027';
+RiskScoringEngine.activeTerm = function () {
+    return gs.getProperty('x_2252533_gabay.active_term', RiskScoringEngine.DEFAULT_TERM);
+};
 
 RiskScoringEngine.prototype = {
     P: 'x_2252533_gabay_',
@@ -23,6 +26,7 @@ RiskScoringEngine.prototype = {
 
     // Trend = the last 14 days compared with everything earlier in the term.
     TREND_WINDOW_DAYS: 14,
+    MAX_EVIDENCE_AGE_DAYS: 21,
     DECLINE_ATTENDANCE_PTS: -15, // attendance rate dropped by 15 points or more
     DECLINE_SCORE_PTS: -10, // average score dropped by 10 points or more
     IMPROVE_PTS: 10, // either one rose by 10 points or more (and neither declined)
@@ -30,7 +34,7 @@ RiskScoringEngine.prototype = {
     TZ_OFFSET_HOURS: 8, // Asia/Manila
 
     initialize: function (term) {
-        this.term = term || RiskScoringEngine.DEFAULT_TERM;
+        this.term = term || RiskScoringEngine.activeTerm();
         this.rules = this._loadRules();
         this.data = null;
     },
@@ -47,7 +51,7 @@ RiskScoringEngine.prototype = {
 
         var summary = {
             asOf: asOf, term: this.term, dryRun: dryRun, students: 0,
-            low: 0, medium: 0, high: 0,
+            low: 0, medium: 0, high: 0, insufficient: 0, stale: 0,
             snapshotsCreated: 0, snapshotsUpdated: 0,
             casesCreated: 0, casesUpdated: 0, failures: 0, results: [],
         };
@@ -65,18 +69,25 @@ RiskScoringEngine.prototype = {
             });
             if (dryRun) continue;
 
-            var snap = this._saveSnapshot(s, asOf, ind, res);
+            var snap = this._saveSnapshot(s, asOf, ind, res, options.preserve);
             if (!snap.id) {
                 summary.failures++;
                 gs.error('GABAY risk scan: snapshot write failed for ' + s.student_id);
                 continue; // never open a case without its snapshot
             }
-            summary[snap.created ? 'snapshotsCreated' : 'snapshotsUpdated']++;
-            this.markLatestSnapshot(s.id, snap.id);
+            if (!snap.preserved) summary[snap.created ? 'snapshotsCreated' : 'snapshotsUpdated']++;
+            if (this.term === RiskScoringEngine.activeTerm()) this.markLatestSnapshot(s.id, snap.id);
             if (createCases) {
                 var c = this._syncCase(s, snap.id, asOf, ind, res);
                 if (c === 'created') summary.casesCreated++;
                 if (c === 'updated') summary.casesUpdated++;
+                if (c === 'created' || c === 'updated') {
+                    var linked = new GlideRecord(this.P + 'risk_snapshot');
+                    if (linked.get(snap.id) && linked.getValue('used_for_case') !== '1') {
+                        linked.setValue('used_for_case', true);
+                        if (!linked.update()) summary.failures++;
+                    }
+                }
                 if (c === 'failed') {
                     summary.failures++;
                     gs.error('GABAY risk scan: case write failed for ' + s.student_id);
@@ -85,8 +96,14 @@ RiskScoringEngine.prototype = {
         }
         if (!dryRun) {
             gs.info('GABAY risk scan ' + asOf + ': ' + summary.students + ' students, high ' + summary.high +
-                ', medium ' + summary.medium + ', low ' + summary.low + '; cases created ' + summary.casesCreated +
+                ', medium ' + summary.medium + ', low ' + summary.low + ', insufficient evidence ' + summary.insufficient + ', stale ' + summary.stale + '; cases created ' + summary.casesCreated +
                 ', updated ' + summary.casesUpdated + (summary.failures ? '; WRITE FAILURES ' + summary.failures : ''));
+            if (createCases) {
+                var stamp = new GlideDateTime().getValue() + ' UTC';
+                var detail = this.rules.length ? summary.failures + ' record write failures' : 'no active risk rules';
+                gs.setProperty('x_2252533_gabay.last_risk_scan', stamp + ' (' + detail + ')');
+                if (!summary.failures && this.rules.length) gs.setProperty('x_2252533_gabay.last_successful_risk_scan', stamp);
+            }
         }
         return summary;
     },
@@ -97,7 +114,7 @@ RiskScoringEngine.prototype = {
         var today = this._today();
         for (var k = weeks; k >= 1; k--) {
             var r = this.runScan({ asOf: this._addDays(today, -7 * k), createCases: false });
-            out.push(r.asOf + ': high ' + r.high + ', medium ' + r.medium + ', low ' + r.low);
+            out.push(r.asOf + ': high ' + r.high + ', medium ' + r.medium + ', low ' + r.low + ', insufficient ' + r.insufficient);
         }
         return out;
     },
@@ -137,54 +154,27 @@ RiskScoringEngine.prototype = {
         var f = this._addDays(first, (5 - this._weekday(first) + 7) % 7);
         while (f <= lastDay) { fridays.push(f); f = this._addDays(f, 7); }
 
-        // Remove this term's older snapshots that no case points at
+        // Keep decision evidence and upsert other dates in place. Interruption leaves all prior history available.
         var keep = {};
         var c = new GlideRecord(this.P + 'at_risk_case');
         c.addNotNullQuery('latest_snapshot');
         c.query();
         while (c.next()) keep[c.getValue('latest_snapshot')] = true;
-        var todayStart = this.utcRangeFor(today)[0];
-        var deleted = 0, kept = 0;
-        var old = new GlideRecord(this.P + 'risk_snapshot');
-        old.addQuery('term', this.term);
-        old.addQuery('computed_on', '<', todayStart);
-        old.query();
-        while (old.next()) {
-            if (keep[old.getUniqueValue()]) { kept++; continue; }
-            old.setWorkflow(false);
-            old.deleteRecord();
-            deleted++;
-        }
-
         var lines = [];
         for (var k = 0; k < fridays.length; k++) {
-            var r = this.runScan({ asOf: fridays[k], createCases: false });
-            lines.push(r.asOf + ': high ' + r.high + ', medium ' + r.medium + ', low ' + r.low);
-        }
-
-        // Latest snapshot pointers: newest remaining snapshot per student (deleted ones may have been the pointer)
-        for (var sid in this.data.students) {
-            var newest = new GlideRecord(this.P + 'risk_snapshot');
-            newest.addQuery('student', sid);
-            newest.orderByDesc('computed_on');
-            newest.setLimit(1);
-            newest.query();
-            var st = new GlideRecord(this.P + 'student');
-            if (st.get(sid)) {
-                var want = newest.next() ? newest.getUniqueValue() : '';
-                if (st.getValue('latest_snapshot') !== want) { st.setValue('latest_snapshot', want); st.update(); }
-            }
+            var r = this.runScan({ asOf: fridays[k], createCases: false, preserve: keep });
+            if (r.failures) return { weeks: k, message: 'History rebuild stopped on ' + r.asOf + '. Earlier records remain available. Review System Logs and retry.' };
+            lines.push(r.asOf + ': high ' + r.high + ', medium ' + r.medium + ', low ' + r.low + ', insufficient ' + r.insufficient);
         }
 
         var weeksBack = Math.ceil(this._daysBetween(first, today) / 7) + 1;
-        var stats = new x_2252533_gabay.ProgramStats().backfillFromSnapshots(weeksBack);
+        var stats = new x_2252533_gabay.ProgramStats().backfillFromSnapshots(weeksBack, this.term);
 
         var msg = 'Risk history rebuilt for ' + this.term + ': ' + fridays.length + ' weekly snapshot(s) per student (' +
             (fridays[0] || '-') + ' to ' + (fridays[fridays.length - 1] || '-') + '), from uploaded dates ' + first + ' to ' + last +
-            '. Removed ' + deleted + ' older snapshot(s)' + (kept ? ', kept ' + kept + ' that cases point at' : '') +
-            '. Program history updated. Run the risk scan to add today and open cases.';
+            '. Existing decision evidence was preserved. Program history was updated. Run the risk scan to add today and open cases.';
         gs.info('GABAY rebuild history: ' + msg + '\n' + lines.join('\n') + (stats ? '\nProgram stats: ' + JSON.stringify(stats) : ''));
-        return { weeks: fridays.length, first: first, last: last, deleted: deleted, kept: kept, lines: lines, message: msg };
+        return { weeks: fridays.length, first: first, last: last, lines: lines, message: msg };
     },
 
     // ------------------------------------------------------------------ data
@@ -215,7 +205,7 @@ RiskScoringEngine.prototype = {
             students[st.getUniqueValue()] = {
                 id: st.getUniqueValue(), student_id: st.getValue('student_id'),
                 name: st.user.getDisplayValue() || st.getValue('student_id'),
-                adviser: st.getValue('adviser'), att: [], asm: [],
+                adviser: st.getValue('adviser'), program: st.getValue('program'), att: [], asm: [],
             };
         }
 
@@ -245,6 +235,7 @@ RiskScoringEngine.prototype = {
             students[sb].asm.push({
                 due: as.getValue('due_date'),
                 submitted: sub === '1' || sub === 'true',
+                submitted_on: as.getValue('submitted_on'),
                 score: parseFloat(as.getValue('score')),
                 max: parseFloat(as.getValue('max_score')),
             });
@@ -256,24 +247,32 @@ RiskScoringEngine.prototype = {
 
     _indicators: function (s, asOf) {
         var recentFrom = this._addDays(asOf, -(this.TREND_WINDOW_DAYS - 1));
+        var periodEnd = this.utcRangeFor(asOf)[1];
         var all = { n: 0, ok: 0 }, recent = { n: 0, ok: 0 }, earlier = { n: 0, ok: 0 };
+        var latestAttendance = '', latestAssessment = '';
         for (var i = 0; i < s.att.length; i++) {
             var a = s.att[i];
             if (!a.date || a.date > asOf || a.status === 'excused') continue;
             var ok = (a.status === 'present' || a.status === 'late') ? 1 : 0;
             var bucket = a.date >= recentFrom ? recent : earlier;
             all.n++; all.ok += ok; bucket.n++; bucket.ok += ok;
+            if (a.date > latestAttendance) latestAttendance = a.date;
         }
 
         var pctAll = [], pctRecent = [], pctEarlier = [], missed = 0;
         for (var j = 0; j < s.asm.length; j++) {
             var x = s.asm[j];
             if (!x.due || x.due > asOf) continue;
-            if (!x.submitted) { missed++; continue; }
-            if (!(x.max > 0) || isNaN(x.score)) continue;
-            var pct = 100 * x.score / x.max;
-            pctAll.push(pct);
-            (x.due >= recentFrom ? pctRecent : pctEarlier).push(pct);
+            if (!x.submitted || (x.submitted_on && x.submitted_on > periodEnd)) {
+                missed++;
+            } else {
+                if (!x.submitted_on) continue; // legacy undated submissions cannot establish historical evidence
+                if (!(x.max > 0) || isNaN(x.score)) continue;
+                var pct = 100 * x.score / x.max;
+                pctAll.push(pct);
+                (x.due >= recentFrom ? pctRecent : pctEarlier).push(pct);
+            }
+            if (x.due > latestAssessment) latestAssessment = x.due;
         }
 
         var attAll = this._rate(all), attRecent = this._rate(recent), attEarlier = this._rate(earlier);
@@ -281,7 +280,7 @@ RiskScoringEngine.prototype = {
 
         var dAtt = (attRecent !== null && attEarlier !== null) ? attRecent - attEarlier : null;
         var dScore = (scRecent !== null && scEarlier !== null) ? scRecent - scEarlier : null;
-        var trend = 'stable';
+        var trend = dAtt === null && dScore === null ? 'unknown' : 'stable';
         if ((dAtt !== null && dAtt <= this.DECLINE_ATTENDANCE_PTS) || (dScore !== null && dScore <= this.DECLINE_SCORE_PTS)) {
             trend = 'declining';
         } else if ((dAtt !== null && dAtt >= this.IMPROVE_PTS) || (dScore !== null && dScore >= this.IMPROVE_PTS)) {
@@ -289,10 +288,16 @@ RiskScoringEngine.prototype = {
         }
 
         return {
+            as_of: asOf,
             attendance_rate: this._round1(attAll),
             avg_score_pct: this._round1(scAll),
             missed_submissions: missed,
             trend: trend,
+            attendance_count: all.n,
+            recent_attendance_count: recent.n,
+            assessment_count: pctAll.length + missed,
+            latest_attendance: latestAttendance,
+            latest_assessment: latestAssessment,
             detail: {
                 attRecent: this._round1(attRecent), attEarlier: this._round1(attEarlier),
                 scoreRecent: this._round1(scRecent), scoreEarlier: this._round1(scEarlier),
@@ -301,6 +306,21 @@ RiskScoringEngine.prototype = {
     },
 
     _score: function (ind) {
+        var cutoff = this._addDays(ind.as_of, -this.MAX_EVIDENCE_AGE_DAYS);
+        var attendanceFresh = ind.latest_attendance && ind.latest_attendance >= cutoff;
+        var assessmentsFresh = ind.latest_assessment && ind.latest_assessment >= cutoff;
+        var review = this.rules.some(function (rule) {
+            return attendanceFresh && ind.recent_attendance_count >= 2 && rule.indicator === 'attendance_rate' &&
+                this._matches(ind.detail.attRecent, rule.operator, rule.threshold, false);
+        }, this);
+        if (!this.rules.length || ind.attendance_count < 2 || ind.assessment_count < 1) {
+            return { score: null, level: 'insufficient', review: review, text: !this.rules.length ? 'No active risk rules are configured.' :
+                'Insufficient evidence. Scoring needs at least 2 recorded class meetings and 1 usable assessment due by the scan date. ' +
+                'Available: ' + ind.attendance_count + ' meetings and ' + ind.assessment_count + ' assessments.' };
+        }
+        if (!attendanceFresh || !assessmentsFresh) {
+            return { score: null, level: 'stale', review: review, text: 'Attendance or assessment evidence is older than ' + this.MAX_EVIDENCE_AGE_DAYS + ' days.' };
+        }
         var total = 0, lines = [];
         for (var i = 0; i < this.rules.length; i++) {
             var r = this.rules[i];
@@ -336,7 +356,7 @@ RiskScoringEngine.prototype = {
     // ------------------------------------------------------------------ writes
 
     // One snapshot per student per term per Manila day: re-running the same day updates it.
-    _saveSnapshot: function (s, asOf, ind, res) {
+    _saveSnapshot: function (s, asOf, ind, res, preserve) {
         var range = this.utcRangeFor(asOf);
         var gr = new GlideRecord(this.P + 'risk_snapshot');
         gr.addQuery('student', s.id);
@@ -346,19 +366,24 @@ RiskScoringEngine.prototype = {
         gr.setLimit(1);
         gr.query();
         var exists = gr.next();
+        if (exists && preserve && (preserve[gr.getUniqueValue()] || gr.getValue('used_for_case') === '1')) {
+            return { id: gr.getUniqueValue(), preserved: true };
+        }
         if (!exists) {
             gr.initialize();
             gr.setValue('student', s.id);
             gr.setValue('term', this.term);
+            gr.setValue('program_at_scan', asOf === this._today() ? (s.program || '(no program)') : '(historical program unavailable)');
         }
+        gr.setValue('snapshot_day', asOf);
         // Today: the actual run time. Backfilled days: 11 PM Manila time on that day.
         var isToday = asOf === this._today();
         gr.setValue('computed_on', isToday ? new GlideDateTime().getValue() : this._utcString(asOf, 23));
         gr.setValue('attendance_rate', ind.attendance_rate);
         gr.setValue('avg_score_pct', ind.avg_score_pct);
         gr.setValue('missed_submissions', ind.missed_submissions);
-        gr.setValue('trend', ind.trend);
-        gr.setValue('risk_score', res.score);
+        gr.setValue('trend', res.score === null ? 'unknown' : ind.trend);
+        gr.setValue('risk_score', res.score === null ? '' : res.score);
         gr.setValue('risk_level', res.level);
         gr.setValue('triggered_rules', res.text);
         var id = exists ? gr.update() : gr.insert(); // both return the sys_id, or null when blocked
@@ -375,7 +400,8 @@ RiskScoringEngine.prototype = {
         if (cur) {
             var a = new GlideRecord(this.P + 'risk_snapshot');
             var b = new GlideRecord(this.P + 'risk_snapshot');
-            if (a.get(cur) && b.get(snapId) && a.getValue('computed_on') > b.getValue('computed_on')) return false;
+            if (a.get(cur) && b.get(snapId) && a.getValue('term') === b.getValue('term') &&
+                a.getValue('computed_on') > b.getValue('computed_on')) return false;
         }
         st.setValue('latest_snapshot', snapId);
         return !!st.update();
@@ -384,31 +410,59 @@ RiskScoringEngine.prototype = {
     // Open case: update it. No open case and medium/high: create one, unless a case already
     // points at this exact snapshot (it was created and closed earlier the same day).
     _syncCase: function (s, snapId, asOf, ind, res) {
+        var evidence = 'Indicators as of ' + asOf + ' (' + this.term + '):\n' +
+            'Attendance rate: ' + this._fmtPct(ind.attendance_rate) + '\n' +
+            'Average score: ' + this._fmtPct(ind.avg_score_pct) + '\n' +
+            'Missed submissions: ' + ind.missed_submissions + '\n' +
+            'Coverage: ' + ind.attendance_count + ' class meetings (latest ' + (ind.latest_attendance || 'unavailable') + '), ' +
+            ind.assessment_count + ' due assessments (latest due ' + (ind.latest_assessment || 'unavailable') + ').\n' +
+            (res.score === null ? '' : 'Trend: ' + ind.trend + '\n') + '\n' + res.text +
+            (res.review ? '\nRecent attendance alone warrants adviser review.' : '');
         var c = new GlideRecord(this.P + 'at_risk_case');
         c.addQuery('student', s.id);
         c.addQuery('active', true);
+        c.addQuery('term', this.term).addOrCondition('term', 'ISEMPTY', '');
         c.orderByDesc('sys_created_on');
         c.setLimit(1);
         c.query();
         if (c.next()) {
             var prevSnap = c.getValue('latest_snapshot');
-            var prevScore = prevSnap ? parseInt(c.latest_snapshot.risk_score, 10) : null;
             var prevLevel = c.getValue('risk_level');
-            var priority = this.priorityFor(res.level, res.score);
-            if (prevSnap === snapId && prevLevel === res.level && prevScore === res.score &&
-                c.getValue('priority') === priority && parseInt(c.getValue('risk_score'), 10) === res.score) return 'unchanged';
+            var previousEvidence = c.getValue('risk_evidence') || '';
+            var changed = prevLevel !== res.level || previousEvidence.replace(/^[^\n]*\n/, '') !== evidence.replace(/^[^\n]*\n/, '');
+            // An absence of new evidence must not silently de-prioritize a case already under review.
+            var priority = res.score === null ? c.getValue('priority') : this.priorityFor(res.level, res.score);
+            if (prevSnap === snapId && previousEvidence === evidence && prevLevel === res.level &&
+                c.getValue('priority') === priority && (c.getValue('risk_score') || '') === (res.score === null ? '' : String(res.score))) return 'unchanged';
             c.setValue('latest_snapshot', snapId);
             c.setValue('risk_level', res.level);
             c.setValue('priority', priority);
-            c.setValue('risk_score', res.score);
-            // Meaningful change: queue the AI summary for regeneration (AI feature #1 trigger).
-            if (prevLevel !== res.level || prevScore === null || Math.abs(prevScore - res.score) >= 10) {
-                c.setValue('ai_status', 'pending');
+            c.setValue('risk_score', res.score === null ? '' : res.score);
+            c.setValue('risk_evidence', evidence);
+            if (changed) {
+                if (c.getValue('ai_status') !== 'processing') c.setValue('ai_status', 'pending');
+                if (!c.getValue('ai_queued_on')) c.setValue('ai_queued_on', new GlideDateTime().getValue());
+                c.setValue('ai_summary_evidence_on', '');
+                c.setValue('ai_summary_log', '');
+                c.setValue('summary_feedback', '');
+                c.work_notes = 'Risk evidence changed on ' + asOf + '. Review the latest evidence on the case.';
             }
-            c.work_notes = 'Risk scan ' + asOf + ': score ' + res.score + ' (' + res.level + ').\n' + res.text;
             return c.update() ? 'updated' : 'failed';
         }
-        if (res.level === 'low') return 'none';
+        if (res.level === 'low' || (res.score === null && !res.review)) return 'none';
+
+        // An explicit close after a failed referral stands until the underlying evidence changes.
+        var closed = new GlideRecord(this.P + 'at_risk_case');
+        closed.addQuery('student', s.id);
+        closed.addQuery('term', this.term);
+        closed.addQuery('active', false);
+        closed.orderByDesc('sys_updated_on');
+        closed.setLimit(1);
+        closed.query();
+        if (closed.next() && closed.getValue('state') === '4' && closed.getValue('follow_up_note')) {
+            var closedEvidence = closed.getValue('risk_evidence') || '';
+            if (closedEvidence.replace(/^[^\n]*\n/, '') === evidence.replace(/^[^\n]*\n/, '')) return 'none';
+        }
 
         var dup = new GlideRecord(this.P + 'at_risk_case');
         dup.addQuery('latest_snapshot', snapId);
@@ -418,20 +472,18 @@ RiskScoringEngine.prototype = {
 
         c.initialize();
         c.setValue('student', s.id);
+        c.setValue('term', this.term);
         c.setValue('latest_snapshot', snapId);
         c.setValue('source', 'auto');
         c.setValue('risk_level', res.level);
-        c.setValue('priority', this.priorityFor(res.level, res.score));
-        c.setValue('risk_score', res.score);
+        c.setValue('priority', res.score === null ? '3' : this.priorityFor(res.level, res.score));
+        c.setValue('risk_score', res.score === null ? '' : res.score);
         c.setValue('ai_status', 'pending');
         if (s.adviser) c.setValue('assigned_to', s.adviser);
-        c.setValue('short_description', 'Risk scan: ' + s.name + ' (' + s.student_id + ') flagged ' +
-            res.level.toUpperCase() + ', score ' + res.score);
-        c.setValue('description', 'Indicators as of ' + asOf + ' (' + this.term + '):\n' +
-            'Attendance rate: ' + this._fmtPct(ind.attendance_rate) + '\n' +
-            'Average score: ' + this._fmtPct(ind.avg_score_pct) + '\n' +
-            'Missed submissions: ' + ind.missed_submissions + '\n' +
-            'Trend: ' + ind.trend + '\n\nWhy it was flagged:\n' + res.text);
+        c.setValue('short_description', 'Risk scan: ' + s.name + ' (' + s.student_id + ') ' +
+            (res.review ? 'needs an adviser attendance review' : 'flagged ' + res.level.toUpperCase() + ', score ' + res.score));
+        c.setValue('description', evidence);
+        c.setValue('risk_evidence', evidence);
         return c.insert() ? 'created' : 'failed';
     },
 

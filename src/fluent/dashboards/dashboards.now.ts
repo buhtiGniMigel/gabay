@@ -319,7 +319,7 @@ export const programChairDashboard = Dashboard({
                             {
                                 sourceType: 'table',
                                 tableOrViewName: 'x_2252533_gabay_program_stat',
-                                filterQuery: 'risk_highISNOTEMPTY',
+                                filterQuery: "risk_highISNOTEMPTY^term=javascript:gs.getProperty('x_2252533_gabay.active_term','1st Sem AY 2026-2027')",
                                 id: 'ds_pc_high_trend',
                             },
                         ],
@@ -373,7 +373,7 @@ export const programChairDashboard = Dashboard({
                             {
                                 sourceType: 'table',
                                 tableOrViewName: 'x_2252533_gabay_program_stat',
-                                filterQuery: '',
+                                filterQuery: "term=javascript:gs.getProperty('x_2252533_gabay.active_term','1st Sem AY 2026-2027')",
                                 id: 'ds_pc_opened',
                             },
                         ],
@@ -782,22 +782,22 @@ export const aiGovernanceDashboard = Dashboard({
                 {
                     $id: Now.ID['dash_ai_action'],
                     component: 'horizontal-bar',
-                    name: 'What advisers did with AI drafts',
+                    name: 'Adviser feedback on case summaries',
                     height: 14,
                     width: 24,
                     position: { x: 0, y: 21 },
                     componentProps: {
                         showHeader: true,
-                        headerTitle: 'Most AI drafts are still waiting for an adviser to act',
-                        description: 'What the adviser did with each AI draft. "(empty)" means no action yet.',
+                        headerTitle: 'Adviser feedback on case summaries',
+                        description: 'Counts explicit feedback on summaries. Choosing a suggested service is recorded separately on the case.',
                         wrapTitle: true,
                         showBorder: true,
                         showExportOptions: false,
                         enableCustomEmptyState: true,
-                        emptyStateHeading: 'No AI drafts yet',
-                        emptyStateContent: 'Adviser actions are recorded when a case is confirmed or dismissed, or a referral is sent.',
+                        emptyStateHeading: 'No summary feedback yet',
+                        emptyStateContent: 'Advisers can record feedback after reviewing a case summary.',
                         dataSources: [
-                            { sourceType: 'table', tableOrViewName: 'x_2252533_gabay_ai_log', filterQuery: '', id: 'ds_ai_action' },
+                            { sourceType: 'table', tableOrViewName: 'x_2252533_gabay_ai_log', filterQuery: 'feature=case_summary^feedback_recorded_onISNOTEMPTY', id: 'ds_ai_action' },
                         ],
                         groupBy: [
                             {

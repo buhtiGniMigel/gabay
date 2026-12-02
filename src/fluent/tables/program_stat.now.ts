@@ -21,6 +21,7 @@ export const x_2252533_gabay_program_stat = Table({
     display: 'program',
     schema: {
         stat_date: DateColumn({ label: 'Stats date (Manila)', mandatory: true }),
+        term: StringColumn({ label: 'Term', maxLength: 40 }),
         program: StringColumn({ label: 'Program', maxLength: 100, mandatory: true }),
         computed_on: DateTimeColumn({ label: 'Computed on' }),
         // Phase 7b: true only on each program's newest row, so dashboards can show "now" without a date filter.
@@ -59,6 +60,7 @@ export const x_2252533_gabay_program_stat = Table({
         outcome_declined: IntegerColumn({ label: 'Outcome: declined by student', min: 0 }),
         outcome_no_show: IntegerColumn({ label: 'Outcome: no show', min: 0 }),
     },
+    index: [{ name: 'gabay_program_term_day_unique', element: ['term', 'program', 'stat_date'], unique: true }],
 })
 
 Form({
@@ -73,6 +75,7 @@ Form({
                     leftElements: [
                         { field: 'program', type: 'table_field' },
                         { field: 'stat_date', type: 'table_field' },
+                        { field: 'term', type: 'table_field' },
                     ],
                     rightElements: [
                         { field: 'computed_on', type: 'table_field' },

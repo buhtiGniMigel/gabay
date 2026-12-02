@@ -48,6 +48,18 @@ export const moduleAllCases = Record({
     },
 })
 
+Record({
+    $id: Now.ID['module_gabay_intake'], table: 'sys_app_module',
+    data: { title: 'Unassigned intake', application: gabayMenu, link_type: 'LIST', name: 'x_2252533_gabay_at_risk_case',
+        filter: 'active=true^assigned_toISEMPTY^ORDERBYDESCconcern_received_on', roles: ['x_2252533_gabay.admin'], active: true, order: 210 },
+})
+
+Record({
+    $id: Now.ID['module_teaching_assignments'], table: 'sys_app_module',
+    data: { title: 'Teaching Assignments', application: gabayMenu, link_type: 'LIST', name: 'x_2252533_gabay_teaching_assignment',
+        roles: ['x_2252533_gabay.admin'], active: true, order: 220 },
+})
+
 // Phase 7a: program-level counts. The only GABAY module a program head sees.
 export const moduleProgramStats = Record({
     $id: Now.ID['module_program_stats'],

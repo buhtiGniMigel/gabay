@@ -58,6 +58,33 @@ export const programHeadsGroup = Record({
     },
 })
 
+export const intakeGroup = Record({
+    $id: Now.ID['group_gabay_intake'], table: 'sys_user_group',
+    data: { name: 'GABAY Intake', description: 'Triages GABAY cases without a named adviser.', active: true },
+})
+
+Record({
+    $id: Now.ID['event_portal_concern_received'], table: 'sysevent_register',
+    data: { event_name: 'x_2252533_gabay.concern.received', suffix: 'concern.received',
+        table: 'x_2252533_gabay_at_risk_case', description: 'A new portal submission needs acknowledgement.' },
+})
+
+EmailNotification({
+    $id: Now.ID['notif_portal_concern_received'], table: 'x_2252533_gabay_at_risk_case',
+    name: 'GABAY - Notify adviser of portal concern', active: true,
+    triggerConditions: { generationType: 'event', eventName: 'x_2252533_gabay.concern.received', condition: 'assigned_toISNOTEMPTY' },
+    recipientDetails: { recipientFields: ['assigned_to'], sendToCreator: false },
+    emailContent: { subject: 'GABAY: case ${number} has a new submission', messageHtml: '<p>Review the new submission on ${URI_REF} and acknowledge it.</p>' },
+})
+
+EmailNotification({
+    $id: Now.ID['notif_portal_triage_needed'], table: 'x_2252533_gabay_at_risk_case',
+    name: 'GABAY - Notify intake of unassigned portal concern', active: true,
+    triggerConditions: { generationType: 'event', eventName: 'x_2252533_gabay.concern.received', condition: 'assigned_toISEMPTY' },
+    recipientDetails: { recipientGroups: [intakeGroup], sendToCreator: false },
+    emailContent: { subject: 'GABAY: case ${number} needs an adviser', messageHtml: '<p>Assign an adviser and review the new submission on ${URI_REF}.</p>' },
+})
+
 // ---------- SLA: adviser review within 3 business days ----------
 // "8-5 weekdays excluding holidays" has 9 working hours a day, so 3 business days = 27 schedule hours.
 Sla({

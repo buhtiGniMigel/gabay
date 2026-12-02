@@ -5,7 +5,7 @@
     var up = new x_2252533_gabay.GabayUpload();
     data.canUpload = up.canUpload(me);
     data.isAdmin = up.isAdmin(me);
-    data.defaultTerm = x_2252533_gabay.GabayUpload.DEFAULT_TERM;
+    data.defaultTerm = x_2252533_gabay.GabayUpload.activeTerm();
     data.templates = [
         { key: 'roster', label: 'Class roster', hint: 'Upload this first. One line per student per course.' },
         { key: 'attendance', label: 'Attendance', hint: 'One line per student per class meeting.' },
@@ -17,7 +17,7 @@
     if (action === 'template') {
         data.file = new x_2252533_gabay.GabayTemplates().get(input.key);
     } else if (action === 'upload') {
-        data.result = up.createBatch(input.type, input.term, input.fileName, input.base64, me);
+        data.result = up.createBatch(input.type, input.term, input.fileName, input.base64, me, { requestId: input.requestId });
     } else if (action === 'detail') {
         data.detail = up.batchDetail(input.batchId, me);
     } else if (action === 'rebuild' && data.isAdmin) {
