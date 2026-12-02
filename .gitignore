@@ -18,3 +18,13 @@ target/
 # OS / editor / logs
 Thumbs.db
 *.log
+
+# ai-batch.mjs run lock
+scripts/.ai-batch.lock
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/

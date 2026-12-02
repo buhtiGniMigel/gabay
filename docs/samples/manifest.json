@@ -1,0 +1,452 @@
+{
+  "week8_ends": "2026-11-27",
+  "week1_starts": "2026-10-05",
+  "students": [
+    {
+      "student_id": "GBY-0001",
+      "name": "Juan Dela Cruz",
+      "section": "IT-2A",
+      "pattern": "declining",
+      "ai_consent": "Y"
+    },
+    {
+      "student_id": "GBY-0002",
+      "name": "Patricia Mercado",
+      "section": "IT-2A",
+      "pattern": "stable",
+      "ai_consent": "Y"
+    },
+    {
+      "student_id": "GBY-0003",
+      "name": "Emmanuel Esguerra",
+      "section": "IT-2A",
+      "pattern": "stable",
+      "ai_consent": "Y"
+    },
+    {
+      "student_id": "GBY-0004",
+      "name": "Christian Tolentino",
+      "section": "IT-2A",
+      "pattern": "stable",
+      "ai_consent": "Y"
+    },
+    {
+      "student_id": "GBY-0005",
+      "name": "Danica Dizon",
+      "section": "IT-2A",
+      "pattern": "declining",
+      "ai_consent": "Y"
+    },
+    {
+      "student_id": "GBY-0006",
+      "name": "Danica Aquino",
+      "section": "IT-2A",
+      "pattern": "sudden",
+      "ai_consent": "Y"
+    },
+    {
+      "student_id": "GBY-0007",
+      "name": "Lorenzo Castro",
+      "section": "IT-2A",
+      "pattern": "declining",
+      "ai_consent": "Y"
+    },
+    {
+      "student_id": "GBY-0008",
+      "name": "Princess Reyes",
+      "section": "IT-2A",
+      "pattern": "stable",
+      "ai_consent": "N"
+    },
+    {
+      "student_id": "GBY-0009",
+      "name": "John Paul Buenaventura",
+      "section": "IT-2A",
+      "pattern": "declining",
+      "ai_consent": "Y"
+    },
+    {
+      "student_id": "GBY-0010",
+      "name": "Janelle Garcia",
+      "section": "IT-2A",
+      "pattern": "stable",
+      "ai_consent": "Y"
+    },
+    {
+      "student_id": "GBY-0011",
+      "name": "Joanna Gutierrez",
+      "section": "IT-2A",
+      "pattern": "stable",
+      "ai_consent": "Y"
+    },
+    {
+      "student_id": "GBY-0012",
+      "name": "Janelle Rivera",
+      "section": "IT-2A",
+      "pattern": "stable",
+      "ai_consent": "Y"
+    },
+    {
+      "student_id": "GBY-0013",
+      "name": "Vincent Flores",
+      "section": "IT-2A",
+      "pattern": "stable",
+      "ai_consent": "Y"
+    },
+    {
+      "student_id": "GBY-0014",
+      "name": "Mark Esguerra",
+      "section": "IT-2A",
+      "pattern": "declining",
+      "ai_consent": "Y"
+    },
+    {
+      "student_id": "GBY-0015",
+      "name": "Andrea Tolentino",
+      "section": "IT-2A",
+      "pattern": "stable",
+      "ai_consent": "Y"
+    },
+    {
+      "student_id": "GBY-0016",
+      "name": "Bryan Magbanua",
+      "section": "IT-2A",
+      "pattern": "sudden",
+      "ai_consent": "Y"
+    },
+    {
+      "student_id": "GBY-0017",
+      "name": "Gabriel Macaraeg",
+      "section": "IT-2A",
+      "pattern": "stable",
+      "ai_consent": "Y"
+    },
+    {
+      "student_id": "GBY-0018",
+      "name": "Joanna Samonte",
+      "section": "IT-2A",
+      "pattern": "declining",
+      "ai_consent": "Y"
+    },
+    {
+      "student_id": "GBY-0019",
+      "name": "Lorenzo Magbanua",
+      "section": "IT-2A",
+      "pattern": "stable",
+      "ai_consent": "Y"
+    },
+    {
+      "student_id": "GBY-0020",
+      "name": "Erika Villanueva",
+      "section": "IT-2A",
+      "pattern": "stable",
+      "ai_consent": "Y"
+    },
+    {
+      "student_id": "GBY-0021",
+      "name": "Joanna Villanueva",
+      "section": "IT-2A",
+      "pattern": "stable",
+      "ai_consent": "Y"
+    },
+    {
+      "student_id": "GBY-0022",
+      "name": "Christian Garcia",
+      "section": "IT-2A",
+      "pattern": "stable",
+      "ai_consent": "N"
+    },
+    {
+      "student_id": "GBY-0023",
+      "name": "Bea Fernandez",
+      "section": "IT-2A",
+      "pattern": "declining",
+      "ai_consent": "Y"
+    },
+    {
+      "student_id": "GBY-0024",
+      "name": "Hazel Ocampo",
+      "section": "IT-2A",
+      "pattern": "declining",
+      "ai_consent": "Y"
+    },
+    {
+      "student_id": "GBY-0025",
+      "name": "Ramon Ocampo",
+      "section": "IT-2A",
+      "pattern": "stable",
+      "ai_consent": "Y"
+    },
+    {
+      "student_id": "GBY-0026",
+      "name": "Rhea Reyes",
+      "section": "IT-2A",
+      "pattern": "sudden",
+      "ai_consent": "Y"
+    },
+    {
+      "student_id": "GBY-0027",
+      "name": "Francis Panganiban",
+      "section": "IT-2A",
+      "pattern": "stable",
+      "ai_consent": "N"
+    },
+    {
+      "student_id": "GBY-0028",
+      "name": "Danica Gutierrez",
+      "section": "IT-2A",
+      "pattern": "stable",
+      "ai_consent": "Y"
+    },
+    {
+      "student_id": "GBY-0029",
+      "name": "Nicole Navarro",
+      "section": "IT-2A",
+      "pattern": "sudden",
+      "ai_consent": "Y"
+    },
+    {
+      "student_id": "GBY-0030",
+      "name": "Camille Magbanua",
+      "section": "IT-2A",
+      "pattern": "stable",
+      "ai_consent": "Y"
+    },
+    {
+      "student_id": "GBY-0031",
+      "name": "Maria Valdez",
+      "section": "CS-2A",
+      "pattern": "sudden",
+      "ai_consent": "Y"
+    },
+    {
+      "student_id": "GBY-0032",
+      "name": "Kristine Manalo",
+      "section": "CS-2A",
+      "pattern": "stable",
+      "ai_consent": "Y"
+    },
+    {
+      "student_id": "GBY-0033",
+      "name": "Nicole Lim",
+      "section": "CS-2A",
+      "pattern": "sudden",
+      "ai_consent": "Y"
+    },
+    {
+      "student_id": "GBY-0034",
+      "name": "Erika Lacson",
+      "section": "CS-2A",
+      "pattern": "stable",
+      "ai_consent": "Y"
+    },
+    {
+      "student_id": "GBY-0035",
+      "name": "Gabriel Valdez",
+      "section": "CS-2A",
+      "pattern": "stable",
+      "ai_consent": "Y"
+    },
+    {
+      "student_id": "GBY-0036",
+      "name": "Janelle Ocampo",
+      "section": "CS-2A",
+      "pattern": "stable",
+      "ai_consent": "Y"
+    },
+    {
+      "student_id": "GBY-0037",
+      "name": "John Paul Gutierrez",
+      "section": "CS-2A",
+      "pattern": "sudden",
+      "ai_consent": "N"
+    },
+    {
+      "student_id": "GBY-0038",
+      "name": "Jose Panganiban",
+      "section": "CS-2A",
+      "pattern": "declining",
+      "ai_consent": "Y"
+    },
+    {
+      "student_id": "GBY-0039",
+      "name": "Kristine Santos",
+      "section": "CS-2A",
+      "pattern": "stable",
+      "ai_consent": "Y"
+    },
+    {
+      "student_id": "GBY-0040",
+      "name": "Rafael Evangelista",
+      "section": "CS-2A",
+      "pattern": "stable",
+      "ai_consent": "Y"
+    },
+    {
+      "student_id": "GBY-0041",
+      "name": "Janelle Tolentino",
+      "section": "CS-2A",
+      "pattern": "stable",
+      "ai_consent": "Y"
+    },
+    {
+      "student_id": "GBY-0042",
+      "name": "Rhea Sison",
+      "section": "CS-2A",
+      "pattern": "stable",
+      "ai_consent": "Y"
+    },
+    {
+      "student_id": "GBY-0043",
+      "name": "Bea Castillo",
+      "section": "CS-2A",
+      "pattern": "declining",
+      "ai_consent": "Y"
+    },
+    {
+      "student_id": "GBY-0044",
+      "name": "Joshua Lim",
+      "section": "CS-2A",
+      "pattern": "stable",
+      "ai_consent": "Y"
+    },
+    {
+      "student_id": "GBY-0045",
+      "name": "Jasmine Santos",
+      "section": "CS-2A",
+      "pattern": "stable",
+      "ai_consent": "Y"
+    },
+    {
+      "student_id": "GBY-0046",
+      "name": "Miguel Cruz",
+      "section": "CS-2A",
+      "pattern": "stable",
+      "ai_consent": "N"
+    },
+    {
+      "student_id": "GBY-0047",
+      "name": "Miguel Soriano",
+      "section": "CS-2A",
+      "pattern": "stable",
+      "ai_consent": "Y"
+    },
+    {
+      "student_id": "GBY-0048",
+      "name": "Kristine Gutierrez",
+      "section": "CS-2A",
+      "pattern": "stable",
+      "ai_consent": "Y"
+    },
+    {
+      "student_id": "GBY-0049",
+      "name": "Joanna Manalo",
+      "section": "CS-2A",
+      "pattern": "sudden",
+      "ai_consent": "Y"
+    },
+    {
+      "student_id": "GBY-0050",
+      "name": "Mark Aquino",
+      "section": "CS-2A",
+      "pattern": "declining",
+      "ai_consent": "Y"
+    },
+    {
+      "student_id": "GBY-0051",
+      "name": "Mark Reyes",
+      "section": "CS-2A",
+      "pattern": "stable",
+      "ai_consent": "Y"
+    },
+    {
+      "student_id": "GBY-0052",
+      "name": "Kenneth Castro",
+      "section": "CS-2A",
+      "pattern": "declining",
+      "ai_consent": "Y"
+    },
+    {
+      "student_id": "GBY-0053",
+      "name": "Jose Tolentino",
+      "section": "CS-2A",
+      "pattern": "stable",
+      "ai_consent": "Y"
+    },
+    {
+      "student_id": "GBY-0054",
+      "name": "Andrea Mendoza",
+      "section": "CS-2A",
+      "pattern": "declining",
+      "ai_consent": "N"
+    },
+    {
+      "student_id": "GBY-0055",
+      "name": "Shiela Pascual",
+      "section": "CS-2A",
+      "pattern": "stable",
+      "ai_consent": "Y"
+    },
+    {
+      "student_id": "GBY-0056",
+      "name": "Christian Lacson",
+      "section": "CS-2A",
+      "pattern": "sudden",
+      "ai_consent": "Y"
+    },
+    {
+      "student_id": "GBY-0057",
+      "name": "Kenneth Aguilar",
+      "section": "CS-2A",
+      "pattern": "declining",
+      "ai_consent": "Y"
+    },
+    {
+      "student_id": "GBY-0058",
+      "name": "Renz Gutierrez",
+      "section": "CS-2A",
+      "pattern": "stable",
+      "ai_consent": "Y"
+    },
+    {
+      "student_id": "GBY-0059",
+      "name": "Carlo Valdez",
+      "section": "CS-2A",
+      "pattern": "stable",
+      "ai_consent": "Y"
+    },
+    {
+      "student_id": "GBY-0060",
+      "name": "Mary Grace Castro",
+      "section": "CS-2A",
+      "pattern": "declining",
+      "ai_consent": "N"
+    }
+  ],
+  "totals": {
+    "IT-2A": {
+      "roster_rows": 134,
+      "attendance_rows": 2144,
+      "assessment_rows": 1072
+    },
+    "CS-2A": {
+      "roster_rows": 135,
+      "attendance_rows": 2160,
+      "assessment_rows": 1080
+    }
+  },
+  "patterns": {
+    "declining": 15,
+    "stable": 36,
+    "sudden": 9
+  },
+  "no_consent": [
+    "GBY-0008",
+    "GBY-0022",
+    "GBY-0027",
+    "GBY-0037",
+    "GBY-0046",
+    "GBY-0054",
+    "GBY-0060"
+  ]
+}

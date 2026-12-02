@@ -15,6 +15,26 @@ GabayPortal.prototype = {
 
     initialize: function () {},
 
+    teachesStudent: function (facultyId, studentId) {
+        var term = RiskScoringEngine.activeTerm();
+        var assigned = new GlideRecord(this.P + 'teaching_assignment');
+        assigned.addQuery('instructor', facultyId);
+        assigned.addQuery('term', term);
+        assigned.query();
+        while (assigned.next()) {
+            var en = new GlideRecord(this.P + 'enrollment');
+            en.setWorkflow(false);
+            en.addQuery('student', studentId);
+            en.addQuery('term', term);
+            en.addQuery('course_code', assigned.getValue('course_code'));
+            en.addQuery('section', assigned.getValue('section'));
+            en.setLimit(1);
+            en.query();
+            if (en.hasNext()) return true;
+        }
+        return false;
+    },
+
     // The student's newest open case, ready to update; null when there is none.
     findOpenCase: function (studentSysId) {
         if (!studentSysId) return null;
@@ -22,6 +42,7 @@ GabayPortal.prototype = {
         c.setWorkflow(false); // lookup only: skip the case query rule
         c.addQuery('student', studentSysId);
         c.addQuery('active', true);
+        c.addQuery('term', RiskScoringEngine.activeTerm()).addOrCondition('term', 'ISEMPTY', '');
         c.orderByDesc('sys_created_on');
         c.setLimit(1);
         c.query();
@@ -35,6 +56,24 @@ GabayPortal.prototype = {
     attach: function (c, source, category, categoryLabel, details) {
         var sourceLabel = GabayPortal.SOURCE_LABEL[source] || source;
         var text = String(details || '').trim();
+        var caseId = c.getUniqueValue();
+        var note = new GlideRecord(this.P + 'case_note');
+        note.initialize();
+        note.setValue('at_risk_case', caseId);
+        note.setValue('author', gs.getUserID());
+        note.setValue('source', source);
+        note.setValue('concern_category', category);
+        note.setValue('visibility', 'adviser_only');
+        note.setValue('note', sourceLabel + ' from the portal: ' + categoryLabel + '\n\n' + (text || '(No details given.)'));
+        if (!note.insert()) {
+            gs.error('GabayPortal: could not save a portal submission for case ' + c.getValue('number'));
+            return false;
+        }
+
+        c.setWorkflow(false);
+        var reloaded = c.get(caseId);
+        c.setWorkflow(true);
+        if (!reloaded) return true; // the submission is already recorded on the note
 
         // Record the new source. The case keeps its first source (it drives the dashboards);
         // later, different sources are listed in "Also raised by".
@@ -47,29 +86,11 @@ GabayPortal.prototype = {
         // An empty category on a scan case gets the portal one, so lists can filter on it.
         if (!c.getValue('concern_category') && category) c.setValue('concern_category', category);
 
-        // A case waiting for more information goes back to the adviser (same rule as a new case note).
-        if (c.getValue('adviser_decision') === 'needs_info') {
-            c.setValue('adviser_decision', '');
-            c.setValue('state', GabayLifecycle.STATE.OPEN);
-        }
+        c.setValue('concern_received_on', note.getValue('sys_created_on') || new GlideDateTime().getValue());
         c.work_notes = sourceLabel + ' (' + categoryLabel + ') added from the portal by ' + gs.getUserDisplayName() +
-            '. See Case Notes; no second case was opened.';
-        // Case first, note second: the note's own rule (reopen a needs-info case) then finds nothing to do.
-        if (!c.update()) gs.error('GabayPortal: case ' + c.getValue('number') + ' was not updated for the portal note');
-
-        var note = new GlideRecord(this.P + 'case_note');
-        note.initialize();
-        note.setValue('at_risk_case', c.getUniqueValue());
-        note.setValue('author', gs.getUserID());
-        note.setValue('source', source);
-        note.setValue('concern_category', category);
-        note.setValue('visibility', 'adviser_only');
-        note.setValue('note', sourceLabel + ' from the portal: ' + categoryLabel + '\n\n' + (text || '(No details given.)'));
-        if (!note.insert()) {
-            gs.error('GabayPortal: could not add the portal note to case ' + c.getValue('number'));
-            return false;
-        }
-
+            '. See Case Notes.';
+        if (!c.update()) gs.error('GabayPortal: submission saved, but case ' + c.getValue('number') + ' needs its intake status refreshed.');
+        gs.eventQueue('x_2252533_gabay.concern.received', c);
         return true;
     },
 

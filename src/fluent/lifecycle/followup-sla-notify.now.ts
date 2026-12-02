@@ -1,5 +1,5 @@
 import '@servicenow/sdk/global'
-import { Record, Sla, BusinessRule, EmailNotification } from '@servicenow/sdk/core'
+import { Record, Sla, BusinessRule, EmailNotification, ScheduledScript } from '@servicenow/sdk/core'
 
 // Phase 6 step 2: follow-up timing, adviser-review SLA with escalation, and the 5 notifications.
 // Outgoing email is off on the PDI (glide.email.smtp.active = false): notifications are written to the
@@ -23,6 +23,25 @@ export const followupReminderEvent = Record({
         fired_by: 'Flow "GABAY - Referral follow-up" when a sent referral is still open at its follow-up time',
         description: 'Remind the counselor to update an open referral.',
     },
+})
+
+Record({
+    $id: Now.ID['event_check_in_due'], table: 'sysevent_register',
+    data: { event_name: 'x_2252533_gabay.checkin.due', suffix: 'checkin.due', table: 'x_2252533_gabay_referral',
+        description: 'A scheduled counselor check-in has reached its due time.' },
+})
+
+ScheduledScript({
+    $id: Now.ID['job_due_check_ins'], name: 'GABAY - Remind counselors of due check-ins', active: true,
+    frequency: 'periodically', executionInterval: { minutes: 15 }, executionStart: '2026-12-02 00:00:00', timeZone: 'Asia/Manila',
+    script: 'new x_2252533_gabay.GabayLifecycle().remindDueCheckIns();',
+})
+
+EmailNotification({
+    $id: Now.ID['notif_check_in_due'], table: 'x_2252533_gabay_referral', name: 'GABAY - Scheduled check-in due', active: true,
+    triggerConditions: { generationType: 'event', eventName: 'x_2252533_gabay.checkin.due', condition: 'active=true^next_check_in_onISNOTEMPTY' },
+    recipientDetails: { recipientFields: ['assigned_to'], sendToCreator: false },
+    emailContent: { subject: 'GABAY: check-in due for ${number}', messageHtml: '<p>A saved check-in is due. Open ${URI_REF} to record what happened or reschedule.</p>' },
 })
 Record({
     $id: Now.ID['event_referral_outcome'],
@@ -56,6 +75,33 @@ export const programHeadsGroup = Record({
         description: 'Receives GABAY escalations when an adviser has not reviewed a case within 3 business days.',
         active: true,
     },
+})
+
+export const intakeGroup = Record({
+    $id: Now.ID['group_gabay_intake'], table: 'sys_user_group',
+    data: { name: 'GABAY Intake', description: 'Triages GABAY cases without a named adviser.', active: true },
+})
+
+Record({
+    $id: Now.ID['event_portal_concern_received'], table: 'sysevent_register',
+    data: { event_name: 'x_2252533_gabay.concern.received', suffix: 'concern.received',
+        table: 'x_2252533_gabay_at_risk_case', description: 'A new portal submission needs acknowledgement.' },
+})
+
+EmailNotification({
+    $id: Now.ID['notif_portal_concern_received'], table: 'x_2252533_gabay_at_risk_case',
+    name: 'GABAY - Notify adviser of portal concern', active: true,
+    triggerConditions: { generationType: 'event', eventName: 'x_2252533_gabay.concern.received', condition: 'assigned_toISNOTEMPTY' },
+    recipientDetails: { recipientFields: ['assigned_to'], sendToCreator: false },
+    emailContent: { subject: 'GABAY: case ${number} has a new submission', messageHtml: '<p>Review the new submission on ${URI_REF} and acknowledge it.</p>' },
+})
+
+EmailNotification({
+    $id: Now.ID['notif_portal_triage_needed'], table: 'x_2252533_gabay_at_risk_case',
+    name: 'GABAY - Notify intake of unassigned portal concern', active: true,
+    triggerConditions: { generationType: 'event', eventName: 'x_2252533_gabay.concern.received', condition: 'assigned_toISEMPTY' },
+    recipientDetails: { recipientGroups: [intakeGroup], sendToCreator: false },
+    emailContent: { subject: 'GABAY: case ${number} needs an adviser', messageHtml: '<p>Assign an adviser and review the new submission on ${URI_REF}.</p>' },
 })
 
 // ---------- SLA: adviser review within 3 business days ----------

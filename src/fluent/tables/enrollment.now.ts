@@ -17,6 +17,7 @@ export const x_2252533_gabay_enrollment = Table({
         section: StringColumn({ label: 'Section', maxLength: 40 }),
         instructor: ReferenceColumn({ label: 'Instructor', referenceTable: 'sys_user' }),
     },
+    index: [{ name: 'gabay_enrollment_identity_unique', element: ['student', 'term', 'course_code', 'section'], unique: true }],
 })
 
 Form({

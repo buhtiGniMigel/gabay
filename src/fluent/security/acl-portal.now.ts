@@ -15,14 +15,7 @@ import { adviser, counselor, faculty, gabay_admin } from './roles.now'
 
 const T_STUDENT = 'x_2252533_gabay_student'
 
-const FACULTY_TEACHES_STUDENT = `
-var en = new GlideRecord('x_2252533_gabay_enrollment');
-en.setWorkflow(false); // the enrollment query rule hides enrollments from faculty
-en.addQuery('instructor', gs.getUserID());
-en.addQuery('student', current.getUniqueValue());
-en.setLimit(1);
-en.query();
-answer = en.hasNext();`
+const FACULTY_TEACHES_STUDENT = `answer = new x_2252533_gabay.GabayPortal().teachesStudent(gs.getUserID(), current.getUniqueValue());`
 
 Acl({
     $id: Now.ID['acl_student_read_faculty'],

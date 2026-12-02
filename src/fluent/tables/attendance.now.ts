@@ -25,6 +25,7 @@ export const x_2252533_gabay_attendance = Table({
             },
         }),
     },
+    index: [{ name: 'gabay_class_meeting_unique', element: ['enrollment', 'class_date'], unique: true }],
 })
 
 Form({

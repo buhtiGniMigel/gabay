@@ -81,7 +81,7 @@ Enter, for example `x_2252533_gabay_student.list`. Or use the **GABAY** menu in 
   sort by Computed on. Expect 8 snapshots, one per week, score rising to 100, trend declining. Open the
   newest one: **Triggered rules** lists each rule with the actual value.
 - [ ] **4.3 Jobs.** **System Definition > Scheduled Jobs**, search `GABAY`. "GABAY - Nightly risk
-  scan" is **inactive** (on purpose); "GABAY - AI queue worker" is **active**.
+  scan" and "GABAY - AI queue worker" are both **active**.
 - [ ] **4.4 Run risk scan now.** As **Test GABAY Admin** (or admin), open **GABAY > Open At-Risk
   Cases**. Click **Run risk scan now** in the list header **without selecting any rows**. Confirm the
   pop-up. Expect a message like "Risk scan done for 60 students ... Cases created: N" and the list
@@ -137,16 +137,112 @@ Use **Juan's case** as **Test Adviser A** unless a step says otherwise.
 - [ ] **6.8 Redaction in the AI Log.** As admin, open the AI Log row with Feature **Referral note
   draft** for Juan's case. In **Redacted input**, the adviser comment shows "the student" and
   "[student ID]" instead of the name or ID you typed.
-- [ ] **6.9 Outcome closes things.** As **Test Counselor**, set **Outcome** = Resolved, Save. Expect
-  the referral State Closed Complete. As admin, Juan's case State = Closed Complete.
-- [ ] **6.10 Acceptance metrics.** As admin, AI Log: Juan's **case_summary** row has **User action**
-  accepted (if Peer Tutoring was among the AI recommendations) or edited; the **referral_note** row has
-  accepted (final note unchanged) or edited.
+- [ ] **6.9 Intervention follow-through.** As **Test Counselor**, open **GABAY > My Open Referrals**
+  and select Juan's sent referral. Try setting **Outcome** to **Resolved** with **Resolution basis**
+  blank and save. Expect an error and an open referral.
+  1. Reopen the referral and record **First student contact** at or after **Sent to counselor on** and
+     at or before now. Set **Next check-in** to tomorrow, then save. Open **GABAY > My Scheduled Check-ins**
+     and confirm the referral, date, and assigned counselor are listed.
+  2. Record **Support delivered on** between first contact and now. In **Support delivered**, enter
+     `Reviewed practice problems and agreed on a study plan`. Choose **Support delivered** as the
+     **Resolution basis**, set **Outcome** to **Resolved**, then save.
+  3. Expect the referral to become **Closed Complete** and leave both counselor lists. As admin, open
+     Juan's case. Check that the **Referrals** related list shows the outcome, counselor, first contact,
+     and last scheduled check-in. Expect the case to be **Closed Complete** if no other referral is open.
+  4. On a separate sent test referral, choose **Closed without delivering support** and **Resolved**.
+     Verify that saving requires **Outcome notes**, then record the reason and save.
+- [ ] **6.10 Acceptance metrics.** As adviser, record **Feedback on this summary** and save. As admin,
+  check that the generated summary's AI Log entry shows that exact action and a feedback timestamp.
+  **Used a suggested service** on the case is independent. Referral note feedback is on the draft's own AI Log entry.
 - [ ] **6.11 No referral without confirmation.** As admin, try **New** on the referral list for a case
   with no decision. Expect "Referrals can only be created after the adviser confirms the case".
 - [ ] **6.12 Flow is visible.** Open **Flow Designer** (navigator: Flow Designer), find **GABAY -
   Adviser decision: create referral** > **Executions**. Expect a completed run for test 6.3.
 - [ ] **6.13 Reset Juan** for the next tester (see 0.4).
+
+### Counselor follow-through and recovery
+
+- [ ] As **Test Counselor**, open a sent fake referral. Click **Acknowledge referral** and verify the
+  acknowledgment date. Save a future **Next check-in**. Change that date and confirm the previous value
+  is visible in the referral's audited history. Complete the saved check-in and verify the time clears
+  and a completion entry appears in **Activities**. Repeat after the scheduled time to test **Mark check-in missed**.
+- [ ] Test check-in sharing as the fake student. A future check-in appears in **Your support plan** only
+  after the counselor saves **Show next check-in to student**. The time is labeled Manila time.
+  Check that a referral closed without support says **Closed**, and staff notes remain private.
+- [ ] Let a fake open referral's check-in become due. Verify **My Due Check-ins** lists it. As admin,
+  go to **System Definition → Scheduled Jobs**, open **GABAY - Remind counselors of due check-ins**, and
+  select **Execute Now**. In **System Logs → Emails**, verify one check-in notice for the test counselor.
+  Run the job again and verify a second notice is not created for that scheduled time.
+- [ ] Close a fake at-risk case after resolving its referral. Run a scan with a later evidence date and
+  unchanged source records. Confirm the new snapshot does not create a new case. Add new fake evidence
+  that leaves the student eligible for review and confirm a new case can be opened.
+- [ ] As a fake student or faculty user, submit a concern and have the adviser acknowledge it. Submit a
+  second concern on the same case. Verify the first still shows **Reviewed** and the new one is pending.
+- [ ] As **Test Faculty**, select an attendance CSV with one valid and one invalid line. Click
+  **Preview validation**, inspect the rejected line, and verify no attendance rows changed. Click **Upload**
+  and verify only the valid line was applied. Reupload it and confirm the record is not duplicated.
+- [ ] For any synthetic batch shown as **Needs review**, open **GABAY → Upload Batches** as admin and
+  inspect the batch's import set and System Logs. Confirm its worker has stopped. Open
+  `/sp?id=x_2252533_gabay_upload` as **Test GABAY Admin**, click **Close interrupted upload**, and confirm.
+  Verify the batch says **Failed**, shows a finish time, and preserves existing class records. Upload
+  the original or corrected file as a new batch. Confirm matching source rows were not duplicated.
+- [ ] As **Test GABAY Admin**, run **GABAY - Nightly program stats** through Scheduled Jobs, then open
+  **GABAY → Program Stats**. Check the refresh time, documented support, first-contact time, and due
+  check-in counts for the fake program. Verify those fields remain blank on historical backfill rows.
+- [ ] Once today's Program Stats snapshot is current, record its **Computed on** time and execute the
+  job again. The time and totals should stay the same. **System Logs → All** should show that the day's
+  published snapshot is already available. If a job stops unexpectedly leaving a lock, a system admin
+  should first confirm it stopped, then open `x_2252533_gabay_program_stat_run.list` and remove the
+  stale publication lock before retrying a day that has not published yet.
+
+### Records and files changed in this hardening phase
+
+| Files | ServiceNow records and purpose |
+| --- | --- |
+| `src/server/risk/RiskScoringEngine.server.js` | Risk Scoring Engine now shows coverage across enrolled classes and suppresses a repeat case after successful closure when the evidence matches. |
+| `src/fluent/tables/referral.now.ts`, `src/fluent/security/acl-case-process.now.ts` | Referral form and three fields for counselor acknowledgment, student sharing, and the reminder claim. Three field-write rules protect those fields. |
+| `src/fluent/lifecycle/lifecycle.now.ts`, `src/server/lifecycle/GabayLifecycle.server.js` | Acknowledge, Complete check-in, and Mark check-in missed actions. The existing concern acknowledgment action retains the timestamp through which submissions were reviewed. The lifecycle script validates shared dates and records counselor actions. |
+| `src/fluent/lifecycle/followup-sla-notify.now.ts`, `src/fluent/navigation/menu.now.ts` | One scheduled check-in reminder job, one event, one counselor notification, and two navigation modules for due check-ins and awaiting first contact. |
+| `src/fluent/tables/at_risk_case.now.ts`, `src/server/portal/GabayPortal.server.js`, `src/fluent/portal/my-concerns/server.js`, `src/fluent/portal/support-plan/{server.js,template.html}` | Case acknowledgment field label, intake script, and student and faculty widget records. Widgets show the person's own submission status and a future check-in when the counselor chooses to share it. |
+| `src/fluent/tables/upload.now.ts`, `src/server/upload/GabayUpload.server.js`, `src/fluent/portal/upload/{client.js,server.js,template.html}` | Upload Batch validation preview field and form layout, upload processor, and upload widget. A preview records line errors without writing source rows, and a stalled claim shows **Needs review**. |
+| `src/fluent/tables/program_stat.now.ts`, `src/server/stats/ProgramStats.server.js` | Five aggregate referral fields, updated Program Stats form and list, and reporting publish logic. |
+| `src/server/ai/GabayAI.server.js`, `src/fluent/generated/keys.ts` | Referral evidence validation in the AI script include, and generated identifiers for the Fluent records and layout changes. |
+| `README.md`, `docs/qa-checklist.md`, `tests/gabay-workflow.test.cjs`, `tests/gabay-portal.spec.ts` | Setup, manual checks, regressions, and authenticated portal checks replacing the Playwright starter examples. |
+
+### Reporting and upload recovery follow-up
+
+| Files | ServiceNow records and purpose |
+| --- | --- |
+| `src/server/stats/ProgramStats.server.js`, `src/fluent/tables/program_stat.now.ts` | Program Stats script now protects each published daily snapshot. A new Program Stats Run table and unique lock field serialize publication. |
+| `src/server/upload/GabayUpload.server.js`, `src/fluent/portal/upload/{server.js,client.js,template.html}` | Upload script, worker checks, and Upload class records widget add administrator review and closure of interrupted batches. |
+| `src/fluent/generated/keys.ts`, `tests/gabay-workflow.test.cjs`, `docs/qa-checklist.md` | Generated ServiceNow record keys, regressions for published reports and admin access, and QA instructions. |
+
+### Check-in timeline, adviser queue, and evidence coverage
+
+1. As **Test Adviser A**, send a fake student's referral and open **GABAY → Referrals Awaiting First Contact**.
+   Check the sent time, elapsed wait, counselor, and **Sent** status. With two referrals, the older one
+   should appear first. Verify **Test Adviser B** cannot see Adviser A's referral in the queue.
+2. As **Test Counselor**, open the sent referral. Acknowledge it, schedule a future check-in, save a new
+   date, and select **Complete check-in**. In **Check-in Timeline**, verify **Scheduled**, **Rescheduled**,
+   and **Completed**, along with the recorded times and actor. On another fake referral, check **Missed**
+   after the time has passed or clear the scheduled date to verify a **Cancelled** entry. History starts
+   with changes made after this update.
+3. Record **First student contact**, save, and reload the adviser's queue. Confirm the referral leaves it.
+   Verify a student signing in to **Your support plan** sees only the student-facing information, including
+   the future date if it was shared.
+4. Prepare a fake student with two enrolled classes and upload attendance or due assessments for only one
+   class. As admin, run **GABAY → Open At-Risk Cases → Run risk scan now**. As the student's adviser,
+   open their case and latest snapshot. **Evidence by enrolled class** shows the supplied counts and latest
+   dates for one class and the missing evidence for the other. The case must already exist or qualify for
+   review. A fresh snapshot is available even when the student has no new case.
+
+| Files | Records and purpose |
+| --- | --- |
+| `src/fluent/tables/referral.now.ts`, `src/fluent/lifecycle/lifecycle.now.ts`, `src/server/lifecycle/GabayLifecycle.server.js`, `src/fluent/security/acl-case-process.now.ts` | Check-in Timeline table and referral related list, referral result field, timeline business rule, action handling, role access, and protection for the case evidence field. |
+| `src/fluent/security/query-rules.now.ts`, `src/server/security/query-filters.ts` | Timeline list and count filtering for each role. |
+| `src/fluent/navigation/menu.now.ts`, `src/fluent/portal/portal.now.ts`, `src/fluent/portal/referral-queue/{server.js,template.html}` | Updated adviser navigation module, new portal page, widget, placement, and live wait calculation for referrals awaiting contact. |
+| `src/server/risk/RiskScoringEngine.server.js`, `src/fluent/tables/{at_risk_case,risk_snapshot}.now.ts` | One coverage field on each case and snapshot and a scan that fills it from usable evidence by class. |
+| `src/fluent/generated/keys.ts`, `tests/gabay-workflow.test.cjs`, `docs/qa-checklist.md` | Generated record identifiers, regression tests, and this QA inventory. |
 
 ## Phase 6 step 2: Follow-up, SLA and notifications
 
@@ -199,3 +295,141 @@ or ID, only the record number and a link.
   the app, check it is still 2. Set it back to 10080.
 
 <!-- Phase 7b to 7d tests are added as those parts are built (see docs/phase7-plan.md). -->
+
+## Phase 8: Uploads are the only student data
+
+The audit rollout supersedes the initial upload checks below where they describe creating student
+accounts from a roster, claiming a section on first upload, accepting assessments by title, or returning
+Complete for a batch with rejected rows. Use the current audit walkthrough at the end of this file.
+
+Status: built and deployed 2026-11-29. **Verified by script** on the test term "TEST upload"
+(`scripts/run-upload.mjs`, same GabayUpload code as the portal): 8.3, 8.4, 8.5 (wording for a known
+student: "GBY-0031 is not on the roster for CS 211 CS-2A ..."), 8.6, 8.7, 8.8 (with an .xlsx file using
+real Excel date cells), the background event path (UPB0001014), instructors = uploader, submitted_on
+stored as UTC (21:47 Manila = 13:47 UTC). Portal UI checks (8.1, 8.2, 8.11) and 8.9, 8.10, 8.12, 8.13 are
+still to do. Design: docs/upload-plan.md. Sample files:
+`docs/samples/` (60 fake students, made by `node scripts/make-samples.mjs`). Test Faculty owns IT-2A,
+**Test Faculty B** (`gabay.faculty.b`) owns CS-2A.
+
+- [ ] **8.1 Page access.** Impersonate **Test Faculty**, open `/sp?id=x_2252533_gabay_upload`. Expect the page
+  "Upload class records" with three template buttons, the upload form and "Your uploads". Impersonate
+  **Juan Dela Cruz** and **Test Adviser A**: the page is not available to them.
+- [ ] **8.2 Templates.** As Test Faculty, click each template button. Each downloads an .xlsx with a
+  **Template** sheet (column names + one EXAMPLE-001 row) and an **Instructions** sheet.
+- [ ] **8.3 Example row is rejected.** Upload the roster template unchanged. Expect Status Complete, 1 line,
+  1 rejected: "This is the template's example row (EXAMPLE-001). Delete it from your file."
+- [ ] **8.4 Roster upload.** As Test Faculty, Template = Class roster, upload `docs/samples/roster-it-2a.csv`.
+  The batch shows **Processing**, then **Complete** by itself: 134 lines, 0 rejected, students 30.
+- [ ] **8.5 Attendance before roster is refused.** As **Test Faculty B**, upload `attendance-cs-2a.csv`
+  before its roster. Every line is rejected: "Student GBY-0031 is not on any uploaded roster. Upload the class
+  roster first." (Then upload `roster-cs-2a.csv`, `attendance-cs-2a.csv`, `assessments-cs-2a.csv` as Faculty B.)
+- [ ] **8.6 Bad rows.** As Test Faculty, Template = Assessments, upload `docs/samples/bad-rows.csv`. Expect
+  3 rejected, with **Show rejected lines**: line 2 "Student GBY-9999 is not on any uploaded roster...",
+  line 3 "Score 25 is more than the max score 20.", line 4 "CS 211 CS-2A belongs to another instructor...".
+  Nothing else changed (0 created, 0 updated).
+- [ ] **8.7 Re-upload does not duplicate.** Upload `roster-it-2a.csv` again. Expect 0 created, 0 updated,
+  134 unchanged, students 0 created. The enrollment count for IT-2A stays the same.
+- [ ] **8.8 Re-upload updates.** Change one status in an attendance file (e.g. present to excused), upload it.
+  Expect exactly 1 updated; that record shows the new status.
+- [ ] **8.9 Blank AI consent = no consent.** Upload a roster line with ai_consent blank for a new student.
+  The Student record has **AI consent** unticked.
+- [ ] **8.10 Users.** Open `sys_user.list`, user name starts with `gby.student.`: 59 users, each with the
+  GABAY student role, no password. Juan's student record uses the existing `gabay.student.juan` account.
+- [ ] **8.11 Admin view.** As **Test GABAY Admin**, **GABAY > Upload Batches** lists every upload with totals;
+  a batch form shows the Import set and "Loaded with". Faculty see only their own uploads on the portal.
+- [ ] **8.12 Rebuild risk history.** As admin, **GABAY > Open At-Risk Cases** > **Rebuild risk history** (list
+  header). Expect a message with 8 weekly snapshots per student (Fridays Oct 9 to Nov 27 for the sample
+  data). `x_2252533_gabay_risk_snapshot.list` for GBY-0001 shows those 8 Fridays. No case is created.
+- [ ] **8.13 Same cases as the seed.** Run risk scan now. Expect the same 25 students with open cases as
+  before the wipe (`node scripts/score-snapshot.mjs --as-of 2026-11-28 --compare docs/samples/before-wipe.txt`).
+
+## Workflow reliability checks
+
+- [ ] **Evidence required.** Use a fake student with only a roster. After a scan, the newest snapshot shows
+  **Insufficient evidence**, no risk score, and the student counts as **Not scored yet** in Program Stats.
+  A new risk case is not created. Add two non-excused meetings and one usable due assessment, then rescan.
+- [ ] **Evidence version.** Update a fake student's attendance so the percentage changes within the same risk
+  band. Rescan and check **Latest scan evidence** updates while **Description** preserves the original intake.
+  Check that the old summary loses its evidence date while pending and the date returns on regeneration.
+- [ ] **Missed appointment.** Send a fake referral, then as counselor record **No show**. As the adviser,
+  refresh the case, choose a support service, enter a **Follow-up or closure reason**, and click **Refer again**.
+  Check that the new draft links to the first referral and the first outcome stays **No show**. Refresh the
+  case and confirm **Refer again** is unavailable while the new referral is active. On a separate fake case
+  with a declined referral, use **Close after follow-up** and check the reason and closed state.
+- [ ] **Send without AI.** With a fake referral still **Pending**, enter **Final note** and click **Send to
+  counselor**. Check the status is **Manual note sent**, the follow-up date is set, and the counselor sees
+  the adviser’s exact note. The AI queue should leave the sent referral alone.
+- [ ] **Processing status.** As GABAY admin, run a scan and click **Processing status** on the cases list.
+  Confirm it shows the last attempt, the last successful scan, and the oldest queued case and referral work.
+
+## Repository audit walkthrough
+
+Use the existing fake records. `scripts/prepare-audit-demo.js` approves the ten sample teaching assignments
+and assigns stable IDs to legacy assessments linked to the known fake students. For other data, a GABAY
+admin must approve classes and reconcile legacy IDs from the source gradebook. Do not derive those IDs
+from current titles unless the source confirms that mapping.
+
+- [ ] **Registrar control.** As an admin, create or select a fake Student tied to an approved user account.
+  Check AI consent defaults off. Assign the student an adviser on the Student record. In **GABAY > Teaching
+  Assignments**, approve the demo term, course, section and instructor. As that instructor, upload a roster.
+  Verify it changes enrollments only, leaves consent and the adviser intact, and rejects unknown students
+  and another instructor’s section. Open **Upload Batches** and check created + updated + unchanged + rejected
+  equals lines read, with **Complete with errors** when any row is rejected.
+- [ ] **Stable assessment identity.** Upload an assessment with a stable `assessment_id`, then rename it
+  in the file and upload again. Verify the existing assessment is updated. Try a second assessment with
+  the original title and a different ID. Verify both assessments are present.
+- [ ] **Freshness and history.** Use fake attendance and an assessment older than 21 days. On scanning, the
+  snapshot should show **Stale evidence**, blank score, and **Unknown** trend. With recent attendance below
+  the configured threshold but no usable assessment, expect an attendance review case without a numeric
+  score. Rebuild across a synthetic late submission and check the day before submission counts it as missed.
+  Verify snapshots used as case evidence remain unchanged by the rebuild.
+- [ ] **Intake.** Have an admin add a fake admin to **GABAY Intake**. Submit a request for a fake student
+  without an adviser. Verify **GABAY > Unassigned intake** lists it and the email log records the notice.
+  Attach a second concern on an existing case, verify the note and alert, and acknowledge it as the adviser.
+  Verify a former instructor cannot open a new concern for the student unless assigned for the active term.
+- [ ] **Referral recovery.** On a confirmed fake case with no draft, use **Create missing referral**. Confirm
+  the case shows **Draft created** and there is exactly one initial referral after refreshing. Verify sending
+  checks that the assignee is an active GABAY counselor. Try clearing a saved outcome and confirm it is blocked.
+  As an admin, record a correction reason before changing a final outcome to an allowed final value.
+- [ ] **AI processing and privacy.** Generate an AI referral draft from a fake case that has adviser comments.
+  Confirm the **AI Log** shows only structured referral inputs. Verify displayed case figures match the linked
+  snapshot. In **Processing status**, a queued item’s age should remain unchanged by unrelated edits. Check
+  the model reservation records during a busy run and compare request spacing with your AI Studio quota.
+- [ ] **Term reporting.** Set `x_2252533_gabay.active_term` to a registered fake term and upload a matching
+  roster. Run the scan and Program Stats, then verify both use that term. Change a fake student’s program
+  and verify previously opened cases and referrals still report the program captured when opened.
+- [ ] **Retention.** In **System Properties**, enter approved positive day counts for
+  `x_2252533_gabay.retention.upload_days` and `x_2252533_gabay.retention.ai_detail_days` before enabling
+  content expiration. Both are inactive when unset. Run **GABAY - Apply content retention** on approved
+  fake data and verify expired upload attachments and row details are removed, AI payloads and output are
+  cleared, and batch totals and AI audit metadata remain. Platform logs and backups have separate policies.
+
+### Audit rollout file and record inventory
+
+- **Uploads and teaching assignments.** Adds Teaching Assignment, its access rules and menu. Updates
+  Enrollment, Attendance and Assessment identity keys, Upload Batch status, import maps, staging fields,
+  and the upload widget. Files: `src/fluent/tables/{teaching_assignment,enrollment,attendance,assessment,upload}.now.ts`,
+  `src/fluent/upload/upload.now.ts`, `src/server/upload/GabayUpload.server.js`, and
+  `src/fluent/portal/upload/{client.js,server.js,template.html}`.
+- **Templates and fake data.** Updates `scripts/make-samples.mjs`, `scripts/make-templates.mjs`,
+  `src/server/upload/GabayTemplates.server.js`, and `docs/templates/gabay-{roster,attendance,assessments}-template.xlsx`.
+  Changes `docs/samples/{roster-cs-2a,roster-it-2a,assessments-cs-2a,assessments-it-2a,bad-rows}.csv`.
+  `scripts/prepare-audit-demo.js` adds the demo teaching assignments and intake group membership,
+  and adds assessment identifiers and reporting labels to the existing fake records.
+- **Scoring and reporting.** Updates Risk Snapshot, Program Stats, the risk scan and status scripts,
+  and the Program Overview dashboard. Files: `src/fluent/tables/{risk_snapshot,program_stat}.now.ts`,
+  `src/fluent/risk/risk-engine.now.ts`, `src/fluent/dashboards/dashboards.now.ts`,
+  `src/server/risk/RiskScoringEngine.server.js`, and `src/server/stats/ProgramStats.server.js`.
+- **Intake and referrals.** Adds GABAY Intake, Unassigned intake, concern notifications, case intake
+  and referral creation rules, and the acknowledge and missing-referral actions. Updates case and
+  referral fields, outcome validation, and faculty access. Files: `src/fluent/tables/{at_risk_case,referral}.now.ts`,
+  `src/fluent/lifecycle/{lifecycle,followup-sla-notify}.now.ts`, `src/fluent/navigation/menu.now.ts`,
+  `src/fluent/security/{acl-case-process,acl-portal}.now.ts`, `src/server/security/query-filters.ts`,
+  `src/fluent/portal/producers/{faculty-concern,self-referral}.js`, `src/server/portal/GabayPortal.server.js`,
+  and `src/server/lifecycle/GabayLifecycle.server.js`.
+- **AI and retention.** Adds AI Request Reservation with an admin read rule, changes how summaries and
+  drafts are generated, and adds the retention script include and scheduled job. Files:
+  `src/fluent/tables/{ai_request,ai_log}.now.ts`, `src/server/ai/GabayAI.server.js`,
+  `src/fluent/lifecycle/retention.now.ts`, and `src/server/maintenance/GabayRetention.server.js`.
+- **Verification and generated metadata.** Updates `tests/gabay-workflow.test.cjs`, adds
+  `scripts/verify-audit-rollout.js`, updates this checklist, and refreshes `src/fluent/generated/keys.ts`.

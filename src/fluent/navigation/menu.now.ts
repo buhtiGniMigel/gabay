@@ -1,6 +1,6 @@
 import '@servicenow/sdk/global'
 import { ApplicationMenu, Record } from '@servicenow/sdk/core'
-import { adviser, program_head, gabay_admin } from '../security/roles.now'
+import { adviser, counselor, program_head, gabay_admin } from '../security/roles.now'
 
 // Navigator menu. The case modules carry the default sort: Priority (1 - Critical first), then
 // Risk score high to low. A user's own sort choice on the list still overrides it, as usual.
@@ -11,7 +11,7 @@ export const gabayMenu = ApplicationMenu({
     title: 'GABAY',
     hint: 'AI-assisted student at-risk referral',
     description: 'At-risk cases, referrals and configuration for GABAY.',
-    roles: [adviser, program_head, gabay_admin],
+    roles: [adviser, counselor, program_head, gabay_admin],
     active: true,
     order: 100,
 })
@@ -48,6 +48,46 @@ export const moduleAllCases = Record({
     },
 })
 
+Record({
+    $id: Now.ID['module_gabay_intake'], table: 'sys_app_module',
+    data: { title: 'Unassigned intake', application: gabayMenu, link_type: 'LIST', name: 'x_2252533_gabay_at_risk_case',
+        filter: 'active=true^assigned_toISEMPTY^ORDERBYDESCconcern_received_on', roles: ['x_2252533_gabay.admin'], active: true, order: 210 },
+})
+
+Record({
+    $id: Now.ID['module_teaching_assignments'], table: 'sys_app_module',
+    data: { title: 'Teaching Assignments', application: gabayMenu, link_type: 'LIST', name: 'x_2252533_gabay_teaching_assignment',
+        roles: ['x_2252533_gabay.admin'], active: true, order: 220 },
+})
+
+Record({
+    $id: Now.ID['module_counselor_open_referrals'], table: 'sys_app_module',
+    data: { title: 'My Open Referrals', application: gabayMenu, link_type: 'LIST', name: 'x_2252533_gabay_referral',
+        filter: 'active=true^sent_onISNOTEMPTY^assigned_toDYNAMIC90d1921e5f510100a9ad2572f2b477fe^ORDERBYsent_on',
+        roles: ['x_2252533_gabay.counselor'], active: true, order: 230 },
+})
+
+Record({
+    $id: Now.ID['module_counselor_check_ins'], table: 'sys_app_module',
+    data: { title: 'My Scheduled Check-ins', application: gabayMenu, link_type: 'LIST', name: 'x_2252533_gabay_referral',
+        filter: 'active=true^sent_onISNOTEMPTY^next_check_in_onISNOTEMPTY^assigned_toDYNAMIC90d1921e5f510100a9ad2572f2b477fe^ORDERBYnext_check_in_on',
+        roles: ['x_2252533_gabay.counselor'], active: true, order: 240 },
+})
+
+Record({
+    $id: Now.ID['module_counselor_due_check_ins'], table: 'sys_app_module',
+    data: { title: 'My Due Check-ins', application: gabayMenu, link_type: 'LIST', name: 'x_2252533_gabay_referral',
+        filter: 'active=true^sent_onISNOTEMPTY^next_check_in_onISNOTEMPTY^next_check_in_on<=javascript:gs.nowDateTime()^assigned_toDYNAMIC90d1921e5f510100a9ad2572f2b477fe^ORDERBYnext_check_in_on',
+        roles: ['x_2252533_gabay.counselor'], active: true, order: 250 },
+})
+
+Record({
+    $id: Now.ID['module_referrals_awaiting_contact'], table: 'sys_app_module',
+    data: { title: 'Referrals Awaiting First Contact', application: gabayMenu, link_type: 'DIRECT',
+        query: '/sp?id=x_2252533_gabay_referral_queue',
+        roles: ['x_2252533_gabay.adviser', 'x_2252533_gabay.admin'], active: true, order: 260 },
+})
+
 // Phase 7a: program-level counts. The only GABAY module a program head sees.
 export const moduleProgramStats = Record({
     $id: Now.ID['module_program_stats'],
@@ -62,6 +102,23 @@ export const moduleProgramStats = Record({
         roles: ['x_2252533_gabay.program_head', 'x_2252533_gabay.admin'],
         active: true,
         order: 900,
+    },
+})
+
+// Phase 8: every teacher upload, with totals and rejected lines (admins). Faculty use the portal page.
+export const moduleUploadBatches = Record({
+    $id: Now.ID['module_upload_batches'],
+    table: 'sys_app_module',
+    data: {
+        title: 'Upload Batches',
+        application: gabayMenu,
+        link_type: 'LIST',
+        name: 'x_2252533_gabay_upload_batch',
+        filter: 'ORDERBYDESCsys_created_on',
+        hint: 'Class roster, attendance and assessment uploads: status, totals and rejected lines',
+        roles: ['x_2252533_gabay.admin'],
+        active: true,
+        order: 800,
     },
 })
 

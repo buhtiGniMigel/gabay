@@ -9,7 +9,7 @@ import {
     SPWidget,
     SPPage,
 } from '@servicenow/sdk/core'
-import { student, faculty, gabay_admin } from '../security/roles.now'
+import { student, faculty, adviser, gabay_admin } from '../security/roles.now'
 
 // Phase 7c: Service Portal for students and faculty. Pages open in the standard portal:
 //   /sp?id=x_2252533_gabay_support_plan   student: "Your support plan"
@@ -20,6 +20,23 @@ import { student, faculty, gabay_admin } from '../security/roles.now'
 // Baseline instance records (queried on dev392788, 2026-11-28)
 const SERVICE_CATALOG = 'e0d08b13c3330100c8b837659bba8fb4' // sc_catalog "Service Catalog"
 const SC_CAT_ITEM_WIDGET = '3c29786e87133200e0ef0cf888cb0bdf' // sp_widget "SC Catalog Item" (widget-sc-cat-item-v2)
+
+const referralQueueWidget = SPWidget({
+    $id: Now.ID['spw_referral_queue'], name: 'GABAY Referrals awaiting first contact', id: 'x_2252533_gabay_referral_queue_widget',
+    serverScript: Now.include('./referral-queue/server.js'), htmlTemplate: Now.include('./referral-queue/template.html'),
+    controllerAs: 'c', hasPreview: false,
+})
+
+SPPage({
+    pageId: 'x_2252533_gabay_referral_queue', title: 'Referrals awaiting first contact', roles: [adviser, gabay_admin],
+    containers: [{
+        $id: Now.ID['spc_referral_queue'], name: 'Referral queue', semanticTag: 'main', order: 1,
+        rows: [{ $id: Now.ID['spr_referral_queue'], order: 1, columns: [{
+            $id: Now.ID['spcol_referral_queue'], size: 12, order: 1,
+            instances: [{ $id: Now.ID['spi_referral_queue'], id: 'x_2252533_gabay_spi_referral_queue', widget: referralQueueWidget, order: 1 }],
+        }] }],
+    }],
+})
 
 // One open case per student: the producers call this to add a submission to an open case.
 ScriptInclude({
@@ -333,6 +350,61 @@ SPPage({
                                     widget: myConcernsWidget,
                                     order: 3,
                                 },
+                            ],
+                        },
+                    ],
+                },
+            ],
+        },
+    ],
+})
+
+// ---------- Phase 8: Upload class records (faculty, admin) ----------
+export const uploadWidget = SPWidget({
+    $id: Now.ID['spw_upload'],
+    name: 'GABAY Upload class records',
+    id: 'x_2252533_gabay_upload_records',
+    description: 'Template downloads, file upload (class roster, attendance, assessments), upload status and rejected lines.',
+    serverScript: Now.include('./upload/server.js'),
+    clientScript: Now.include('./upload/client.js'),
+    htmlTemplate: Now.include('./upload/template.html'),
+    customCss: Now.include('./upload/style.scss'),
+    controllerAs: 'c',
+    hasPreview: false,
+})
+
+SPPage({
+    pageId: 'x_2252533_gabay_upload',
+    title: 'Upload class records',
+    shortDescription: 'GABAY faculty page: upload class rosters, attendance and assessments from the templates.',
+    roles: [faculty, gabay_admin],
+    containers: [
+        {
+            $id: Now.ID['spc_upload'],
+            name: 'Upload class records',
+            semanticTag: 'main',
+            order: 1,
+            rows: [
+                {
+                    $id: Now.ID['spr_upload'],
+                    order: 1,
+                    columns: [
+                        {
+                            $id: Now.ID['spcol_upload'],
+                            size: 12,
+                            order: 1,
+                            instances: [
+                                {
+                                    $id: Now.ID['spi_upload_intro'],
+                                    id: 'x_2252533_gabay_spi_upload_intro',
+                                    widget: pageIntroWidget,
+                                    order: 1,
+                                    widgetParameters: {
+                                        heading: 'Upload class records',
+                                        text: 'GABAY only knows what you upload: your class roster, attendance and assessment scores. Use the templates below. Each upload is checked line by line; you will see what was saved and the reason for any line that was not.',
+                                    },
+                                },
+                                { $id: Now.ID['spi_upload'], id: 'x_2252533_gabay_spi_upload', widget: uploadWidget, order: 2 },
                             ],
                         },
                     ],

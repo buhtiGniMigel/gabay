@@ -82,7 +82,6 @@ BusinessRule({
 })
 
 // Throttled queue worker: every minute, summarize pending cases within the rate budget.
-// Activated 2026-11-28 after Juan's case was approved.
 ScheduledScript({
     $id: Now.ID['job_ai_queue_worker'],
     name: 'GABAY - AI queue worker',
@@ -108,6 +107,7 @@ UiAction({
     script: `var r = new x_2252533_gabay.GabayAI().run('case_summary', current.getUniqueValue(), { force: true });
 if (r.status === 'generated') gs.addInfoMessage('AI summary generated. Review before use.');
 else if (r.status === 'queued' || r.status === 'retry') gs.addInfoMessage('Queued: ' + r.message);
+else if (r.status === 'skipped') gs.addInfoMessage('Not started: ' + r.message);
 else gs.addErrorMessage('Rule-based summary used: ' + r.message);
 action.setRedirectURL(current);`,
     order: 100,

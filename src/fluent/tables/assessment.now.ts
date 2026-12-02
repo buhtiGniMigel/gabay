@@ -34,12 +34,14 @@ export const x_2252533_gabay_assessment = Table({
             },
         }),
         title: StringColumn({ label: 'Title', maxLength: 100, mandatory: true }),
+        source_id: StringColumn({ label: 'Assessment ID', maxLength: 64 }),
         score: DecimalColumn({ label: 'Score' }),
         max_score: DecimalColumn({ label: 'Max score' }),
         due_date: DateColumn({ label: 'Due date' }),
         submitted: BooleanColumn({ label: 'Submitted', default: false }),
         submitted_on: DateTimeColumn({ label: 'Submitted on' }),
     },
+    index: [{ name: 'gabay_assessment_source_unique', element: ['enrollment', 'source_id'], unique: true }],
 })
 
 Form({
@@ -55,6 +57,7 @@ Form({
                         { field: 'enrollment', type: 'table_field' },
                         { field: 'assessment_type', type: 'table_field' },
                         { field: 'title', type: 'table_field' },
+                        { field: 'source_id', type: 'table_field' },
                         { field: 'due_date', type: 'table_field' },
                     ],
                     rightElements: [

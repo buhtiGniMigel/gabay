@@ -1,0 +1,25 @@
+<section class="panel panel-default" ng-if="c.data.canView" aria-labelledby="gabay-referral-queue">
+  <div class="panel-body">
+    <h1 id="gabay-referral-queue">Referrals awaiting first contact</h1>
+    <p>Open referrals are ordered by the longest wait. They leave this list once first contact is recorded or the referral closes.</p>
+    <p ng-if="!c.data.referrals.length">No referrals are waiting for first contact.</p>
+    <p ng-if="c.data.hasMore">Showing the 100 referrals that have waited the longest.
+      <a href="/x_2252533_gabay_referral_list.do?sysparm_query=active%3Dtrue%5Esent_onISNOTEMPTY%5Efirst_contact_onISEMPTY%5EORDERBYsent_on">Open the full list</a>.
+    </p>
+    <div class="table-responsive" ng-if="c.data.referrals.length">
+      <table class="table table-striped">
+        <caption class="sr-only">Open referrals without a recorded first contact</caption>
+        <thead>
+          <tr><th scope="col">Referral</th><th scope="col">Service</th><th scope="col">Counselor</th><th scope="col">Sent</th><th scope="col">Time waiting</th><th scope="col">Status</th></tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="referral in c.data.referrals track by referral.number">
+            <th scope="row"><a ng-href="{{referral.url}}">{{referral.number}}</a></th>
+            <td>{{referral.service}}</td><td>{{referral.counselor || 'Unassigned'}}</td>
+            <td>{{referral.sent}}</td><td>{{referral.waiting}}</td><td>{{referral.status}}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>

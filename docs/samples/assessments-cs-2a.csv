@@ -1,0 +1,1081 @@
+student_id,course_code,section,assessment_id,type,title,score,max_score,due_date,submitted,submitted_on
+GBY-0031,CS 211,CS-2A,demo-quiz-1,quiz,Quiz 1,20,20,2026-10-09,Y,2026-10-09 11:14:00
+GBY-0031,CS 211,CS-2A,demo-activity-1,activity,Activity 1,44,50,2026-10-16,Y,2026-10-14 12:24:00
+GBY-0031,CS 211,CS-2A,demo-quiz-2,quiz,Quiz 2,18,20,2026-10-23,Y,2026-10-21 08:21:00
+GBY-0031,CS 211,CS-2A,demo-activity-2,activity,Activity 2,42,50,2026-10-30,Y,2026-10-28 09:45:00
+GBY-0031,CS 211,CS-2A,demo-quiz-3,quiz,Quiz 3,18,20,2026-11-06,Y,2026-11-06 14:25:00
+GBY-0031,CS 211,CS-2A,demo-activity-3,activity,Activity 3,,50,2026-11-13,N,
+GBY-0031,CS 211,CS-2A,demo-quiz-4,quiz,Quiz 4,,20,2026-11-20,N,
+GBY-0031,CS 211,CS-2A,demo-midterm-exam,exam,Midterm Exam,,100,2026-11-27,N,
+GBY-0031,CS 212,CS-2A,demo-quiz-1,quiz,Quiz 1,,20,2026-10-09,N,
+GBY-0031,CS 212,CS-2A,demo-activity-1,activity,Activity 1,44,50,2026-10-16,Y,2026-10-14 13:57:00
+GBY-0031,CS 212,CS-2A,demo-quiz-2,quiz,Quiz 2,15,20,2026-10-23,Y,2026-10-23 17:04:00
+GBY-0031,CS 212,CS-2A,demo-activity-2,activity,Activity 2,41,50,2026-10-30,Y,2026-10-30 19:46:00
+GBY-0031,CS 212,CS-2A,demo-quiz-3,quiz,Quiz 3,18,20,2026-11-06,Y,2026-11-04 19:49:00
+GBY-0031,CS 212,CS-2A,demo-activity-3,activity,Activity 3,,50,2026-11-13,N,
+GBY-0031,CS 212,CS-2A,demo-quiz-4,quiz,Quiz 4,,20,2026-11-20,N,
+GBY-0031,CS 212,CS-2A,demo-midterm-exam,exam,Midterm Exam,,100,2026-11-27,N,
+GBY-0031,CS 213,CS-2A,demo-quiz-1,quiz,Quiz 1,18,20,2026-10-09,Y,2026-10-08 15:47:00
+GBY-0031,CS 213,CS-2A,demo-activity-1,activity,Activity 1,50,50,2026-10-16,Y,2026-10-14 13:34:00
+GBY-0031,CS 213,CS-2A,demo-quiz-2,quiz,Quiz 2,18,20,2026-10-23,Y,2026-10-23 13:46:00
+GBY-0031,CS 213,CS-2A,demo-activity-2,activity,Activity 2,39,50,2026-10-30,Y,2026-10-28 22:39:00
+GBY-0031,CS 213,CS-2A,demo-quiz-3,quiz,Quiz 3,20,20,2026-11-06,Y,2026-11-05 21:53:00
+GBY-0031,CS 213,CS-2A,demo-activity-3,activity,Activity 3,,50,2026-11-13,N,
+GBY-0031,CS 213,CS-2A,demo-quiz-4,quiz,Quiz 4,,20,2026-11-20,N,
+GBY-0031,CS 213,CS-2A,demo-midterm-exam,exam,Midterm Exam,,100,2026-11-27,N,
+GBY-0031,GE 105,CS-2A,demo-quiz-1,quiz,Quiz 1,16,20,2026-10-09,Y,2026-10-07 16:56:00
+GBY-0031,GE 105,CS-2A,demo-activity-1,activity,Activity 1,43,50,2026-10-16,Y,2026-10-14 11:31:00
+GBY-0031,GE 105,CS-2A,demo-quiz-2,quiz,Quiz 2,18,20,2026-10-23,Y,2026-10-22 09:50:00
+GBY-0031,GE 105,CS-2A,demo-activity-2,activity,Activity 2,,50,2026-10-30,N,
+GBY-0031,GE 105,CS-2A,demo-quiz-3,quiz,Quiz 3,16,20,2026-11-06,Y,2026-11-05 08:02:00
+GBY-0031,GE 105,CS-2A,demo-activity-3,activity,Activity 3,,50,2026-11-13,N,
+GBY-0031,GE 105,CS-2A,demo-quiz-4,quiz,Quiz 4,,20,2026-11-20,N,
+GBY-0031,GE 105,CS-2A,demo-midterm-exam,exam,Midterm Exam,,100,2026-11-27,N,
+GBY-0032,CS 211,CS-2A,demo-quiz-1,quiz,Quiz 1,17,20,2026-10-09,Y,2026-10-08 18:32:00
+GBY-0032,CS 211,CS-2A,demo-activity-1,activity,Activity 1,39,50,2026-10-16,Y,2026-10-16 13:54:00
+GBY-0032,CS 211,CS-2A,demo-quiz-2,quiz,Quiz 2,16,20,2026-10-23,Y,2026-10-21 17:32:00
+GBY-0032,CS 211,CS-2A,demo-activity-2,activity,Activity 2,39,50,2026-10-30,Y,2026-10-29 12:00:00
+GBY-0032,CS 211,CS-2A,demo-quiz-3,quiz,Quiz 3,18,20,2026-11-06,Y,2026-11-05 13:29:00
+GBY-0032,CS 211,CS-2A,demo-activity-3,activity,Activity 3,41,50,2026-11-13,Y,2026-11-11 12:01:00
+GBY-0032,CS 211,CS-2A,demo-quiz-4,quiz,Quiz 4,,20,2026-11-20,N,
+GBY-0032,CS 211,CS-2A,demo-midterm-exam,exam,Midterm Exam,82,100,2026-11-27,Y,2026-11-27 13:50:00
+GBY-0032,CS 212,CS-2A,demo-quiz-1,quiz,Quiz 1,17,20,2026-10-09,Y,2026-10-07 17:35:00
+GBY-0032,CS 212,CS-2A,demo-activity-1,activity,Activity 1,40,50,2026-10-16,Y,2026-10-14 13:39:00
+GBY-0032,CS 212,CS-2A,demo-quiz-2,quiz,Quiz 2,16,20,2026-10-23,Y,2026-10-22 20:28:00
+GBY-0032,CS 212,CS-2A,demo-activity-2,activity,Activity 2,42,50,2026-10-30,Y,2026-10-30 14:57:00
+GBY-0032,CS 212,CS-2A,demo-quiz-3,quiz,Quiz 3,19,20,2026-11-06,Y,2026-11-06 16:08:00
+GBY-0032,CS 212,CS-2A,demo-activity-3,activity,Activity 3,41,50,2026-11-13,Y,2026-11-13 11:00:00
+GBY-0032,CS 212,CS-2A,demo-quiz-4,quiz,Quiz 4,20,20,2026-11-20,Y,2026-11-18 21:57:00
+GBY-0032,CS 212,CS-2A,demo-midterm-exam,exam,Midterm Exam,82,100,2026-11-27,Y,2026-11-26 11:58:00
+GBY-0032,CS 213,CS-2A,demo-quiz-1,quiz,Quiz 1,17,20,2026-10-09,Y,2026-10-07 16:40:00
+GBY-0032,CS 213,CS-2A,demo-activity-1,activity,Activity 1,38,50,2026-10-16,Y,2026-10-16 14:04:00
+GBY-0032,CS 213,CS-2A,demo-quiz-2,quiz,Quiz 2,15,20,2026-10-23,Y,2026-10-21 21:45:00
+GBY-0032,CS 213,CS-2A,demo-activity-2,activity,Activity 2,41,50,2026-10-30,Y,2026-10-30 13:17:00
+GBY-0032,CS 213,CS-2A,demo-quiz-3,quiz,Quiz 3,18,20,2026-11-06,Y,2026-11-04 09:01:00
+GBY-0032,CS 213,CS-2A,demo-activity-3,activity,Activity 3,40,50,2026-11-13,Y,2026-11-12 17:33:00
+GBY-0032,CS 213,CS-2A,demo-quiz-4,quiz,Quiz 4,15,20,2026-11-20,Y,2026-11-20 14:07:00
+GBY-0032,CS 213,CS-2A,demo-midterm-exam,exam,Midterm Exam,83,100,2026-11-27,Y,2026-11-25 09:24:00
+GBY-0032,GE 105,CS-2A,demo-quiz-1,quiz,Quiz 1,15,20,2026-10-09,Y,2026-10-09 10:44:00
+GBY-0032,GE 105,CS-2A,demo-activity-1,activity,Activity 1,48,50,2026-10-16,Y,2026-10-14 09:46:00
+GBY-0032,GE 105,CS-2A,demo-quiz-2,quiz,Quiz 2,15,20,2026-10-23,Y,2026-10-23 14:27:00
+GBY-0032,GE 105,CS-2A,demo-activity-2,activity,Activity 2,42,50,2026-10-30,Y,2026-10-28 20:40:00
+GBY-0032,GE 105,CS-2A,demo-quiz-3,quiz,Quiz 3,15,20,2026-11-06,Y,2026-11-05 13:19:00
+GBY-0032,GE 105,CS-2A,demo-activity-3,activity,Activity 3,38,50,2026-11-13,Y,2026-11-13 20:41:00
+GBY-0032,GE 105,CS-2A,demo-quiz-4,quiz,Quiz 4,18,20,2026-11-20,Y,2026-11-18 09:09:00
+GBY-0032,GE 105,CS-2A,demo-midterm-exam,exam,Midterm Exam,91,100,2026-11-27,Y,2026-11-26 19:30:00
+GBY-0033,CS 211,CS-2A,demo-quiz-1,quiz,Quiz 1,14,20,2026-10-09,Y,2026-10-09 15:23:00
+GBY-0033,CS 211,CS-2A,demo-activity-1,activity,Activity 1,39,50,2026-10-16,Y,2026-10-14 09:55:00
+GBY-0033,CS 211,CS-2A,demo-quiz-2,quiz,Quiz 2,18,20,2026-10-23,Y,2026-10-22 16:43:00
+GBY-0033,CS 211,CS-2A,demo-activity-2,activity,Activity 2,36,50,2026-10-30,Y,2026-10-28 13:40:00
+GBY-0033,CS 211,CS-2A,demo-quiz-3,quiz,Quiz 3,16,20,2026-11-06,Y,2026-11-06 12:48:00
+GBY-0033,CS 211,CS-2A,demo-activity-3,activity,Activity 3,,50,2026-11-13,N,
+GBY-0033,CS 211,CS-2A,demo-quiz-4,quiz,Quiz 4,,20,2026-11-20,N,
+GBY-0033,CS 211,CS-2A,demo-midterm-exam,exam,Midterm Exam,,100,2026-11-27,N,
+GBY-0033,CS 212,CS-2A,demo-quiz-1,quiz,Quiz 1,20,20,2026-10-09,Y,2026-10-08 21:15:00
+GBY-0033,CS 212,CS-2A,demo-activity-1,activity,Activity 1,49,50,2026-10-16,Y,2026-10-14 08:12:00
+GBY-0033,CS 212,CS-2A,demo-quiz-2,quiz,Quiz 2,20,20,2026-10-23,Y,2026-10-21 18:39:00
+GBY-0033,CS 212,CS-2A,demo-activity-2,activity,Activity 2,42,50,2026-10-30,Y,2026-10-29 10:28:00
+GBY-0033,CS 212,CS-2A,demo-quiz-3,quiz,Quiz 3,20,20,2026-11-06,Y,2026-11-05 12:13:00
+GBY-0033,CS 212,CS-2A,demo-activity-3,activity,Activity 3,,50,2026-11-13,N,
+GBY-0033,CS 212,CS-2A,demo-quiz-4,quiz,Quiz 4,,20,2026-11-20,N,
+GBY-0033,CS 212,CS-2A,demo-midterm-exam,exam,Midterm Exam,,100,2026-11-27,N,
+GBY-0033,CS 213,CS-2A,demo-quiz-1,quiz,Quiz 1,16,20,2026-10-09,Y,2026-10-07 21:49:00
+GBY-0033,CS 213,CS-2A,demo-activity-1,activity,Activity 1,37,50,2026-10-16,Y,2026-10-15 14:28:00
+GBY-0033,CS 213,CS-2A,demo-quiz-2,quiz,Quiz 2,15,20,2026-10-23,Y,2026-10-21 12:55:00
+GBY-0033,CS 213,CS-2A,demo-activity-2,activity,Activity 2,39,50,2026-10-30,Y,2026-10-30 13:51:00
+GBY-0033,CS 213,CS-2A,demo-quiz-3,quiz,Quiz 3,16,20,2026-11-06,Y,2026-11-06 11:32:00
+GBY-0033,CS 213,CS-2A,demo-activity-3,activity,Activity 3,,50,2026-11-13,N,
+GBY-0033,CS 213,CS-2A,demo-quiz-4,quiz,Quiz 4,,20,2026-11-20,N,
+GBY-0033,CS 213,CS-2A,demo-midterm-exam,exam,Midterm Exam,,100,2026-11-27,N,
+GBY-0033,GE 105,CS-2A,demo-quiz-1,quiz,Quiz 1,18,20,2026-10-09,Y,2026-10-09 19:59:00
+GBY-0033,GE 105,CS-2A,demo-activity-1,activity,Activity 1,39,50,2026-10-16,Y,2026-10-16 08:50:00
+GBY-0033,GE 105,CS-2A,demo-quiz-2,quiz,Quiz 2,13,20,2026-10-23,Y,2026-10-21 10:46:00
+GBY-0033,GE 105,CS-2A,demo-activity-2,activity,Activity 2,37,50,2026-10-30,Y,2026-10-28 12:59:00
+GBY-0033,GE 105,CS-2A,demo-quiz-3,quiz,Quiz 3,19,20,2026-11-06,Y,2026-11-05 17:05:00
+GBY-0033,GE 105,CS-2A,demo-activity-3,activity,Activity 3,,50,2026-11-13,N,
+GBY-0033,GE 105,CS-2A,demo-quiz-4,quiz,Quiz 4,,20,2026-11-20,N,
+GBY-0033,GE 105,CS-2A,demo-midterm-exam,exam,Midterm Exam,,100,2026-11-27,N,
+GBY-0033,GE 107,CS-2A,demo-quiz-1,quiz,Quiz 1,17,20,2026-10-09,Y,2026-10-09 19:35:00
+GBY-0033,GE 107,CS-2A,demo-activity-1,activity,Activity 1,46,50,2026-10-16,Y,2026-10-15 19:33:00
+GBY-0033,GE 107,CS-2A,demo-quiz-2,quiz,Quiz 2,17,20,2026-10-23,Y,2026-10-21 19:36:00
+GBY-0033,GE 107,CS-2A,demo-activity-2,activity,Activity 2,38,50,2026-10-30,Y,2026-10-29 09:30:00
+GBY-0033,GE 107,CS-2A,demo-quiz-3,quiz,Quiz 3,19,20,2026-11-06,Y,2026-11-06 22:39:00
+GBY-0033,GE 107,CS-2A,demo-activity-3,activity,Activity 3,,50,2026-11-13,N,
+GBY-0033,GE 107,CS-2A,demo-quiz-4,quiz,Quiz 4,,20,2026-11-20,N,
+GBY-0033,GE 107,CS-2A,demo-midterm-exam,exam,Midterm Exam,,100,2026-11-27,N,
+GBY-0034,CS 211,CS-2A,demo-quiz-1,quiz,Quiz 1,18,20,2026-10-09,Y,2026-10-08 08:51:00
+GBY-0034,CS 211,CS-2A,demo-activity-1,activity,Activity 1,42,50,2026-10-16,Y,2026-10-14 14:45:00
+GBY-0034,CS 211,CS-2A,demo-quiz-2,quiz,Quiz 2,17,20,2026-10-23,Y,2026-10-21 12:58:00
+GBY-0034,CS 211,CS-2A,demo-activity-2,activity,Activity 2,43,50,2026-10-30,Y,2026-10-30 14:24:00
+GBY-0034,CS 211,CS-2A,demo-quiz-3,quiz,Quiz 3,18,20,2026-11-06,Y,2026-11-06 14:57:00
+GBY-0034,CS 211,CS-2A,demo-activity-3,activity,Activity 3,39,50,2026-11-13,Y,2026-11-11 14:51:00
+GBY-0034,CS 211,CS-2A,demo-quiz-4,quiz,Quiz 4,18,20,2026-11-20,Y,2026-11-19 08:10:00
+GBY-0034,CS 211,CS-2A,demo-midterm-exam,exam,Midterm Exam,81,100,2026-11-27,Y,2026-11-27 18:40:00
+GBY-0034,CS 212,CS-2A,demo-quiz-1,quiz,Quiz 1,19,20,2026-10-09,Y,2026-10-09 15:54:00
+GBY-0034,CS 212,CS-2A,demo-activity-1,activity,Activity 1,43,50,2026-10-16,Y,2026-10-14 19:08:00
+GBY-0034,CS 212,CS-2A,demo-quiz-2,quiz,Quiz 2,18,20,2026-10-23,Y,2026-10-23 17:29:00
+GBY-0034,CS 212,CS-2A,demo-activity-2,activity,Activity 2,50,50,2026-10-30,Y,2026-10-28 20:32:00
+GBY-0034,CS 212,CS-2A,demo-quiz-3,quiz,Quiz 3,17,20,2026-11-06,Y,2026-11-05 19:31:00
+GBY-0034,CS 212,CS-2A,demo-activity-3,activity,Activity 3,43,50,2026-11-13,Y,2026-11-11 12:33:00
+GBY-0034,CS 212,CS-2A,demo-quiz-4,quiz,Quiz 4,17,20,2026-11-20,Y,2026-11-20 21:25:00
+GBY-0034,CS 212,CS-2A,demo-midterm-exam,exam,Midterm Exam,90,100,2026-11-27,Y,2026-11-27 12:18:00
+GBY-0034,CS 213,CS-2A,demo-quiz-1,quiz,Quiz 1,16,20,2026-10-09,Y,2026-10-07 15:56:00
+GBY-0034,CS 213,CS-2A,demo-activity-1,activity,Activity 1,37,50,2026-10-16,Y,2026-10-14 10:26:00
+GBY-0034,CS 213,CS-2A,demo-quiz-2,quiz,Quiz 2,14,20,2026-10-23,Y,2026-10-21 09:10:00
+GBY-0034,CS 213,CS-2A,demo-activity-2,activity,Activity 2,35,50,2026-10-30,Y,2026-10-29 16:58:00
+GBY-0034,CS 213,CS-2A,demo-quiz-3,quiz,Quiz 3,17,20,2026-11-06,Y,2026-11-05 16:23:00
+GBY-0034,CS 213,CS-2A,demo-activity-3,activity,Activity 3,36,50,2026-11-13,Y,2026-11-11 22:37:00
+GBY-0034,CS 213,CS-2A,demo-quiz-4,quiz,Quiz 4,15,20,2026-11-20,Y,2026-11-20 15:33:00
+GBY-0034,CS 213,CS-2A,demo-midterm-exam,exam,Midterm Exam,85,100,2026-11-27,Y,2026-11-27 21:24:00
+GBY-0034,GE 105,CS-2A,demo-quiz-1,quiz,Quiz 1,18,20,2026-10-09,Y,2026-10-08 13:40:00
+GBY-0034,GE 105,CS-2A,demo-activity-1,activity,Activity 1,39,50,2026-10-16,Y,2026-10-15 21:49:00
+GBY-0034,GE 105,CS-2A,demo-quiz-2,quiz,Quiz 2,17,20,2026-10-23,Y,2026-10-22 16:19:00
+GBY-0034,GE 105,CS-2A,demo-activity-2,activity,Activity 2,39,50,2026-10-30,Y,2026-10-30 12:53:00
+GBY-0034,GE 105,CS-2A,demo-quiz-3,quiz,Quiz 3,15,20,2026-11-06,Y,2026-11-05 22:10:00
+GBY-0034,GE 105,CS-2A,demo-activity-3,activity,Activity 3,42,50,2026-11-13,Y,2026-11-13 11:17:00
+GBY-0034,GE 105,CS-2A,demo-quiz-4,quiz,Quiz 4,14,20,2026-11-20,Y,2026-11-20 21:45:00
+GBY-0034,GE 105,CS-2A,demo-midterm-exam,exam,Midterm Exam,73,100,2026-11-27,Y,2026-11-25 12:00:00
+GBY-0035,CS 211,CS-2A,demo-quiz-1,quiz,Quiz 1,15,20,2026-10-09,Y,2026-10-08 10:07:00
+GBY-0035,CS 211,CS-2A,demo-activity-1,activity,Activity 1,41,50,2026-10-16,Y,2026-10-15 11:09:00
+GBY-0035,CS 211,CS-2A,demo-quiz-2,quiz,Quiz 2,,20,2026-10-23,N,
+GBY-0035,CS 211,CS-2A,demo-activity-2,activity,Activity 2,40,50,2026-10-30,Y,2026-10-29 13:25:00
+GBY-0035,CS 211,CS-2A,demo-quiz-3,quiz,Quiz 3,15,20,2026-11-06,Y,2026-11-05 14:37:00
+GBY-0035,CS 211,CS-2A,demo-activity-3,activity,Activity 3,46,50,2026-11-13,Y,2026-11-13 14:56:00
+GBY-0035,CS 211,CS-2A,demo-quiz-4,quiz,Quiz 4,15,20,2026-11-20,Y,2026-11-18 15:08:00
+GBY-0035,CS 211,CS-2A,demo-midterm-exam,exam,Midterm Exam,72,100,2026-11-27,Y,2026-11-25 20:22:00
+GBY-0035,CS 212,CS-2A,demo-quiz-1,quiz,Quiz 1,17,20,2026-10-09,Y,2026-10-09 19:11:00
+GBY-0035,CS 212,CS-2A,demo-activity-1,activity,Activity 1,30,50,2026-10-16,Y,2026-10-16 12:03:00
+GBY-0035,CS 212,CS-2A,demo-quiz-2,quiz,Quiz 2,15,20,2026-10-23,Y,2026-10-22 12:58:00
+GBY-0035,CS 212,CS-2A,demo-activity-2,activity,Activity 2,35,50,2026-10-30,Y,2026-10-30 11:32:00
+GBY-0035,CS 212,CS-2A,demo-quiz-3,quiz,Quiz 3,16,20,2026-11-06,Y,2026-11-04 08:03:00
+GBY-0035,CS 212,CS-2A,demo-activity-3,activity,Activity 3,40,50,2026-11-13,Y,2026-11-12 18:29:00
+GBY-0035,CS 212,CS-2A,demo-quiz-4,quiz,Quiz 4,17,20,2026-11-20,Y,2026-11-20 19:41:00
+GBY-0035,CS 212,CS-2A,demo-midterm-exam,exam,Midterm Exam,68,100,2026-11-27,Y,2026-11-27 14:08:00
+GBY-0035,CS 213,CS-2A,demo-quiz-1,quiz,Quiz 1,16,20,2026-10-09,Y,2026-10-09 17:09:00
+GBY-0035,CS 213,CS-2A,demo-activity-1,activity,Activity 1,40,50,2026-10-16,Y,2026-10-16 08:05:00
+GBY-0035,CS 213,CS-2A,demo-quiz-2,quiz,Quiz 2,16,20,2026-10-23,Y,2026-10-22 11:25:00
+GBY-0035,CS 213,CS-2A,demo-activity-2,activity,Activity 2,38,50,2026-10-30,Y,2026-10-28 12:57:00
+GBY-0035,CS 213,CS-2A,demo-quiz-3,quiz,Quiz 3,13,20,2026-11-06,Y,2026-11-05 15:42:00
+GBY-0035,CS 213,CS-2A,demo-activity-3,activity,Activity 3,35,50,2026-11-13,Y,2026-11-13 15:13:00
+GBY-0035,CS 213,CS-2A,demo-quiz-4,quiz,Quiz 4,14,20,2026-11-20,Y,2026-11-20 18:50:00
+GBY-0035,CS 213,CS-2A,demo-midterm-exam,exam,Midterm Exam,72,100,2026-11-27,Y,2026-11-25 13:32:00
+GBY-0035,GE 105,CS-2A,demo-quiz-1,quiz,Quiz 1,16,20,2026-10-09,Y,2026-10-07 10:04:00
+GBY-0035,GE 105,CS-2A,demo-activity-1,activity,Activity 1,39,50,2026-10-16,Y,2026-10-16 21:19:00
+GBY-0035,GE 105,CS-2A,demo-quiz-2,quiz,Quiz 2,15,20,2026-10-23,Y,2026-10-22 08:05:00
+GBY-0035,GE 105,CS-2A,demo-activity-2,activity,Activity 2,44,50,2026-10-30,Y,2026-10-29 21:21:00
+GBY-0035,GE 105,CS-2A,demo-quiz-3,quiz,Quiz 3,16,20,2026-11-06,Y,2026-11-05 11:18:00
+GBY-0035,GE 105,CS-2A,demo-activity-3,activity,Activity 3,35,50,2026-11-13,Y,2026-11-13 08:12:00
+GBY-0035,GE 105,CS-2A,demo-quiz-4,quiz,Quiz 4,15,20,2026-11-20,Y,2026-11-20 12:37:00
+GBY-0035,GE 105,CS-2A,demo-midterm-exam,exam,Midterm Exam,71,100,2026-11-27,Y,2026-11-25 10:20:00
+GBY-0036,CS 211,CS-2A,demo-quiz-1,quiz,Quiz 1,13,20,2026-10-09,Y,2026-10-07 08:24:00
+GBY-0036,CS 211,CS-2A,demo-activity-1,activity,Activity 1,34,50,2026-10-16,Y,2026-10-14 09:35:00
+GBY-0036,CS 211,CS-2A,demo-quiz-2,quiz,Quiz 2,15,20,2026-10-23,Y,2026-10-23 19:43:00
+GBY-0036,CS 211,CS-2A,demo-activity-2,activity,Activity 2,41,50,2026-10-30,Y,2026-10-29 10:03:00
+GBY-0036,CS 211,CS-2A,demo-quiz-3,quiz,Quiz 3,12,20,2026-11-06,Y,2026-11-05 21:11:00
+GBY-0036,CS 211,CS-2A,demo-activity-3,activity,Activity 3,45,50,2026-11-13,Y,2026-11-12 20:43:00
+GBY-0036,CS 211,CS-2A,demo-quiz-4,quiz,Quiz 4,17,20,2026-11-20,Y,2026-11-19 10:27:00
+GBY-0036,CS 211,CS-2A,demo-midterm-exam,exam,Midterm Exam,72,100,2026-11-27,Y,2026-11-26 12:59:00
+GBY-0036,CS 212,CS-2A,demo-quiz-1,quiz,Quiz 1,14,20,2026-10-09,Y,2026-10-08 18:13:00
+GBY-0036,CS 212,CS-2A,demo-activity-1,activity,Activity 1,37,50,2026-10-16,Y,2026-10-15 13:47:00
+GBY-0036,CS 212,CS-2A,demo-quiz-2,quiz,Quiz 2,14,20,2026-10-23,Y,2026-10-23 09:06:00
+GBY-0036,CS 212,CS-2A,demo-activity-2,activity,Activity 2,42,50,2026-10-30,Y,2026-10-29 08:11:00
+GBY-0036,CS 212,CS-2A,demo-quiz-3,quiz,Quiz 3,17,20,2026-11-06,Y,2026-11-04 21:48:00
+GBY-0036,CS 212,CS-2A,demo-activity-3,activity,Activity 3,39,50,2026-11-13,Y,2026-11-11 21:37:00
+GBY-0036,CS 212,CS-2A,demo-quiz-4,quiz,Quiz 4,15,20,2026-11-20,Y,2026-11-18 09:10:00
+GBY-0036,CS 212,CS-2A,demo-midterm-exam,exam,Midterm Exam,76,100,2026-11-27,Y,2026-11-27 08:11:00
+GBY-0036,CS 213,CS-2A,demo-quiz-1,quiz,Quiz 1,18,20,2026-10-09,Y,2026-10-08 13:42:00
+GBY-0036,CS 213,CS-2A,demo-activity-1,activity,Activity 1,43,50,2026-10-16,Y,2026-10-15 17:43:00
+GBY-0036,CS 213,CS-2A,demo-quiz-2,quiz,Quiz 2,17,20,2026-10-23,Y,2026-10-23 22:36:00
+GBY-0036,CS 213,CS-2A,demo-activity-2,activity,Activity 2,37,50,2026-10-30,Y,2026-10-29 10:15:00
+GBY-0036,CS 213,CS-2A,demo-quiz-3,quiz,Quiz 3,,20,2026-11-06,N,
+GBY-0036,CS 213,CS-2A,demo-activity-3,activity,Activity 3,39,50,2026-11-13,Y,2026-11-11 17:19:00
+GBY-0036,CS 213,CS-2A,demo-quiz-4,quiz,Quiz 4,19,20,2026-11-20,Y,2026-11-20 10:59:00
+GBY-0036,CS 213,CS-2A,demo-midterm-exam,exam,Midterm Exam,85,100,2026-11-27,Y,2026-11-25 18:46:00
+GBY-0036,GE 105,CS-2A,demo-quiz-1,quiz,Quiz 1,13,20,2026-10-09,Y,2026-10-07 20:42:00
+GBY-0036,GE 105,CS-2A,demo-activity-1,activity,Activity 1,39,50,2026-10-16,Y,2026-10-16 21:47:00
+GBY-0036,GE 105,CS-2A,demo-quiz-2,quiz,Quiz 2,,20,2026-10-23,N,
+GBY-0036,GE 105,CS-2A,demo-activity-2,activity,Activity 2,36,50,2026-10-30,Y,2026-10-29 15:46:00
+GBY-0036,GE 105,CS-2A,demo-quiz-3,quiz,Quiz 3,15,20,2026-11-06,Y,2026-11-05 20:25:00
+GBY-0036,GE 105,CS-2A,demo-activity-3,activity,Activity 3,41,50,2026-11-13,Y,2026-11-11 18:39:00
+GBY-0036,GE 105,CS-2A,demo-quiz-4,quiz,Quiz 4,16,20,2026-11-20,Y,2026-11-18 19:17:00
+GBY-0036,GE 105,CS-2A,demo-midterm-exam,exam,Midterm Exam,76,100,2026-11-27,Y,2026-11-26 09:13:00
+GBY-0036,GE 107,CS-2A,demo-quiz-1,quiz,Quiz 1,18,20,2026-10-09,Y,2026-10-07 16:34:00
+GBY-0036,GE 107,CS-2A,demo-activity-1,activity,Activity 1,32,50,2026-10-16,Y,2026-10-15 13:47:00
+GBY-0036,GE 107,CS-2A,demo-quiz-2,quiz,Quiz 2,16,20,2026-10-23,Y,2026-10-21 15:29:00
+GBY-0036,GE 107,CS-2A,demo-activity-2,activity,Activity 2,41,50,2026-10-30,Y,2026-10-30 13:36:00
+GBY-0036,GE 107,CS-2A,demo-quiz-3,quiz,Quiz 3,16,20,2026-11-06,Y,2026-11-05 10:18:00
+GBY-0036,GE 107,CS-2A,demo-activity-3,activity,Activity 3,41,50,2026-11-13,Y,2026-11-13 17:40:00
+GBY-0036,GE 107,CS-2A,demo-quiz-4,quiz,Quiz 4,14,20,2026-11-20,Y,2026-11-19 19:06:00
+GBY-0036,GE 107,CS-2A,demo-midterm-exam,exam,Midterm Exam,79,100,2026-11-27,Y,2026-11-26 08:42:00
+GBY-0037,CS 211,CS-2A,demo-quiz-1,quiz,Quiz 1,17,20,2026-10-09,Y,2026-10-08 13:22:00
+GBY-0037,CS 211,CS-2A,demo-activity-1,activity,Activity 1,43,50,2026-10-16,Y,2026-10-14 08:15:00
+GBY-0037,CS 211,CS-2A,demo-quiz-2,quiz,Quiz 2,19,20,2026-10-23,Y,2026-10-21 08:50:00
+GBY-0037,CS 211,CS-2A,demo-activity-2,activity,Activity 2,49,50,2026-10-30,Y,2026-10-29 17:47:00
+GBY-0037,CS 211,CS-2A,demo-quiz-3,quiz,Quiz 3,17,20,2026-11-06,Y,2026-11-05 11:56:00
+GBY-0037,CS 211,CS-2A,demo-activity-3,activity,Activity 3,,50,2026-11-13,N,
+GBY-0037,CS 211,CS-2A,demo-quiz-4,quiz,Quiz 4,,20,2026-11-20,N,
+GBY-0037,CS 211,CS-2A,demo-midterm-exam,exam,Midterm Exam,,100,2026-11-27,N,
+GBY-0037,CS 212,CS-2A,demo-quiz-1,quiz,Quiz 1,20,20,2026-10-09,Y,2026-10-08 22:51:00
+GBY-0037,CS 212,CS-2A,demo-activity-1,activity,Activity 1,47,50,2026-10-16,Y,2026-10-14 14:26:00
+GBY-0037,CS 212,CS-2A,demo-quiz-2,quiz,Quiz 2,18,20,2026-10-23,Y,2026-10-21 10:18:00
+GBY-0037,CS 212,CS-2A,demo-activity-2,activity,Activity 2,48,50,2026-10-30,Y,2026-10-29 21:25:00
+GBY-0037,CS 212,CS-2A,demo-quiz-3,quiz,Quiz 3,,20,2026-11-06,N,
+GBY-0037,CS 212,CS-2A,demo-activity-3,activity,Activity 3,,50,2026-11-13,N,
+GBY-0037,CS 212,CS-2A,demo-quiz-4,quiz,Quiz 4,,20,2026-11-20,N,
+GBY-0037,CS 212,CS-2A,demo-midterm-exam,exam,Midterm Exam,,100,2026-11-27,N,
+GBY-0037,CS 213,CS-2A,demo-quiz-1,quiz,Quiz 1,20,20,2026-10-09,Y,2026-10-09 17:33:00
+GBY-0037,CS 213,CS-2A,demo-activity-1,activity,Activity 1,44,50,2026-10-16,Y,2026-10-14 14:31:00
+GBY-0037,CS 213,CS-2A,demo-quiz-2,quiz,Quiz 2,16,20,2026-10-23,Y,2026-10-21 14:35:00
+GBY-0037,CS 213,CS-2A,demo-activity-2,activity,Activity 2,39,50,2026-10-30,Y,2026-10-28 09:45:00
+GBY-0037,CS 213,CS-2A,demo-quiz-3,quiz,Quiz 3,16,20,2026-11-06,Y,2026-11-05 14:06:00
+GBY-0037,CS 213,CS-2A,demo-activity-3,activity,Activity 3,,50,2026-11-13,N,
+GBY-0037,CS 213,CS-2A,demo-quiz-4,quiz,Quiz 4,,20,2026-11-20,N,
+GBY-0037,CS 213,CS-2A,demo-midterm-exam,exam,Midterm Exam,,100,2026-11-27,N,
+GBY-0037,GE 105,CS-2A,demo-quiz-1,quiz,Quiz 1,19,20,2026-10-09,Y,2026-10-07 19:17:00
+GBY-0037,GE 105,CS-2A,demo-activity-1,activity,Activity 1,48,50,2026-10-16,Y,2026-10-15 13:43:00
+GBY-0037,GE 105,CS-2A,demo-quiz-2,quiz,Quiz 2,19,20,2026-10-23,Y,2026-10-21 15:26:00
+GBY-0037,GE 105,CS-2A,demo-activity-2,activity,Activity 2,44,50,2026-10-30,Y,2026-10-28 19:40:00
+GBY-0037,GE 105,CS-2A,demo-quiz-3,quiz,Quiz 3,20,20,2026-11-06,Y,2026-11-06 10:11:00
+GBY-0037,GE 105,CS-2A,demo-activity-3,activity,Activity 3,,50,2026-11-13,N,
+GBY-0037,GE 105,CS-2A,demo-quiz-4,quiz,Quiz 4,,20,2026-11-20,N,
+GBY-0037,GE 105,CS-2A,demo-midterm-exam,exam,Midterm Exam,,100,2026-11-27,N,
+GBY-0037,GE 107,CS-2A,demo-quiz-1,quiz,Quiz 1,17,20,2026-10-09,Y,2026-10-07 14:34:00
+GBY-0037,GE 107,CS-2A,demo-activity-1,activity,Activity 1,49,50,2026-10-16,Y,2026-10-15 12:22:00
+GBY-0037,GE 107,CS-2A,demo-quiz-2,quiz,Quiz 2,19,20,2026-10-23,Y,2026-10-23 10:59:00
+GBY-0037,GE 107,CS-2A,demo-activity-2,activity,Activity 2,45,50,2026-10-30,Y,2026-10-30 13:43:00
+GBY-0037,GE 107,CS-2A,demo-quiz-3,quiz,Quiz 3,18,20,2026-11-06,Y,2026-11-04 14:49:00
+GBY-0037,GE 107,CS-2A,demo-activity-3,activity,Activity 3,,50,2026-11-13,N,
+GBY-0037,GE 107,CS-2A,demo-quiz-4,quiz,Quiz 4,,20,2026-11-20,N,
+GBY-0037,GE 107,CS-2A,demo-midterm-exam,exam,Midterm Exam,,100,2026-11-27,N,
+GBY-0038,CS 211,CS-2A,demo-quiz-1,quiz,Quiz 1,18,20,2026-10-09,Y,2026-10-08 13:37:00
+GBY-0038,CS 211,CS-2A,demo-activity-1,activity,Activity 1,,50,2026-10-16,N,
+GBY-0038,CS 211,CS-2A,demo-quiz-2,quiz,Quiz 2,17,20,2026-10-23,Y,2026-10-21 11:09:00
+GBY-0038,CS 211,CS-2A,demo-activity-2,activity,Activity 2,40,50,2026-10-30,Y,2026-10-29 22:34:00
+GBY-0038,CS 211,CS-2A,demo-quiz-3,quiz,Quiz 3,15,20,2026-11-06,Y,2026-11-04 10:40:00
+GBY-0038,CS 211,CS-2A,demo-activity-3,activity,Activity 3,39,50,2026-11-13,Y,2026-11-11 20:54:00
+GBY-0038,CS 211,CS-2A,demo-quiz-4,quiz,Quiz 4,,20,2026-11-20,N,
+GBY-0038,CS 211,CS-2A,demo-midterm-exam,exam,Midterm Exam,53,100,2026-11-27,Y,2026-11-25 22:20:00
+GBY-0038,CS 212,CS-2A,demo-quiz-1,quiz,Quiz 1,16,20,2026-10-09,Y,2026-10-09 16:38:00
+GBY-0038,CS 212,CS-2A,demo-activity-1,activity,Activity 1,37,50,2026-10-16,Y,2026-10-15 14:16:00
+GBY-0038,CS 212,CS-2A,demo-quiz-2,quiz,Quiz 2,17,20,2026-10-23,Y,2026-10-22 22:51:00
+GBY-0038,CS 212,CS-2A,demo-activity-2,activity,Activity 2,32,50,2026-10-30,Y,2026-10-29 10:40:00
+GBY-0038,CS 212,CS-2A,demo-quiz-3,quiz,Quiz 3,12,20,2026-11-06,Y,2026-11-04 08:10:00
+GBY-0038,CS 212,CS-2A,demo-activity-3,activity,Activity 3,,50,2026-11-13,N,
+GBY-0038,CS 212,CS-2A,demo-quiz-4,quiz,Quiz 4,11,20,2026-11-20,Y,2026-11-18 13:11:00
+GBY-0038,CS 212,CS-2A,demo-midterm-exam,exam,Midterm Exam,65,100,2026-11-27,Y,2026-11-26 16:24:00
+GBY-0038,CS 213,CS-2A,demo-quiz-1,quiz,Quiz 1,18,20,2026-10-09,Y,2026-10-08 13:11:00
+GBY-0038,CS 213,CS-2A,demo-activity-1,activity,Activity 1,41,50,2026-10-16,Y,2026-10-16 13:49:00
+GBY-0038,CS 213,CS-2A,demo-quiz-2,quiz,Quiz 2,14,20,2026-10-23,Y,2026-10-23 09:05:00
+GBY-0038,CS 213,CS-2A,demo-activity-2,activity,Activity 2,38,50,2026-10-30,Y,2026-10-29 14:47:00
+GBY-0038,CS 213,CS-2A,demo-quiz-3,quiz,Quiz 3,,20,2026-11-06,N,
+GBY-0038,CS 213,CS-2A,demo-activity-3,activity,Activity 3,43,50,2026-11-13,Y,2026-11-12 10:35:00
+GBY-0038,CS 213,CS-2A,demo-quiz-4,quiz,Quiz 4,15,20,2026-11-20,Y,2026-11-18 14:28:00
+GBY-0038,CS 213,CS-2A,demo-midterm-exam,exam,Midterm Exam,71,100,2026-11-27,Y,2026-11-26 18:28:00
+GBY-0038,GE 105,CS-2A,demo-quiz-1,quiz,Quiz 1,16,20,2026-10-09,Y,2026-10-09 12:38:00
+GBY-0038,GE 105,CS-2A,demo-activity-1,activity,Activity 1,,50,2026-10-16,N,
+GBY-0038,GE 105,CS-2A,demo-quiz-2,quiz,Quiz 2,14,20,2026-10-23,Y,2026-10-22 09:42:00
+GBY-0038,GE 105,CS-2A,demo-activity-2,activity,Activity 2,34,50,2026-10-30,Y,2026-10-28 19:09:00
+GBY-0038,GE 105,CS-2A,demo-quiz-3,quiz,Quiz 3,14,20,2026-11-06,Y,2026-11-04 19:09:00
+GBY-0038,GE 105,CS-2A,demo-activity-3,activity,Activity 3,25,50,2026-11-13,Y,2026-11-12 22:19:00
+GBY-0038,GE 105,CS-2A,demo-quiz-4,quiz,Quiz 4,11,20,2026-11-20,Y,2026-11-19 10:21:00
+GBY-0038,GE 105,CS-2A,demo-midterm-exam,exam,Midterm Exam,70,100,2026-11-27,Y,2026-11-26 10:02:00
+GBY-0039,CS 211,CS-2A,demo-quiz-1,quiz,Quiz 1,19,20,2026-10-09,Y,2026-10-09 19:31:00
+GBY-0039,CS 211,CS-2A,demo-activity-1,activity,Activity 1,,50,2026-10-16,N,
+GBY-0039,CS 211,CS-2A,demo-quiz-2,quiz,Quiz 2,20,20,2026-10-23,Y,2026-10-23 17:15:00
+GBY-0039,CS 211,CS-2A,demo-activity-2,activity,Activity 2,46,50,2026-10-30,Y,2026-10-30 12:46:00
+GBY-0039,CS 211,CS-2A,demo-quiz-3,quiz,Quiz 3,19,20,2026-11-06,Y,2026-11-04 11:22:00
+GBY-0039,CS 211,CS-2A,demo-activity-3,activity,Activity 3,49,50,2026-11-13,Y,2026-11-12 21:55:00
+GBY-0039,CS 211,CS-2A,demo-quiz-4,quiz,Quiz 4,15,20,2026-11-20,Y,2026-11-18 21:49:00
+GBY-0039,CS 211,CS-2A,demo-midterm-exam,exam,Midterm Exam,85,100,2026-11-27,Y,2026-11-26 22:34:00
+GBY-0039,CS 212,CS-2A,demo-quiz-1,quiz,Quiz 1,18,20,2026-10-09,Y,2026-10-08 22:01:00
+GBY-0039,CS 212,CS-2A,demo-activity-1,activity,Activity 1,48,50,2026-10-16,Y,2026-10-16 18:22:00
+GBY-0039,CS 212,CS-2A,demo-quiz-2,quiz,Quiz 2,19,20,2026-10-23,Y,2026-10-21 10:13:00
+GBY-0039,CS 212,CS-2A,demo-activity-2,activity,Activity 2,43,50,2026-10-30,Y,2026-10-28 16:37:00
+GBY-0039,CS 212,CS-2A,demo-quiz-3,quiz,Quiz 3,16,20,2026-11-06,Y,2026-11-05 19:36:00
+GBY-0039,CS 212,CS-2A,demo-activity-3,activity,Activity 3,43,50,2026-11-13,Y,2026-11-12 10:17:00
+GBY-0039,CS 212,CS-2A,demo-quiz-4,quiz,Quiz 4,16,20,2026-11-20,Y,2026-11-20 15:36:00
+GBY-0039,CS 212,CS-2A,demo-midterm-exam,exam,Midterm Exam,86,100,2026-11-27,Y,2026-11-27 21:01:00
+GBY-0039,CS 213,CS-2A,demo-quiz-1,quiz,Quiz 1,18,20,2026-10-09,Y,2026-10-08 21:35:00
+GBY-0039,CS 213,CS-2A,demo-activity-1,activity,Activity 1,38,50,2026-10-16,Y,2026-10-15 19:56:00
+GBY-0039,CS 213,CS-2A,demo-quiz-2,quiz,Quiz 2,20,20,2026-10-23,Y,2026-10-23 11:46:00
+GBY-0039,CS 213,CS-2A,demo-activity-2,activity,Activity 2,50,50,2026-10-30,Y,2026-10-28 14:49:00
+GBY-0039,CS 213,CS-2A,demo-quiz-3,quiz,Quiz 3,18,20,2026-11-06,Y,2026-11-05 15:16:00
+GBY-0039,CS 213,CS-2A,demo-activity-3,activity,Activity 3,45,50,2026-11-13,Y,2026-11-11 21:02:00
+GBY-0039,CS 213,CS-2A,demo-quiz-4,quiz,Quiz 4,20,20,2026-11-20,Y,2026-11-18 21:11:00
+GBY-0039,CS 213,CS-2A,demo-midterm-exam,exam,Midterm Exam,91,100,2026-11-27,Y,2026-11-26 12:42:00
+GBY-0039,GE 105,CS-2A,demo-quiz-1,quiz,Quiz 1,16,20,2026-10-09,Y,2026-10-07 13:39:00
+GBY-0039,GE 105,CS-2A,demo-activity-1,activity,Activity 1,38,50,2026-10-16,Y,2026-10-16 15:25:00
+GBY-0039,GE 105,CS-2A,demo-quiz-2,quiz,Quiz 2,17,20,2026-10-23,Y,2026-10-21 13:53:00
+GBY-0039,GE 105,CS-2A,demo-activity-2,activity,Activity 2,50,50,2026-10-30,Y,2026-10-29 10:52:00
+GBY-0039,GE 105,CS-2A,demo-quiz-3,quiz,Quiz 3,18,20,2026-11-06,Y,2026-11-04 15:53:00
+GBY-0039,GE 105,CS-2A,demo-activity-3,activity,Activity 3,50,50,2026-11-13,Y,2026-11-12 19:08:00
+GBY-0039,GE 105,CS-2A,demo-quiz-4,quiz,Quiz 4,17,20,2026-11-20,Y,2026-11-18 11:38:00
+GBY-0039,GE 105,CS-2A,demo-midterm-exam,exam,Midterm Exam,85,100,2026-11-27,Y,2026-11-25 14:59:00
+GBY-0040,CS 211,CS-2A,demo-quiz-1,quiz,Quiz 1,20,20,2026-10-09,Y,2026-10-07 21:57:00
+GBY-0040,CS 211,CS-2A,demo-activity-1,activity,Activity 1,42,50,2026-10-16,Y,2026-10-15 16:41:00
+GBY-0040,CS 211,CS-2A,demo-quiz-2,quiz,Quiz 2,,20,2026-10-23,N,
+GBY-0040,CS 211,CS-2A,demo-activity-2,activity,Activity 2,45,50,2026-10-30,Y,2026-10-29 21:37:00
+GBY-0040,CS 211,CS-2A,demo-quiz-3,quiz,Quiz 3,19,20,2026-11-06,Y,2026-11-04 21:26:00
+GBY-0040,CS 211,CS-2A,demo-activity-3,activity,Activity 3,50,50,2026-11-13,Y,2026-11-11 20:10:00
+GBY-0040,CS 211,CS-2A,demo-quiz-4,quiz,Quiz 4,20,20,2026-11-20,Y,2026-11-20 11:38:00
+GBY-0040,CS 211,CS-2A,demo-midterm-exam,exam,Midterm Exam,100,100,2026-11-27,Y,2026-11-26 15:19:00
+GBY-0040,CS 212,CS-2A,demo-quiz-1,quiz,Quiz 1,18,20,2026-10-09,Y,2026-10-09 13:13:00
+GBY-0040,CS 212,CS-2A,demo-activity-1,activity,Activity 1,46,50,2026-10-16,Y,2026-10-15 12:21:00
+GBY-0040,CS 212,CS-2A,demo-quiz-2,quiz,Quiz 2,16,20,2026-10-23,Y,2026-10-23 20:29:00
+GBY-0040,CS 212,CS-2A,demo-activity-2,activity,Activity 2,50,50,2026-10-30,Y,2026-10-28 17:39:00
+GBY-0040,CS 212,CS-2A,demo-quiz-3,quiz,Quiz 3,16,20,2026-11-06,Y,2026-11-04 16:40:00
+GBY-0040,CS 212,CS-2A,demo-activity-3,activity,Activity 3,40,50,2026-11-13,Y,2026-11-13 10:48:00
+GBY-0040,CS 212,CS-2A,demo-quiz-4,quiz,Quiz 4,17,20,2026-11-20,Y,2026-11-20 17:43:00
+GBY-0040,CS 212,CS-2A,demo-midterm-exam,exam,Midterm Exam,84,100,2026-11-27,Y,2026-11-27 08:24:00
+GBY-0040,CS 213,CS-2A,demo-quiz-1,quiz,Quiz 1,19,20,2026-10-09,Y,2026-10-07 12:06:00
+GBY-0040,CS 213,CS-2A,demo-activity-1,activity,Activity 1,45,50,2026-10-16,Y,2026-10-15 20:31:00
+GBY-0040,CS 213,CS-2A,demo-quiz-2,quiz,Quiz 2,19,20,2026-10-23,Y,2026-10-21 10:48:00
+GBY-0040,CS 213,CS-2A,demo-activity-2,activity,Activity 2,45,50,2026-10-30,Y,2026-10-29 18:55:00
+GBY-0040,CS 213,CS-2A,demo-quiz-3,quiz,Quiz 3,19,20,2026-11-06,Y,2026-11-06 11:00:00
+GBY-0040,CS 213,CS-2A,demo-activity-3,activity,Activity 3,50,50,2026-11-13,Y,2026-11-12 10:40:00
+GBY-0040,CS 213,CS-2A,demo-quiz-4,quiz,Quiz 4,20,20,2026-11-20,Y,2026-11-19 19:43:00
+GBY-0040,CS 213,CS-2A,demo-midterm-exam,exam,Midterm Exam,93,100,2026-11-27,Y,2026-11-27 10:42:00
+GBY-0040,GE 105,CS-2A,demo-quiz-1,quiz,Quiz 1,19,20,2026-10-09,Y,2026-10-09 16:09:00
+GBY-0040,GE 105,CS-2A,demo-activity-1,activity,Activity 1,41,50,2026-10-16,Y,2026-10-14 18:36:00
+GBY-0040,GE 105,CS-2A,demo-quiz-2,quiz,Quiz 2,17,20,2026-10-23,Y,2026-10-21 20:04:00
+GBY-0040,GE 105,CS-2A,demo-activity-2,activity,Activity 2,38,50,2026-10-30,Y,2026-10-30 22:35:00
+GBY-0040,GE 105,CS-2A,demo-quiz-3,quiz,Quiz 3,16,20,2026-11-06,Y,2026-11-05 13:37:00
+GBY-0040,GE 105,CS-2A,demo-activity-3,activity,Activity 3,49,50,2026-11-13,Y,2026-11-11 14:29:00
+GBY-0040,GE 105,CS-2A,demo-quiz-4,quiz,Quiz 4,17,20,2026-11-20,Y,2026-11-20 15:20:00
+GBY-0040,GE 105,CS-2A,demo-midterm-exam,exam,Midterm Exam,93,100,2026-11-27,Y,2026-11-25 09:01:00
+GBY-0040,GE 107,CS-2A,demo-quiz-1,quiz,Quiz 1,16,20,2026-10-09,Y,2026-10-07 18:56:00
+GBY-0040,GE 107,CS-2A,demo-activity-1,activity,Activity 1,45,50,2026-10-16,Y,2026-10-14 10:17:00
+GBY-0040,GE 107,CS-2A,demo-quiz-2,quiz,Quiz 2,18,20,2026-10-23,Y,2026-10-22 10:40:00
+GBY-0040,GE 107,CS-2A,demo-activity-2,activity,Activity 2,,50,2026-10-30,N,
+GBY-0040,GE 107,CS-2A,demo-quiz-3,quiz,Quiz 3,18,20,2026-11-06,Y,2026-11-04 17:02:00
+GBY-0040,GE 107,CS-2A,demo-activity-3,activity,Activity 3,,50,2026-11-13,N,
+GBY-0040,GE 107,CS-2A,demo-quiz-4,quiz,Quiz 4,16,20,2026-11-20,Y,2026-11-18 09:28:00
+GBY-0040,GE 107,CS-2A,demo-midterm-exam,exam,Midterm Exam,88,100,2026-11-27,Y,2026-11-26 18:47:00
+GBY-0041,CS 211,CS-2A,demo-quiz-1,quiz,Quiz 1,17,20,2026-10-09,Y,2026-10-09 13:30:00
+GBY-0041,CS 211,CS-2A,demo-activity-1,activity,Activity 1,39,50,2026-10-16,Y,2026-10-15 08:04:00
+GBY-0041,CS 211,CS-2A,demo-quiz-2,quiz,Quiz 2,17,20,2026-10-23,Y,2026-10-23 13:34:00
+GBY-0041,CS 211,CS-2A,demo-activity-2,activity,Activity 2,44,50,2026-10-30,Y,2026-10-29 13:58:00
+GBY-0041,CS 211,CS-2A,demo-quiz-3,quiz,Quiz 3,19,20,2026-11-06,Y,2026-11-05 08:44:00
+GBY-0041,CS 211,CS-2A,demo-activity-3,activity,Activity 3,41,50,2026-11-13,Y,2026-11-11 20:29:00
+GBY-0041,CS 211,CS-2A,demo-quiz-4,quiz,Quiz 4,19,20,2026-11-20,Y,2026-11-19 21:01:00
+GBY-0041,CS 211,CS-2A,demo-midterm-exam,exam,Midterm Exam,81,100,2026-11-27,Y,2026-11-26 14:02:00
+GBY-0041,CS 212,CS-2A,demo-quiz-1,quiz,Quiz 1,20,20,2026-10-09,Y,2026-10-07 13:14:00
+GBY-0041,CS 212,CS-2A,demo-activity-1,activity,Activity 1,,50,2026-10-16,N,
+GBY-0041,CS 212,CS-2A,demo-quiz-2,quiz,Quiz 2,17,20,2026-10-23,Y,2026-10-23 15:28:00
+GBY-0041,CS 212,CS-2A,demo-activity-2,activity,Activity 2,39,50,2026-10-30,Y,2026-10-30 14:25:00
+GBY-0041,CS 212,CS-2A,demo-quiz-3,quiz,Quiz 3,17,20,2026-11-06,Y,2026-11-06 21:53:00
+GBY-0041,CS 212,CS-2A,demo-activity-3,activity,Activity 3,50,50,2026-11-13,Y,2026-11-11 16:26:00
+GBY-0041,CS 212,CS-2A,demo-quiz-4,quiz,Quiz 4,17,20,2026-11-20,Y,2026-11-18 17:29:00
+GBY-0041,CS 212,CS-2A,demo-midterm-exam,exam,Midterm Exam,83,100,2026-11-27,Y,2026-11-27 13:09:00
+GBY-0041,CS 213,CS-2A,demo-quiz-1,quiz,Quiz 1,19,20,2026-10-09,Y,2026-10-09 21:04:00
+GBY-0041,CS 213,CS-2A,demo-activity-1,activity,Activity 1,48,50,2026-10-16,Y,2026-10-16 12:13:00
+GBY-0041,CS 213,CS-2A,demo-quiz-2,quiz,Quiz 2,18,20,2026-10-23,Y,2026-10-21 22:51:00
+GBY-0041,CS 213,CS-2A,demo-activity-2,activity,Activity 2,43,50,2026-10-30,Y,2026-10-30 13:24:00
+GBY-0041,CS 213,CS-2A,demo-quiz-3,quiz,Quiz 3,19,20,2026-11-06,Y,2026-11-05 21:20:00
+GBY-0041,CS 213,CS-2A,demo-activity-3,activity,Activity 3,42,50,2026-11-13,Y,2026-11-11 11:13:00
+GBY-0041,CS 213,CS-2A,demo-quiz-4,quiz,Quiz 4,20,20,2026-11-20,Y,2026-11-19 19:09:00
+GBY-0041,CS 213,CS-2A,demo-midterm-exam,exam,Midterm Exam,94,100,2026-11-27,Y,2026-11-26 21:56:00
+GBY-0041,GE 105,CS-2A,demo-quiz-1,quiz,Quiz 1,16,20,2026-10-09,Y,2026-10-08 10:29:00
+GBY-0041,GE 105,CS-2A,demo-activity-1,activity,Activity 1,45,50,2026-10-16,Y,2026-10-16 12:57:00
+GBY-0041,GE 105,CS-2A,demo-quiz-2,quiz,Quiz 2,19,20,2026-10-23,Y,2026-10-23 16:35:00
+GBY-0041,GE 105,CS-2A,demo-activity-2,activity,Activity 2,47,50,2026-10-30,Y,2026-10-28 14:56:00
+GBY-0041,GE 105,CS-2A,demo-quiz-3,quiz,Quiz 3,20,20,2026-11-06,Y,2026-11-05 10:05:00
+GBY-0041,GE 105,CS-2A,demo-activity-3,activity,Activity 3,49,50,2026-11-13,Y,2026-11-13 20:49:00
+GBY-0041,GE 105,CS-2A,demo-quiz-4,quiz,Quiz 4,19,20,2026-11-20,Y,2026-11-18 11:50:00
+GBY-0041,GE 105,CS-2A,demo-midterm-exam,exam,Midterm Exam,99,100,2026-11-27,Y,2026-11-25 17:14:00
+GBY-0041,GE 107,CS-2A,demo-quiz-1,quiz,Quiz 1,17,20,2026-10-09,Y,2026-10-07 12:50:00
+GBY-0041,GE 107,CS-2A,demo-activity-1,activity,Activity 1,39,50,2026-10-16,Y,2026-10-15 16:25:00
+GBY-0041,GE 107,CS-2A,demo-quiz-2,quiz,Quiz 2,18,20,2026-10-23,Y,2026-10-23 14:36:00
+GBY-0041,GE 107,CS-2A,demo-activity-2,activity,Activity 2,44,50,2026-10-30,Y,2026-10-29 17:44:00
+GBY-0041,GE 107,CS-2A,demo-quiz-3,quiz,Quiz 3,18,20,2026-11-06,Y,2026-11-05 17:20:00
+GBY-0041,GE 107,CS-2A,demo-activity-3,activity,Activity 3,38,50,2026-11-13,Y,2026-11-12 19:28:00
+GBY-0041,GE 107,CS-2A,demo-quiz-4,quiz,Quiz 4,17,20,2026-11-20,Y,2026-11-19 14:22:00
+GBY-0041,GE 107,CS-2A,demo-midterm-exam,exam,Midterm Exam,80,100,2026-11-27,Y,2026-11-27 09:51:00
+GBY-0042,CS 211,CS-2A,demo-quiz-1,quiz,Quiz 1,15,20,2026-10-09,Y,2026-10-08 09:37:00
+GBY-0042,CS 211,CS-2A,demo-activity-1,activity,Activity 1,46,50,2026-10-16,Y,2026-10-15 12:37:00
+GBY-0042,CS 211,CS-2A,demo-quiz-2,quiz,Quiz 2,19,20,2026-10-23,Y,2026-10-23 21:51:00
+GBY-0042,CS 211,CS-2A,demo-activity-2,activity,Activity 2,42,50,2026-10-30,Y,2026-10-28 12:18:00
+GBY-0042,CS 211,CS-2A,demo-quiz-3,quiz,Quiz 3,17,20,2026-11-06,Y,2026-11-06 14:00:00
+GBY-0042,CS 211,CS-2A,demo-activity-3,activity,Activity 3,48,50,2026-11-13,Y,2026-11-11 12:38:00
+GBY-0042,CS 211,CS-2A,demo-quiz-4,quiz,Quiz 4,18,20,2026-11-20,Y,2026-11-20 19:58:00
+GBY-0042,CS 211,CS-2A,demo-midterm-exam,exam,Midterm Exam,85,100,2026-11-27,Y,2026-11-25 11:48:00
+GBY-0042,CS 212,CS-2A,demo-quiz-1,quiz,Quiz 1,16,20,2026-10-09,Y,2026-10-08 08:54:00
+GBY-0042,CS 212,CS-2A,demo-activity-1,activity,Activity 1,41,50,2026-10-16,Y,2026-10-14 10:49:00
+GBY-0042,CS 212,CS-2A,demo-quiz-2,quiz,Quiz 2,18,20,2026-10-23,Y,2026-10-22 13:23:00
+GBY-0042,CS 212,CS-2A,demo-activity-2,activity,Activity 2,36,50,2026-10-30,Y,2026-10-28 12:22:00
+GBY-0042,CS 212,CS-2A,demo-quiz-3,quiz,Quiz 3,16,20,2026-11-06,Y,2026-11-05 16:59:00
+GBY-0042,CS 212,CS-2A,demo-activity-3,activity,Activity 3,40,50,2026-11-13,Y,2026-11-13 15:37:00
+GBY-0042,CS 212,CS-2A,demo-quiz-4,quiz,Quiz 4,16,20,2026-11-20,Y,2026-11-19 13:43:00
+GBY-0042,CS 212,CS-2A,demo-midterm-exam,exam,Midterm Exam,73,100,2026-11-27,Y,2026-11-26 12:38:00
+GBY-0042,CS 213,CS-2A,demo-quiz-1,quiz,Quiz 1,16,20,2026-10-09,Y,2026-10-08 22:45:00
+GBY-0042,CS 213,CS-2A,demo-activity-1,activity,Activity 1,37,50,2026-10-16,Y,2026-10-14 12:47:00
+GBY-0042,CS 213,CS-2A,demo-quiz-2,quiz,Quiz 2,15,20,2026-10-23,Y,2026-10-22 17:46:00
+GBY-0042,CS 213,CS-2A,demo-activity-2,activity,Activity 2,43,50,2026-10-30,Y,2026-10-30 08:59:00
+GBY-0042,CS 213,CS-2A,demo-quiz-3,quiz,Quiz 3,16,20,2026-11-06,Y,2026-11-04 11:54:00
+GBY-0042,CS 213,CS-2A,demo-activity-3,activity,Activity 3,42,50,2026-11-13,Y,2026-11-12 21:10:00
+GBY-0042,CS 213,CS-2A,demo-quiz-4,quiz,Quiz 4,14,20,2026-11-20,Y,2026-11-19 14:34:00
+GBY-0042,CS 213,CS-2A,demo-midterm-exam,exam,Midterm Exam,80,100,2026-11-27,Y,2026-11-26 19:17:00
+GBY-0042,GE 105,CS-2A,demo-quiz-1,quiz,Quiz 1,16,20,2026-10-09,Y,2026-10-07 13:28:00
+GBY-0042,GE 105,CS-2A,demo-activity-1,activity,Activity 1,49,50,2026-10-16,Y,2026-10-16 12:10:00
+GBY-0042,GE 105,CS-2A,demo-quiz-2,quiz,Quiz 2,15,20,2026-10-23,Y,2026-10-21 11:12:00
+GBY-0042,GE 105,CS-2A,demo-activity-2,activity,Activity 2,41,50,2026-10-30,Y,2026-10-28 12:23:00
+GBY-0042,GE 105,CS-2A,demo-quiz-3,quiz,Quiz 3,16,20,2026-11-06,Y,2026-11-04 14:21:00
+GBY-0042,GE 105,CS-2A,demo-activity-3,activity,Activity 3,41,50,2026-11-13,Y,2026-11-13 08:56:00
+GBY-0042,GE 105,CS-2A,demo-quiz-4,quiz,Quiz 4,16,20,2026-11-20,Y,2026-11-19 10:28:00
+GBY-0042,GE 105,CS-2A,demo-midterm-exam,exam,Midterm Exam,82,100,2026-11-27,Y,2026-11-26 13:51:00
+GBY-0042,GE 107,CS-2A,demo-quiz-1,quiz,Quiz 1,14,20,2026-10-09,Y,2026-10-07 12:23:00
+GBY-0042,GE 107,CS-2A,demo-activity-1,activity,Activity 1,40,50,2026-10-16,Y,2026-10-16 21:32:00
+GBY-0042,GE 107,CS-2A,demo-quiz-2,quiz,Quiz 2,15,20,2026-10-23,Y,2026-10-21 14:45:00
+GBY-0042,GE 107,CS-2A,demo-activity-2,activity,Activity 2,37,50,2026-10-30,Y,2026-10-28 16:09:00
+GBY-0042,GE 107,CS-2A,demo-quiz-3,quiz,Quiz 3,15,20,2026-11-06,Y,2026-11-05 16:25:00
+GBY-0042,GE 107,CS-2A,demo-activity-3,activity,Activity 3,40,50,2026-11-13,Y,2026-11-13 14:27:00
+GBY-0042,GE 107,CS-2A,demo-quiz-4,quiz,Quiz 4,17,20,2026-11-20,Y,2026-11-18 09:09:00
+GBY-0042,GE 107,CS-2A,demo-midterm-exam,exam,Midterm Exam,88,100,2026-11-27,Y,2026-11-27 11:21:00
+GBY-0043,CS 211,CS-2A,demo-quiz-1,quiz,Quiz 1,15,20,2026-10-09,Y,2026-10-09 08:37:00
+GBY-0043,CS 211,CS-2A,demo-activity-1,activity,Activity 1,38,50,2026-10-16,Y,2026-10-16 08:55:00
+GBY-0043,CS 211,CS-2A,demo-quiz-2,quiz,Quiz 2,15,20,2026-10-23,Y,2026-10-22 13:46:00
+GBY-0043,CS 211,CS-2A,demo-activity-2,activity,Activity 2,35,50,2026-10-30,Y,2026-10-29 17:12:00
+GBY-0043,CS 211,CS-2A,demo-quiz-3,quiz,Quiz 3,13,20,2026-11-06,Y,2026-11-05 12:25:00
+GBY-0043,CS 211,CS-2A,demo-activity-3,activity,Activity 3,28,50,2026-11-13,Y,2026-11-12 15:22:00
+GBY-0043,CS 211,CS-2A,demo-quiz-4,quiz,Quiz 4,11,20,2026-11-20,Y,2026-11-20 20:07:00
+GBY-0043,CS 211,CS-2A,demo-midterm-exam,exam,Midterm Exam,63,100,2026-11-27,Y,2026-11-26 22:57:00
+GBY-0043,CS 212,CS-2A,demo-quiz-1,quiz,Quiz 1,,20,2026-10-09,N,
+GBY-0043,CS 212,CS-2A,demo-activity-1,activity,Activity 1,,50,2026-10-16,N,
+GBY-0043,CS 212,CS-2A,demo-quiz-2,quiz,Quiz 2,,20,2026-10-23,N,
+GBY-0043,CS 212,CS-2A,demo-activity-2,activity,Activity 2,32,50,2026-10-30,Y,2026-10-29 13:11:00
+GBY-0043,CS 212,CS-2A,demo-quiz-3,quiz,Quiz 3,,20,2026-11-06,N,
+GBY-0043,CS 212,CS-2A,demo-activity-3,activity,Activity 3,29,50,2026-11-13,Y,2026-11-11 19:38:00
+GBY-0043,CS 212,CS-2A,demo-quiz-4,quiz,Quiz 4,14,20,2026-11-20,Y,2026-11-19 19:01:00
+GBY-0043,CS 212,CS-2A,demo-midterm-exam,exam,Midterm Exam,66,100,2026-11-27,Y,2026-11-27 10:58:00
+GBY-0043,CS 213,CS-2A,demo-quiz-1,quiz,Quiz 1,20,20,2026-10-09,Y,2026-10-07 09:16:00
+GBY-0043,CS 213,CS-2A,demo-activity-1,activity,Activity 1,46,50,2026-10-16,Y,2026-10-16 08:38:00
+GBY-0043,CS 213,CS-2A,demo-quiz-2,quiz,Quiz 2,16,20,2026-10-23,Y,2026-10-22 19:49:00
+GBY-0043,CS 213,CS-2A,demo-activity-2,activity,Activity 2,37,50,2026-10-30,Y,2026-10-30 14:48:00
+GBY-0043,CS 213,CS-2A,demo-quiz-3,quiz,Quiz 3,,20,2026-11-06,N,
+GBY-0043,CS 213,CS-2A,demo-activity-3,activity,Activity 3,33,50,2026-11-13,Y,2026-11-12 10:17:00
+GBY-0043,CS 213,CS-2A,demo-quiz-4,quiz,Quiz 4,13,20,2026-11-20,Y,2026-11-19 18:18:00
+GBY-0043,CS 213,CS-2A,demo-midterm-exam,exam,Midterm Exam,54,100,2026-11-27,Y,2026-11-26 12:38:00
+GBY-0043,GE 105,CS-2A,demo-quiz-1,quiz,Quiz 1,16,20,2026-10-09,Y,2026-10-08 21:59:00
+GBY-0043,GE 105,CS-2A,demo-activity-1,activity,Activity 1,35,50,2026-10-16,Y,2026-10-15 16:53:00
+GBY-0043,GE 105,CS-2A,demo-quiz-2,quiz,Quiz 2,,20,2026-10-23,N,
+GBY-0043,GE 105,CS-2A,demo-activity-2,activity,Activity 2,,50,2026-10-30,N,
+GBY-0043,GE 105,CS-2A,demo-quiz-3,quiz,Quiz 3,,20,2026-11-06,N,
+GBY-0043,GE 105,CS-2A,demo-activity-3,activity,Activity 3,,50,2026-11-13,N,
+GBY-0043,GE 105,CS-2A,demo-quiz-4,quiz,Quiz 4,,20,2026-11-20,N,
+GBY-0043,GE 105,CS-2A,demo-midterm-exam,exam,Midterm Exam,45,100,2026-11-27,Y,2026-11-27 09:22:00
+GBY-0044,CS 211,CS-2A,demo-quiz-1,quiz,Quiz 1,14,20,2026-10-09,Y,2026-10-08 09:21:00
+GBY-0044,CS 211,CS-2A,demo-activity-1,activity,Activity 1,34,50,2026-10-16,Y,2026-10-16 08:53:00
+GBY-0044,CS 211,CS-2A,demo-quiz-2,quiz,Quiz 2,16,20,2026-10-23,Y,2026-10-23 15:45:00
+GBY-0044,CS 211,CS-2A,demo-activity-2,activity,Activity 2,40,50,2026-10-30,Y,2026-10-28 19:23:00
+GBY-0044,CS 211,CS-2A,demo-quiz-3,quiz,Quiz 3,17,20,2026-11-06,Y,2026-11-06 22:09:00
+GBY-0044,CS 211,CS-2A,demo-activity-3,activity,Activity 3,37,50,2026-11-13,Y,2026-11-11 09:24:00
+GBY-0044,CS 211,CS-2A,demo-quiz-4,quiz,Quiz 4,16,20,2026-11-20,Y,2026-11-20 18:55:00
+GBY-0044,CS 211,CS-2A,demo-midterm-exam,exam,Midterm Exam,74,100,2026-11-27,Y,2026-11-27 19:23:00
+GBY-0044,CS 212,CS-2A,demo-quiz-1,quiz,Quiz 1,17,20,2026-10-09,Y,2026-10-07 20:03:00
+GBY-0044,CS 212,CS-2A,demo-activity-1,activity,Activity 1,41,50,2026-10-16,Y,2026-10-16 13:58:00
+GBY-0044,CS 212,CS-2A,demo-quiz-2,quiz,Quiz 2,16,20,2026-10-23,Y,2026-10-22 08:00:00
+GBY-0044,CS 212,CS-2A,demo-activity-2,activity,Activity 2,38,50,2026-10-30,Y,2026-10-28 09:38:00
+GBY-0044,CS 212,CS-2A,demo-quiz-3,quiz,Quiz 3,17,20,2026-11-06,Y,2026-11-05 20:08:00
+GBY-0044,CS 212,CS-2A,demo-activity-3,activity,Activity 3,39,50,2026-11-13,Y,2026-11-12 09:35:00
+GBY-0044,CS 212,CS-2A,demo-quiz-4,quiz,Quiz 4,15,20,2026-11-20,Y,2026-11-19 10:00:00
+GBY-0044,CS 212,CS-2A,demo-midterm-exam,exam,Midterm Exam,88,100,2026-11-27,Y,2026-11-25 12:30:00
+GBY-0044,CS 213,CS-2A,demo-quiz-1,quiz,Quiz 1,14,20,2026-10-09,Y,2026-10-09 11:29:00
+GBY-0044,CS 213,CS-2A,demo-activity-1,activity,Activity 1,38,50,2026-10-16,Y,2026-10-15 12:16:00
+GBY-0044,CS 213,CS-2A,demo-quiz-2,quiz,Quiz 2,15,20,2026-10-23,Y,2026-10-22 12:29:00
+GBY-0044,CS 213,CS-2A,demo-activity-2,activity,Activity 2,40,50,2026-10-30,Y,2026-10-30 22:45:00
+GBY-0044,CS 213,CS-2A,demo-quiz-3,quiz,Quiz 3,16,20,2026-11-06,Y,2026-11-06 14:05:00
+GBY-0044,CS 213,CS-2A,demo-activity-3,activity,Activity 3,38,50,2026-11-13,Y,2026-11-12 16:21:00
+GBY-0044,CS 213,CS-2A,demo-quiz-4,quiz,Quiz 4,14,20,2026-11-20,Y,2026-11-19 17:33:00
+GBY-0044,CS 213,CS-2A,demo-midterm-exam,exam,Midterm Exam,72,100,2026-11-27,Y,2026-11-25 20:03:00
+GBY-0044,GE 105,CS-2A,demo-quiz-1,quiz,Quiz 1,14,20,2026-10-09,Y,2026-10-08 08:10:00
+GBY-0044,GE 105,CS-2A,demo-activity-1,activity,Activity 1,44,50,2026-10-16,Y,2026-10-16 08:54:00
+GBY-0044,GE 105,CS-2A,demo-quiz-2,quiz,Quiz 2,15,20,2026-10-23,Y,2026-10-23 18:03:00
+GBY-0044,GE 105,CS-2A,demo-activity-2,activity,Activity 2,41,50,2026-10-30,Y,2026-10-28 19:19:00
+GBY-0044,GE 105,CS-2A,demo-quiz-3,quiz,Quiz 3,16,20,2026-11-06,Y,2026-11-06 21:14:00
+GBY-0044,GE 105,CS-2A,demo-activity-3,activity,Activity 3,33,50,2026-11-13,Y,2026-11-13 18:08:00
+GBY-0044,GE 105,CS-2A,demo-quiz-4,quiz,Quiz 4,,20,2026-11-20,N,
+GBY-0044,GE 105,CS-2A,demo-midterm-exam,exam,Midterm Exam,71,100,2026-11-27,Y,2026-11-27 16:26:00
+GBY-0044,GE 107,CS-2A,demo-quiz-1,quiz,Quiz 1,16,20,2026-10-09,Y,2026-10-08 15:50:00
+GBY-0044,GE 107,CS-2A,demo-activity-1,activity,Activity 1,42,50,2026-10-16,Y,2026-10-16 21:17:00
+GBY-0044,GE 107,CS-2A,demo-quiz-2,quiz,Quiz 2,16,20,2026-10-23,Y,2026-10-22 21:50:00
+GBY-0044,GE 107,CS-2A,demo-activity-2,activity,Activity 2,47,50,2026-10-30,Y,2026-10-30 09:41:00
+GBY-0044,GE 107,CS-2A,demo-quiz-3,quiz,Quiz 3,19,20,2026-11-06,Y,2026-11-04 18:36:00
+GBY-0044,GE 107,CS-2A,demo-activity-3,activity,Activity 3,39,50,2026-11-13,Y,2026-11-13 19:05:00
+GBY-0044,GE 107,CS-2A,demo-quiz-4,quiz,Quiz 4,15,20,2026-11-20,Y,2026-11-20 10:41:00
+GBY-0044,GE 107,CS-2A,demo-midterm-exam,exam,Midterm Exam,77,100,2026-11-27,Y,2026-11-26 18:46:00
+GBY-0045,CS 211,CS-2A,demo-quiz-1,quiz,Quiz 1,17,20,2026-10-09,Y,2026-10-09 10:08:00
+GBY-0045,CS 211,CS-2A,demo-activity-1,activity,Activity 1,47,50,2026-10-16,Y,2026-10-15 10:07:00
+GBY-0045,CS 211,CS-2A,demo-quiz-2,quiz,Quiz 2,18,20,2026-10-23,Y,2026-10-21 16:04:00
+GBY-0045,CS 211,CS-2A,demo-activity-2,activity,Activity 2,43,50,2026-10-30,Y,2026-10-30 15:50:00
+GBY-0045,CS 211,CS-2A,demo-quiz-3,quiz,Quiz 3,16,20,2026-11-06,Y,2026-11-04 12:48:00
+GBY-0045,CS 211,CS-2A,demo-activity-3,activity,Activity 3,46,50,2026-11-13,Y,2026-11-12 14:09:00
+GBY-0045,CS 211,CS-2A,demo-quiz-4,quiz,Quiz 4,19,20,2026-11-20,Y,2026-11-18 16:39:00
+GBY-0045,CS 211,CS-2A,demo-midterm-exam,exam,Midterm Exam,89,100,2026-11-27,Y,2026-11-27 18:06:00
+GBY-0045,CS 212,CS-2A,demo-quiz-1,quiz,Quiz 1,17,20,2026-10-09,Y,2026-10-08 16:30:00
+GBY-0045,CS 212,CS-2A,demo-activity-1,activity,Activity 1,42,50,2026-10-16,Y,2026-10-14 22:44:00
+GBY-0045,CS 212,CS-2A,demo-quiz-2,quiz,Quiz 2,19,20,2026-10-23,Y,2026-10-21 08:45:00
+GBY-0045,CS 212,CS-2A,demo-activity-2,activity,Activity 2,46,50,2026-10-30,Y,2026-10-28 22:00:00
+GBY-0045,CS 212,CS-2A,demo-quiz-3,quiz,Quiz 3,17,20,2026-11-06,Y,2026-11-06 22:04:00
+GBY-0045,CS 212,CS-2A,demo-activity-3,activity,Activity 3,44,50,2026-11-13,Y,2026-11-11 20:56:00
+GBY-0045,CS 212,CS-2A,demo-quiz-4,quiz,Quiz 4,20,20,2026-11-20,Y,2026-11-20 12:46:00
+GBY-0045,CS 212,CS-2A,demo-midterm-exam,exam,Midterm Exam,91,100,2026-11-27,Y,2026-11-25 14:38:00
+GBY-0045,CS 213,CS-2A,demo-quiz-1,quiz,Quiz 1,20,20,2026-10-09,Y,2026-10-08 12:54:00
+GBY-0045,CS 213,CS-2A,demo-activity-1,activity,Activity 1,50,50,2026-10-16,Y,2026-10-15 14:27:00
+GBY-0045,CS 213,CS-2A,demo-quiz-2,quiz,Quiz 2,18,20,2026-10-23,Y,2026-10-21 10:49:00
+GBY-0045,CS 213,CS-2A,demo-activity-2,activity,Activity 2,50,50,2026-10-30,Y,2026-10-30 12:22:00
+GBY-0045,CS 213,CS-2A,demo-quiz-3,quiz,Quiz 3,19,20,2026-11-06,Y,2026-11-04 16:54:00
+GBY-0045,CS 213,CS-2A,demo-activity-3,activity,Activity 3,50,50,2026-11-13,Y,2026-11-12 10:30:00
+GBY-0045,CS 213,CS-2A,demo-quiz-4,quiz,Quiz 4,19,20,2026-11-20,Y,2026-11-18 09:30:00
+GBY-0045,CS 213,CS-2A,demo-midterm-exam,exam,Midterm Exam,100,100,2026-11-27,Y,2026-11-27 08:18:00
+GBY-0045,GE 105,CS-2A,demo-quiz-1,quiz,Quiz 1,18,20,2026-10-09,Y,2026-10-09 20:44:00
+GBY-0045,GE 105,CS-2A,demo-activity-1,activity,Activity 1,50,50,2026-10-16,Y,2026-10-14 17:24:00
+GBY-0045,GE 105,CS-2A,demo-quiz-2,quiz,Quiz 2,20,20,2026-10-23,Y,2026-10-23 20:20:00
+GBY-0045,GE 105,CS-2A,demo-activity-2,activity,Activity 2,49,50,2026-10-30,Y,2026-10-29 13:59:00
+GBY-0045,GE 105,CS-2A,demo-quiz-3,quiz,Quiz 3,18,20,2026-11-06,Y,2026-11-04 11:20:00
+GBY-0045,GE 105,CS-2A,demo-activity-3,activity,Activity 3,49,50,2026-11-13,Y,2026-11-12 18:01:00
+GBY-0045,GE 105,CS-2A,demo-quiz-4,quiz,Quiz 4,16,20,2026-11-20,Y,2026-11-19 14:40:00
+GBY-0045,GE 105,CS-2A,demo-midterm-exam,exam,Midterm Exam,100,100,2026-11-27,Y,2026-11-27 18:04:00
+GBY-0046,CS 211,CS-2A,demo-quiz-1,quiz,Quiz 1,17,20,2026-10-09,Y,2026-10-07 08:34:00
+GBY-0046,CS 211,CS-2A,demo-activity-1,activity,Activity 1,44,50,2026-10-16,Y,2026-10-15 17:07:00
+GBY-0046,CS 211,CS-2A,demo-quiz-2,quiz,Quiz 2,18,20,2026-10-23,Y,2026-10-21 16:16:00
+GBY-0046,CS 211,CS-2A,demo-activity-2,activity,Activity 2,40,50,2026-10-30,Y,2026-10-29 10:53:00
+GBY-0046,CS 211,CS-2A,demo-quiz-3,quiz,Quiz 3,17,20,2026-11-06,Y,2026-11-06 16:30:00
+GBY-0046,CS 211,CS-2A,demo-activity-3,activity,Activity 3,40,50,2026-11-13,Y,2026-11-11 09:39:00
+GBY-0046,CS 211,CS-2A,demo-quiz-4,quiz,Quiz 4,19,20,2026-11-20,Y,2026-11-18 14:23:00
+GBY-0046,CS 211,CS-2A,demo-midterm-exam,exam,Midterm Exam,71,100,2026-11-27,Y,2026-11-26 18:37:00
+GBY-0046,CS 212,CS-2A,demo-quiz-1,quiz,Quiz 1,16,20,2026-10-09,Y,2026-10-07 09:37:00
+GBY-0046,CS 212,CS-2A,demo-activity-1,activity,Activity 1,40,50,2026-10-16,Y,2026-10-15 13:09:00
+GBY-0046,CS 212,CS-2A,demo-quiz-2,quiz,Quiz 2,15,20,2026-10-23,Y,2026-10-22 14:09:00
+GBY-0046,CS 212,CS-2A,demo-activity-2,activity,Activity 2,43,50,2026-10-30,Y,2026-10-28 08:11:00
+GBY-0046,CS 212,CS-2A,demo-quiz-3,quiz,Quiz 3,18,20,2026-11-06,Y,2026-11-04 20:21:00
+GBY-0046,CS 212,CS-2A,demo-activity-3,activity,Activity 3,38,50,2026-11-13,Y,2026-11-13 09:57:00
+GBY-0046,CS 212,CS-2A,demo-quiz-4,quiz,Quiz 4,16,20,2026-11-20,Y,2026-11-19 08:04:00
+GBY-0046,CS 212,CS-2A,demo-midterm-exam,exam,Midterm Exam,90,100,2026-11-27,Y,2026-11-27 08:52:00
+GBY-0046,CS 213,CS-2A,demo-quiz-1,quiz,Quiz 1,17,20,2026-10-09,Y,2026-10-07 11:32:00
+GBY-0046,CS 213,CS-2A,demo-activity-1,activity,Activity 1,41,50,2026-10-16,Y,2026-10-14 17:42:00
+GBY-0046,CS 213,CS-2A,demo-quiz-2,quiz,Quiz 2,14,20,2026-10-23,Y,2026-10-22 11:44:00
+GBY-0046,CS 213,CS-2A,demo-activity-2,activity,Activity 2,39,50,2026-10-30,Y,2026-10-28 10:41:00
+GBY-0046,CS 213,CS-2A,demo-quiz-3,quiz,Quiz 3,14,20,2026-11-06,Y,2026-11-04 09:16:00
+GBY-0046,CS 213,CS-2A,demo-activity-3,activity,Activity 3,39,50,2026-11-13,Y,2026-11-12 20:57:00
+GBY-0046,CS 213,CS-2A,demo-quiz-4,quiz,Quiz 4,16,20,2026-11-20,Y,2026-11-19 11:31:00
+GBY-0046,CS 213,CS-2A,demo-midterm-exam,exam,Midterm Exam,65,100,2026-11-27,Y,2026-11-25 14:36:00
+GBY-0046,GE 105,CS-2A,demo-quiz-1,quiz,Quiz 1,15,20,2026-10-09,Y,2026-10-08 11:10:00
+GBY-0046,GE 105,CS-2A,demo-activity-1,activity,Activity 1,42,50,2026-10-16,Y,2026-10-15 20:32:00
+GBY-0046,GE 105,CS-2A,demo-quiz-2,quiz,Quiz 2,15,20,2026-10-23,Y,2026-10-21 10:55:00
+GBY-0046,GE 105,CS-2A,demo-activity-2,activity,Activity 2,47,50,2026-10-30,Y,2026-10-30 11:26:00
+GBY-0046,GE 105,CS-2A,demo-quiz-3,quiz,Quiz 3,15,20,2026-11-06,Y,2026-11-06 08:25:00
+GBY-0046,GE 105,CS-2A,demo-activity-3,activity,Activity 3,38,50,2026-11-13,Y,2026-11-11 09:10:00
+GBY-0046,GE 105,CS-2A,demo-quiz-4,quiz,Quiz 4,15,20,2026-11-20,Y,2026-11-18 21:18:00
+GBY-0046,GE 105,CS-2A,demo-midterm-exam,exam,Midterm Exam,70,100,2026-11-27,Y,2026-11-25 14:35:00
+GBY-0046,GE 107,CS-2A,demo-quiz-1,quiz,Quiz 1,15,20,2026-10-09,Y,2026-10-09 08:50:00
+GBY-0046,GE 107,CS-2A,demo-activity-1,activity,Activity 1,43,50,2026-10-16,Y,2026-10-15 12:59:00
+GBY-0046,GE 107,CS-2A,demo-quiz-2,quiz,Quiz 2,14,20,2026-10-23,Y,2026-10-23 11:33:00
+GBY-0046,GE 107,CS-2A,demo-activity-2,activity,Activity 2,35,50,2026-10-30,Y,2026-10-29 15:20:00
+GBY-0046,GE 107,CS-2A,demo-quiz-3,quiz,Quiz 3,16,20,2026-11-06,Y,2026-11-06 16:36:00
+GBY-0046,GE 107,CS-2A,demo-activity-3,activity,Activity 3,40,50,2026-11-13,Y,2026-11-13 10:10:00
+GBY-0046,GE 107,CS-2A,demo-quiz-4,quiz,Quiz 4,14,20,2026-11-20,Y,2026-11-20 18:40:00
+GBY-0046,GE 107,CS-2A,demo-midterm-exam,exam,Midterm Exam,79,100,2026-11-27,Y,2026-11-25 12:18:00
+GBY-0047,CS 211,CS-2A,demo-quiz-1,quiz,Quiz 1,16,20,2026-10-09,Y,2026-10-08 08:54:00
+GBY-0047,CS 211,CS-2A,demo-activity-1,activity,Activity 1,40,50,2026-10-16,Y,2026-10-14 13:54:00
+GBY-0047,CS 211,CS-2A,demo-quiz-2,quiz,Quiz 2,16,20,2026-10-23,Y,2026-10-22 17:35:00
+GBY-0047,CS 211,CS-2A,demo-activity-2,activity,Activity 2,42,50,2026-10-30,Y,2026-10-29 12:38:00
+GBY-0047,CS 211,CS-2A,demo-quiz-3,quiz,Quiz 3,13,20,2026-11-06,Y,2026-11-06 11:06:00
+GBY-0047,CS 211,CS-2A,demo-activity-3,activity,Activity 3,40,50,2026-11-13,Y,2026-11-11 14:22:00
+GBY-0047,CS 211,CS-2A,demo-quiz-4,quiz,Quiz 4,,20,2026-11-20,N,
+GBY-0047,CS 211,CS-2A,demo-midterm-exam,exam,Midterm Exam,70,100,2026-11-27,Y,2026-11-27 15:46:00
+GBY-0047,CS 212,CS-2A,demo-quiz-1,quiz,Quiz 1,14,20,2026-10-09,Y,2026-10-08 22:59:00
+GBY-0047,CS 212,CS-2A,demo-activity-1,activity,Activity 1,41,50,2026-10-16,Y,2026-10-15 13:13:00
+GBY-0047,CS 212,CS-2A,demo-quiz-2,quiz,Quiz 2,14,20,2026-10-23,Y,2026-10-22 09:13:00
+GBY-0047,CS 212,CS-2A,demo-activity-2,activity,Activity 2,42,50,2026-10-30,Y,2026-10-29 10:36:00
+GBY-0047,CS 212,CS-2A,demo-quiz-3,quiz,Quiz 3,13,20,2026-11-06,Y,2026-11-05 10:14:00
+GBY-0047,CS 212,CS-2A,demo-activity-3,activity,Activity 3,33,50,2026-11-13,Y,2026-11-11 18:45:00
+GBY-0047,CS 212,CS-2A,demo-quiz-4,quiz,Quiz 4,12,20,2026-11-20,Y,2026-11-19 14:19:00
+GBY-0047,CS 212,CS-2A,demo-midterm-exam,exam,Midterm Exam,72,100,2026-11-27,Y,2026-11-26 18:09:00
+GBY-0047,CS 213,CS-2A,demo-quiz-1,quiz,Quiz 1,13,20,2026-10-09,Y,2026-10-07 14:22:00
+GBY-0047,CS 213,CS-2A,demo-activity-1,activity,Activity 1,36,50,2026-10-16,Y,2026-10-15 22:57:00
+GBY-0047,CS 213,CS-2A,demo-quiz-2,quiz,Quiz 2,16,20,2026-10-23,Y,2026-10-22 10:25:00
+GBY-0047,CS 213,CS-2A,demo-activity-2,activity,Activity 2,35,50,2026-10-30,Y,2026-10-28 10:01:00
+GBY-0047,CS 213,CS-2A,demo-quiz-3,quiz,Quiz 3,14,20,2026-11-06,Y,2026-11-06 18:08:00
+GBY-0047,CS 213,CS-2A,demo-activity-3,activity,Activity 3,41,50,2026-11-13,Y,2026-11-12 22:56:00
+GBY-0047,CS 213,CS-2A,demo-quiz-4,quiz,Quiz 4,16,20,2026-11-20,Y,2026-11-20 22:38:00
+GBY-0047,CS 213,CS-2A,demo-midterm-exam,exam,Midterm Exam,92,100,2026-11-27,Y,2026-11-26 17:38:00
+GBY-0047,GE 105,CS-2A,demo-quiz-1,quiz,Quiz 1,,20,2026-10-09,N,
+GBY-0047,GE 105,CS-2A,demo-activity-1,activity,Activity 1,38,50,2026-10-16,Y,2026-10-14 09:11:00
+GBY-0047,GE 105,CS-2A,demo-quiz-2,quiz,Quiz 2,15,20,2026-10-23,Y,2026-10-23 18:05:00
+GBY-0047,GE 105,CS-2A,demo-activity-2,activity,Activity 2,34,50,2026-10-30,Y,2026-10-30 10:09:00
+GBY-0047,GE 105,CS-2A,demo-quiz-3,quiz,Quiz 3,16,20,2026-11-06,Y,2026-11-06 08:27:00
+GBY-0047,GE 105,CS-2A,demo-activity-3,activity,Activity 3,39,50,2026-11-13,Y,2026-11-13 15:19:00
+GBY-0047,GE 105,CS-2A,demo-quiz-4,quiz,Quiz 4,16,20,2026-11-20,Y,2026-11-20 21:46:00
+GBY-0047,GE 105,CS-2A,demo-midterm-exam,exam,Midterm Exam,73,100,2026-11-27,Y,2026-11-27 19:51:00
+GBY-0048,CS 211,CS-2A,demo-quiz-1,quiz,Quiz 1,18,20,2026-10-09,Y,2026-10-09 13:05:00
+GBY-0048,CS 211,CS-2A,demo-activity-1,activity,Activity 1,43,50,2026-10-16,Y,2026-10-15 17:18:00
+GBY-0048,CS 211,CS-2A,demo-quiz-2,quiz,Quiz 2,16,20,2026-10-23,Y,2026-10-21 08:49:00
+GBY-0048,CS 211,CS-2A,demo-activity-2,activity,Activity 2,40,50,2026-10-30,Y,2026-10-30 15:02:00
+GBY-0048,CS 211,CS-2A,demo-quiz-3,quiz,Quiz 3,16,20,2026-11-06,Y,2026-11-05 13:29:00
+GBY-0048,CS 211,CS-2A,demo-activity-3,activity,Activity 3,41,50,2026-11-13,Y,2026-11-11 16:47:00
+GBY-0048,CS 211,CS-2A,demo-quiz-4,quiz,Quiz 4,16,20,2026-11-20,Y,2026-11-19 10:05:00
+GBY-0048,CS 211,CS-2A,demo-midterm-exam,exam,Midterm Exam,79,100,2026-11-27,Y,2026-11-25 20:35:00
+GBY-0048,CS 212,CS-2A,demo-quiz-1,quiz,Quiz 1,17,20,2026-10-09,Y,2026-10-09 16:52:00
+GBY-0048,CS 212,CS-2A,demo-activity-1,activity,Activity 1,41,50,2026-10-16,Y,2026-10-15 12:30:00
+GBY-0048,CS 212,CS-2A,demo-quiz-2,quiz,Quiz 2,14,20,2026-10-23,Y,2026-10-22 11:25:00
+GBY-0048,CS 212,CS-2A,demo-activity-2,activity,Activity 2,36,50,2026-10-30,Y,2026-10-29 11:07:00
+GBY-0048,CS 212,CS-2A,demo-quiz-3,quiz,Quiz 3,16,20,2026-11-06,Y,2026-11-06 15:16:00
+GBY-0048,CS 212,CS-2A,demo-activity-3,activity,Activity 3,43,50,2026-11-13,Y,2026-11-11 13:30:00
+GBY-0048,CS 212,CS-2A,demo-quiz-4,quiz,Quiz 4,16,20,2026-11-20,Y,2026-11-20 13:05:00
+GBY-0048,CS 212,CS-2A,demo-midterm-exam,exam,Midterm Exam,88,100,2026-11-27,Y,2026-11-27 12:02:00
+GBY-0048,CS 213,CS-2A,demo-quiz-1,quiz,Quiz 1,18,20,2026-10-09,Y,2026-10-09 11:50:00
+GBY-0048,CS 213,CS-2A,demo-activity-1,activity,Activity 1,42,50,2026-10-16,Y,2026-10-14 17:19:00
+GBY-0048,CS 213,CS-2A,demo-quiz-2,quiz,Quiz 2,19,20,2026-10-23,Y,2026-10-21 15:00:00
+GBY-0048,CS 213,CS-2A,demo-activity-2,activity,Activity 2,36,50,2026-10-30,Y,2026-10-30 22:34:00
+GBY-0048,CS 213,CS-2A,demo-quiz-3,quiz,Quiz 3,15,20,2026-11-06,Y,2026-11-04 21:26:00
+GBY-0048,CS 213,CS-2A,demo-activity-3,activity,Activity 3,40,50,2026-11-13,Y,2026-11-13 20:59:00
+GBY-0048,CS 213,CS-2A,demo-quiz-4,quiz,Quiz 4,15,20,2026-11-20,Y,2026-11-18 08:36:00
+GBY-0048,CS 213,CS-2A,demo-midterm-exam,exam,Midterm Exam,84,100,2026-11-27,Y,2026-11-27 20:33:00
+GBY-0048,GE 105,CS-2A,demo-quiz-1,quiz,Quiz 1,14,20,2026-10-09,Y,2026-10-08 19:38:00
+GBY-0048,GE 105,CS-2A,demo-activity-1,activity,Activity 1,40,50,2026-10-16,Y,2026-10-14 20:54:00
+GBY-0048,GE 105,CS-2A,demo-quiz-2,quiz,Quiz 2,16,20,2026-10-23,Y,2026-10-21 14:50:00
+GBY-0048,GE 105,CS-2A,demo-activity-2,activity,Activity 2,39,50,2026-10-30,Y,2026-10-30 12:47:00
+GBY-0048,GE 105,CS-2A,demo-quiz-3,quiz,Quiz 3,15,20,2026-11-06,Y,2026-11-05 21:07:00
+GBY-0048,GE 105,CS-2A,demo-activity-3,activity,Activity 3,41,50,2026-11-13,Y,2026-11-13 12:27:00
+GBY-0048,GE 105,CS-2A,demo-quiz-4,quiz,Quiz 4,,20,2026-11-20,N,
+GBY-0048,GE 105,CS-2A,demo-midterm-exam,exam,Midterm Exam,73,100,2026-11-27,Y,2026-11-25 12:58:00
+GBY-0048,GE 107,CS-2A,demo-quiz-1,quiz,Quiz 1,16,20,2026-10-09,Y,2026-10-07 13:27:00
+GBY-0048,GE 107,CS-2A,demo-activity-1,activity,Activity 1,47,50,2026-10-16,Y,2026-10-15 19:03:00
+GBY-0048,GE 107,CS-2A,demo-quiz-2,quiz,Quiz 2,18,20,2026-10-23,Y,2026-10-21 21:48:00
+GBY-0048,GE 107,CS-2A,demo-activity-2,activity,Activity 2,40,50,2026-10-30,Y,2026-10-28 13:32:00
+GBY-0048,GE 107,CS-2A,demo-quiz-3,quiz,Quiz 3,14,20,2026-11-06,Y,2026-11-04 15:00:00
+GBY-0048,GE 107,CS-2A,demo-activity-3,activity,Activity 3,40,50,2026-11-13,Y,2026-11-12 14:12:00
+GBY-0048,GE 107,CS-2A,demo-quiz-4,quiz,Quiz 4,16,20,2026-11-20,Y,2026-11-18 19:18:00
+GBY-0048,GE 107,CS-2A,demo-midterm-exam,exam,Midterm Exam,94,100,2026-11-27,Y,2026-11-25 13:20:00
+GBY-0049,CS 211,CS-2A,demo-quiz-1,quiz,Quiz 1,20,20,2026-10-09,Y,2026-10-08 21:47:00
+GBY-0049,CS 211,CS-2A,demo-activity-1,activity,Activity 1,41,50,2026-10-16,Y,2026-10-16 09:21:00
+GBY-0049,CS 211,CS-2A,demo-quiz-2,quiz,Quiz 2,19,20,2026-10-23,Y,2026-10-21 14:29:00
+GBY-0049,CS 211,CS-2A,demo-activity-2,activity,Activity 2,49,50,2026-10-30,Y,2026-10-28 13:49:00
+GBY-0049,CS 211,CS-2A,demo-quiz-3,quiz,Quiz 3,19,20,2026-11-06,Y,2026-11-06 18:10:00
+GBY-0049,CS 211,CS-2A,demo-activity-3,activity,Activity 3,,50,2026-11-13,N,
+GBY-0049,CS 211,CS-2A,demo-quiz-4,quiz,Quiz 4,,20,2026-11-20,N,
+GBY-0049,CS 211,CS-2A,demo-midterm-exam,exam,Midterm Exam,,100,2026-11-27,N,
+GBY-0049,CS 212,CS-2A,demo-quiz-1,quiz,Quiz 1,20,20,2026-10-09,Y,2026-10-09 15:18:00
+GBY-0049,CS 212,CS-2A,demo-activity-1,activity,Activity 1,44,50,2026-10-16,Y,2026-10-15 10:10:00
+GBY-0049,CS 212,CS-2A,demo-quiz-2,quiz,Quiz 2,17,20,2026-10-23,Y,2026-10-21 19:31:00
+GBY-0049,CS 212,CS-2A,demo-activity-2,activity,Activity 2,39,50,2026-10-30,Y,2026-10-30 20:15:00
+GBY-0049,CS 212,CS-2A,demo-quiz-3,quiz,Quiz 3,16,20,2026-11-06,Y,2026-11-04 19:03:00
+GBY-0049,CS 212,CS-2A,demo-activity-3,activity,Activity 3,,50,2026-11-13,N,
+GBY-0049,CS 212,CS-2A,demo-quiz-4,quiz,Quiz 4,,20,2026-11-20,N,
+GBY-0049,CS 212,CS-2A,demo-midterm-exam,exam,Midterm Exam,,100,2026-11-27,N,
+GBY-0049,CS 213,CS-2A,demo-quiz-1,quiz,Quiz 1,18,20,2026-10-09,Y,2026-10-07 19:15:00
+GBY-0049,CS 213,CS-2A,demo-activity-1,activity,Activity 1,36,50,2026-10-16,Y,2026-10-14 12:42:00
+GBY-0049,CS 213,CS-2A,demo-quiz-2,quiz,Quiz 2,20,20,2026-10-23,Y,2026-10-22 11:22:00
+GBY-0049,CS 213,CS-2A,demo-activity-2,activity,Activity 2,43,50,2026-10-30,Y,2026-10-29 22:00:00
+GBY-0049,CS 213,CS-2A,demo-quiz-3,quiz,Quiz 3,17,20,2026-11-06,Y,2026-11-05 20:31:00
+GBY-0049,CS 213,CS-2A,demo-activity-3,activity,Activity 3,,50,2026-11-13,N,
+GBY-0049,CS 213,CS-2A,demo-quiz-4,quiz,Quiz 4,,20,2026-11-20,N,
+GBY-0049,CS 213,CS-2A,demo-midterm-exam,exam,Midterm Exam,,100,2026-11-27,N,
+GBY-0049,GE 105,CS-2A,demo-quiz-1,quiz,Quiz 1,,20,2026-10-09,N,
+GBY-0049,GE 105,CS-2A,demo-activity-1,activity,Activity 1,40,50,2026-10-16,Y,2026-10-15 08:20:00
+GBY-0049,GE 105,CS-2A,demo-quiz-2,quiz,Quiz 2,14,20,2026-10-23,Y,2026-10-21 17:48:00
+GBY-0049,GE 105,CS-2A,demo-activity-2,activity,Activity 2,38,50,2026-10-30,Y,2026-10-28 22:41:00
+GBY-0049,GE 105,CS-2A,demo-quiz-3,quiz,Quiz 3,17,20,2026-11-06,Y,2026-11-06 14:41:00
+GBY-0049,GE 105,CS-2A,demo-activity-3,activity,Activity 3,,50,2026-11-13,N,
+GBY-0049,GE 105,CS-2A,demo-quiz-4,quiz,Quiz 4,,20,2026-11-20,N,
+GBY-0049,GE 105,CS-2A,demo-midterm-exam,exam,Midterm Exam,,100,2026-11-27,N,
+GBY-0050,CS 211,CS-2A,demo-quiz-1,quiz,Quiz 1,14,20,2026-10-09,Y,2026-10-07 13:30:00
+GBY-0050,CS 211,CS-2A,demo-activity-1,activity,Activity 1,44,50,2026-10-16,Y,2026-10-16 09:03:00
+GBY-0050,CS 211,CS-2A,demo-quiz-2,quiz,Quiz 2,18,20,2026-10-23,Y,2026-10-22 10:21:00
+GBY-0050,CS 211,CS-2A,demo-activity-2,activity,Activity 2,41,50,2026-10-30,Y,2026-10-28 12:48:00
+GBY-0050,CS 211,CS-2A,demo-quiz-3,quiz,Quiz 3,,20,2026-11-06,N,
+GBY-0050,CS 211,CS-2A,demo-activity-3,activity,Activity 3,30,50,2026-11-13,Y,2026-11-11 12:02:00
+GBY-0050,CS 211,CS-2A,demo-quiz-4,quiz,Quiz 4,,20,2026-11-20,N,
+GBY-0050,CS 211,CS-2A,demo-midterm-exam,exam,Midterm Exam,51,100,2026-11-27,Y,2026-11-26 13:44:00
+GBY-0050,CS 212,CS-2A,demo-quiz-1,quiz,Quiz 1,17,20,2026-10-09,Y,2026-10-09 18:18:00
+GBY-0050,CS 212,CS-2A,demo-activity-1,activity,Activity 1,49,50,2026-10-16,Y,2026-10-16 12:25:00
+GBY-0050,CS 212,CS-2A,demo-quiz-2,quiz,Quiz 2,17,20,2026-10-23,Y,2026-10-21 12:44:00
+GBY-0050,CS 212,CS-2A,demo-activity-2,activity,Activity 2,37,50,2026-10-30,Y,2026-10-30 13:44:00
+GBY-0050,CS 212,CS-2A,demo-quiz-3,quiz,Quiz 3,,20,2026-11-06,N,
+GBY-0050,CS 212,CS-2A,demo-activity-3,activity,Activity 3,,50,2026-11-13,N,
+GBY-0050,CS 212,CS-2A,demo-quiz-4,quiz,Quiz 4,12,20,2026-11-20,Y,2026-11-20 13:01:00
+GBY-0050,CS 212,CS-2A,demo-midterm-exam,exam,Midterm Exam,46,100,2026-11-27,Y,2026-11-27 09:41:00
+GBY-0050,CS 213,CS-2A,demo-quiz-1,quiz,Quiz 1,17,20,2026-10-09,Y,2026-10-09 20:33:00
+GBY-0050,CS 213,CS-2A,demo-activity-1,activity,Activity 1,34,50,2026-10-16,Y,2026-10-16 10:30:00
+GBY-0050,CS 213,CS-2A,demo-quiz-2,quiz,Quiz 2,14,20,2026-10-23,Y,2026-10-23 15:35:00
+GBY-0050,CS 213,CS-2A,demo-activity-2,activity,Activity 2,40,50,2026-10-30,Y,2026-10-29 20:39:00
+GBY-0050,CS 213,CS-2A,demo-quiz-3,quiz,Quiz 3,12,20,2026-11-06,Y,2026-11-05 09:10:00
+GBY-0050,CS 213,CS-2A,demo-activity-3,activity,Activity 3,34,50,2026-11-13,Y,2026-11-12 14:53:00
+GBY-0050,CS 213,CS-2A,demo-quiz-4,quiz,Quiz 4,12,20,2026-11-20,Y,2026-11-20 18:42:00
+GBY-0050,CS 213,CS-2A,demo-midterm-exam,exam,Midterm Exam,64,100,2026-11-27,Y,2026-11-25 17:13:00
+GBY-0050,GE 105,CS-2A,demo-quiz-1,quiz,Quiz 1,15,20,2026-10-09,Y,2026-10-07 22:55:00
+GBY-0050,GE 105,CS-2A,demo-activity-1,activity,Activity 1,42,50,2026-10-16,Y,2026-10-15 16:11:00
+GBY-0050,GE 105,CS-2A,demo-quiz-2,quiz,Quiz 2,17,20,2026-10-23,Y,2026-10-22 13:15:00
+GBY-0050,GE 105,CS-2A,demo-activity-2,activity,Activity 2,27,50,2026-10-30,Y,2026-10-28 17:06:00
+GBY-0050,GE 105,CS-2A,demo-quiz-3,quiz,Quiz 3,9,20,2026-11-06,Y,2026-11-06 21:33:00
+GBY-0050,GE 105,CS-2A,demo-activity-3,activity,Activity 3,24,50,2026-11-13,Y,2026-11-11 17:19:00
+GBY-0050,GE 105,CS-2A,demo-quiz-4,quiz,Quiz 4,8,20,2026-11-20,Y,2026-11-19 10:10:00
+GBY-0050,GE 105,CS-2A,demo-midterm-exam,exam,Midterm Exam,49,100,2026-11-27,Y,2026-11-25 13:11:00
+GBY-0051,CS 211,CS-2A,demo-quiz-1,quiz,Quiz 1,15,20,2026-10-09,Y,2026-10-09 09:49:00
+GBY-0051,CS 211,CS-2A,demo-activity-1,activity,Activity 1,50,50,2026-10-16,Y,2026-10-16 10:43:00
+GBY-0051,CS 211,CS-2A,demo-quiz-2,quiz,Quiz 2,16,20,2026-10-23,Y,2026-10-21 20:25:00
+GBY-0051,CS 211,CS-2A,demo-activity-2,activity,Activity 2,41,50,2026-10-30,Y,2026-10-29 11:49:00
+GBY-0051,CS 211,CS-2A,demo-quiz-3,quiz,Quiz 3,18,20,2026-11-06,Y,2026-11-04 15:33:00
+GBY-0051,CS 211,CS-2A,demo-activity-3,activity,Activity 3,35,50,2026-11-13,Y,2026-11-11 20:42:00
+GBY-0051,CS 211,CS-2A,demo-quiz-4,quiz,Quiz 4,16,20,2026-11-20,Y,2026-11-20 19:12:00
+GBY-0051,CS 211,CS-2A,demo-midterm-exam,exam,Midterm Exam,89,100,2026-11-27,Y,2026-11-27 22:17:00
+GBY-0051,CS 212,CS-2A,demo-quiz-1,quiz,Quiz 1,16,20,2026-10-09,Y,2026-10-07 19:30:00
+GBY-0051,CS 212,CS-2A,demo-activity-1,activity,Activity 1,39,50,2026-10-16,Y,2026-10-15 11:56:00
+GBY-0051,CS 212,CS-2A,demo-quiz-2,quiz,Quiz 2,17,20,2026-10-23,Y,2026-10-22 21:14:00
+GBY-0051,CS 212,CS-2A,demo-activity-2,activity,Activity 2,46,50,2026-10-30,Y,2026-10-29 21:46:00
+GBY-0051,CS 212,CS-2A,demo-quiz-3,quiz,Quiz 3,16,20,2026-11-06,Y,2026-11-04 21:03:00
+GBY-0051,CS 212,CS-2A,demo-activity-3,activity,Activity 3,40,50,2026-11-13,Y,2026-11-12 08:32:00
+GBY-0051,CS 212,CS-2A,demo-quiz-4,quiz,Quiz 4,19,20,2026-11-20,Y,2026-11-20 11:15:00
+GBY-0051,CS 212,CS-2A,demo-midterm-exam,exam,Midterm Exam,95,100,2026-11-27,Y,2026-11-25 14:14:00
+GBY-0051,CS 213,CS-2A,demo-quiz-1,quiz,Quiz 1,18,20,2026-10-09,Y,2026-10-08 13:55:00
+GBY-0051,CS 213,CS-2A,demo-activity-1,activity,Activity 1,44,50,2026-10-16,Y,2026-10-14 17:14:00
+GBY-0051,CS 213,CS-2A,demo-quiz-2,quiz,Quiz 2,15,20,2026-10-23,Y,2026-10-21 15:38:00
+GBY-0051,CS 213,CS-2A,demo-activity-2,activity,Activity 2,49,50,2026-10-30,Y,2026-10-30 14:01:00
+GBY-0051,CS 213,CS-2A,demo-quiz-3,quiz,Quiz 3,15,20,2026-11-06,Y,2026-11-05 19:23:00
+GBY-0051,CS 213,CS-2A,demo-activity-3,activity,Activity 3,,50,2026-11-13,N,
+GBY-0051,CS 213,CS-2A,demo-quiz-4,quiz,Quiz 4,20,20,2026-11-20,Y,2026-11-19 21:10:00
+GBY-0051,CS 213,CS-2A,demo-midterm-exam,exam,Midterm Exam,81,100,2026-11-27,Y,2026-11-27 08:04:00
+GBY-0051,GE 105,CS-2A,demo-quiz-1,quiz,Quiz 1,20,20,2026-10-09,Y,2026-10-07 08:12:00
+GBY-0051,GE 105,CS-2A,demo-activity-1,activity,Activity 1,,50,2026-10-16,N,
+GBY-0051,GE 105,CS-2A,demo-quiz-2,quiz,Quiz 2,18,20,2026-10-23,Y,2026-10-21 12:29:00
+GBY-0051,GE 105,CS-2A,demo-activity-2,activity,Activity 2,45,50,2026-10-30,Y,2026-10-30 10:44:00
+GBY-0051,GE 105,CS-2A,demo-quiz-3,quiz,Quiz 3,18,20,2026-11-06,Y,2026-11-06 20:15:00
+GBY-0051,GE 105,CS-2A,demo-activity-3,activity,Activity 3,43,50,2026-11-13,Y,2026-11-12 10:05:00
+GBY-0051,GE 105,CS-2A,demo-quiz-4,quiz,Quiz 4,16,20,2026-11-20,Y,2026-11-20 19:59:00
+GBY-0051,GE 105,CS-2A,demo-midterm-exam,exam,Midterm Exam,96,100,2026-11-27,Y,2026-11-26 13:31:00
+GBY-0051,GE 107,CS-2A,demo-quiz-1,quiz,Quiz 1,16,20,2026-10-09,Y,2026-10-08 17:04:00
+GBY-0051,GE 107,CS-2A,demo-activity-1,activity,Activity 1,39,50,2026-10-16,Y,2026-10-14 10:58:00
+GBY-0051,GE 107,CS-2A,demo-quiz-2,quiz,Quiz 2,16,20,2026-10-23,Y,2026-10-21 19:10:00
+GBY-0051,GE 107,CS-2A,demo-activity-2,activity,Activity 2,,50,2026-10-30,N,
+GBY-0051,GE 107,CS-2A,demo-quiz-3,quiz,Quiz 3,15,20,2026-11-06,Y,2026-11-04 15:16:00
+GBY-0051,GE 107,CS-2A,demo-activity-3,activity,Activity 3,37,50,2026-11-13,Y,2026-11-11 17:47:00
+GBY-0051,GE 107,CS-2A,demo-quiz-4,quiz,Quiz 4,16,20,2026-11-20,Y,2026-11-18 14:38:00
+GBY-0051,GE 107,CS-2A,demo-midterm-exam,exam,Midterm Exam,80,100,2026-11-27,Y,2026-11-27 10:41:00
+GBY-0052,CS 211,CS-2A,demo-quiz-1,quiz,Quiz 1,17,20,2026-10-09,Y,2026-10-09 08:42:00
+GBY-0052,CS 211,CS-2A,demo-activity-1,activity,Activity 1,42,50,2026-10-16,Y,2026-10-16 21:52:00
+GBY-0052,CS 211,CS-2A,demo-quiz-2,quiz,Quiz 2,19,20,2026-10-23,Y,2026-10-21 08:09:00
+GBY-0052,CS 211,CS-2A,demo-activity-2,activity,Activity 2,35,50,2026-10-30,Y,2026-10-29 09:06:00
+GBY-0052,CS 211,CS-2A,demo-quiz-3,quiz,Quiz 3,,20,2026-11-06,N,
+GBY-0052,CS 211,CS-2A,demo-activity-3,activity,Activity 3,,50,2026-11-13,N,
+GBY-0052,CS 211,CS-2A,demo-quiz-4,quiz,Quiz 4,13,20,2026-11-20,Y,2026-11-18 18:03:00
+GBY-0052,CS 211,CS-2A,demo-midterm-exam,exam,Midterm Exam,67,100,2026-11-27,Y,2026-11-26 12:05:00
+GBY-0052,CS 212,CS-2A,demo-quiz-1,quiz,Quiz 1,17,20,2026-10-09,Y,2026-10-07 18:25:00
+GBY-0052,CS 212,CS-2A,demo-activity-1,activity,Activity 1,40,50,2026-10-16,Y,2026-10-15 17:17:00
+GBY-0052,CS 212,CS-2A,demo-quiz-2,quiz,Quiz 2,15,20,2026-10-23,Y,2026-10-23 20:42:00
+GBY-0052,CS 212,CS-2A,demo-activity-2,activity,Activity 2,,50,2026-10-30,N,
+GBY-0052,CS 212,CS-2A,demo-quiz-3,quiz,Quiz 3,17,20,2026-11-06,Y,2026-11-06 21:37:00
+GBY-0052,CS 212,CS-2A,demo-activity-3,activity,Activity 3,33,50,2026-11-13,Y,2026-11-13 21:26:00
+GBY-0052,CS 212,CS-2A,demo-quiz-4,quiz,Quiz 4,11,20,2026-11-20,Y,2026-11-20 11:12:00
+GBY-0052,CS 212,CS-2A,demo-midterm-exam,exam,Midterm Exam,48,100,2026-11-27,Y,2026-11-26 16:04:00
+GBY-0052,CS 213,CS-2A,demo-quiz-1,quiz,Quiz 1,18,20,2026-10-09,Y,2026-10-08 16:17:00
+GBY-0052,CS 213,CS-2A,demo-activity-1,activity,Activity 1,44,50,2026-10-16,Y,2026-10-16 20:08:00
+GBY-0052,CS 213,CS-2A,demo-quiz-2,quiz,Quiz 2,16,20,2026-10-23,Y,2026-10-21 19:49:00
+GBY-0052,CS 213,CS-2A,demo-activity-2,activity,Activity 2,33,50,2026-10-30,Y,2026-10-29 18:21:00
+GBY-0052,CS 213,CS-2A,demo-quiz-3,quiz,Quiz 3,16,20,2026-11-06,Y,2026-11-04 13:24:00
+GBY-0052,CS 213,CS-2A,demo-activity-3,activity,Activity 3,28,50,2026-11-13,Y,2026-11-13 16:27:00
+GBY-0052,CS 213,CS-2A,demo-quiz-4,quiz,Quiz 4,,20,2026-11-20,N,
+GBY-0052,CS 213,CS-2A,demo-midterm-exam,exam,Midterm Exam,63,100,2026-11-27,Y,2026-11-27 20:13:00
+GBY-0052,GE 105,CS-2A,demo-quiz-1,quiz,Quiz 1,17,20,2026-10-09,Y,2026-10-08 15:21:00
+GBY-0052,GE 105,CS-2A,demo-activity-1,activity,Activity 1,35,50,2026-10-16,Y,2026-10-16 09:09:00
+GBY-0052,GE 105,CS-2A,demo-quiz-2,quiz,Quiz 2,15,20,2026-10-23,Y,2026-10-21 21:41:00
+GBY-0052,GE 105,CS-2A,demo-activity-2,activity,Activity 2,41,50,2026-10-30,Y,2026-10-30 11:59:00
+GBY-0052,GE 105,CS-2A,demo-quiz-3,quiz,Quiz 3,13,20,2026-11-06,Y,2026-11-05 19:34:00
+GBY-0052,GE 105,CS-2A,demo-activity-3,activity,Activity 3,,50,2026-11-13,N,
+GBY-0052,GE 105,CS-2A,demo-quiz-4,quiz,Quiz 4,12,20,2026-11-20,Y,2026-11-19 12:44:00
+GBY-0052,GE 105,CS-2A,demo-midterm-exam,exam,Midterm Exam,61,100,2026-11-27,Y,2026-11-27 15:15:00
+GBY-0052,GE 107,CS-2A,demo-quiz-1,quiz,Quiz 1,16,20,2026-10-09,Y,2026-10-09 17:24:00
+GBY-0052,GE 107,CS-2A,demo-activity-1,activity,Activity 1,36,50,2026-10-16,Y,2026-10-14 19:23:00
+GBY-0052,GE 107,CS-2A,demo-quiz-2,quiz,Quiz 2,17,20,2026-10-23,Y,2026-10-23 13:14:00
+GBY-0052,GE 107,CS-2A,demo-activity-2,activity,Activity 2,37,50,2026-10-30,Y,2026-10-29 15:36:00
+GBY-0052,GE 107,CS-2A,demo-quiz-3,quiz,Quiz 3,13,20,2026-11-06,Y,2026-11-06 22:08:00
+GBY-0052,GE 107,CS-2A,demo-activity-3,activity,Activity 3,,50,2026-11-13,N,
+GBY-0052,GE 107,CS-2A,demo-quiz-4,quiz,Quiz 4,,20,2026-11-20,N,
+GBY-0052,GE 107,CS-2A,demo-midterm-exam,exam,Midterm Exam,61,100,2026-11-27,Y,2026-11-27 08:18:00
+GBY-0053,CS 211,CS-2A,demo-quiz-1,quiz,Quiz 1,19,20,2026-10-09,Y,2026-10-09 17:06:00
+GBY-0053,CS 211,CS-2A,demo-activity-1,activity,Activity 1,,50,2026-10-16,N,
+GBY-0053,CS 211,CS-2A,demo-quiz-2,quiz,Quiz 2,19,20,2026-10-23,Y,2026-10-22 09:00:00
+GBY-0053,CS 211,CS-2A,demo-activity-2,activity,Activity 2,46,50,2026-10-30,Y,2026-10-29 12:08:00
+GBY-0053,CS 211,CS-2A,demo-quiz-3,quiz,Quiz 3,20,20,2026-11-06,Y,2026-11-06 08:25:00
+GBY-0053,CS 211,CS-2A,demo-activity-3,activity,Activity 3,46,50,2026-11-13,Y,2026-11-13 16:56:00
+GBY-0053,CS 211,CS-2A,demo-quiz-4,quiz,Quiz 4,19,20,2026-11-20,Y,2026-11-20 15:51:00
+GBY-0053,CS 211,CS-2A,demo-midterm-exam,exam,Midterm Exam,84,100,2026-11-27,Y,2026-11-26 21:35:00
+GBY-0053,CS 212,CS-2A,demo-quiz-1,quiz,Quiz 1,20,20,2026-10-09,Y,2026-10-07 21:25:00
+GBY-0053,CS 212,CS-2A,demo-activity-1,activity,Activity 1,50,50,2026-10-16,Y,2026-10-15 08:35:00
+GBY-0053,CS 212,CS-2A,demo-quiz-2,quiz,Quiz 2,18,20,2026-10-23,Y,2026-10-23 22:27:00
+GBY-0053,CS 212,CS-2A,demo-activity-2,activity,Activity 2,50,50,2026-10-30,Y,2026-10-30 13:03:00
+GBY-0053,CS 212,CS-2A,demo-quiz-3,quiz,Quiz 3,19,20,2026-11-06,Y,2026-11-06 10:57:00
+GBY-0053,CS 212,CS-2A,demo-activity-3,activity,Activity 3,48,50,2026-11-13,Y,2026-11-12 11:26:00
+GBY-0053,CS 212,CS-2A,demo-quiz-4,quiz,Quiz 4,16,20,2026-11-20,Y,2026-11-18 08:35:00
+GBY-0053,CS 212,CS-2A,demo-midterm-exam,exam,Midterm Exam,96,100,2026-11-27,Y,2026-11-26 12:17:00
+GBY-0053,CS 213,CS-2A,demo-quiz-1,quiz,Quiz 1,20,20,2026-10-09,Y,2026-10-07 10:22:00
+GBY-0053,CS 213,CS-2A,demo-activity-1,activity,Activity 1,45,50,2026-10-16,Y,2026-10-15 20:36:00
+GBY-0053,CS 213,CS-2A,demo-quiz-2,quiz,Quiz 2,19,20,2026-10-23,Y,2026-10-21 10:00:00
+GBY-0053,CS 213,CS-2A,demo-activity-2,activity,Activity 2,50,50,2026-10-30,Y,2026-10-29 19:53:00
+GBY-0053,CS 213,CS-2A,demo-quiz-3,quiz,Quiz 3,18,20,2026-11-06,Y,2026-11-04 21:10:00
+GBY-0053,CS 213,CS-2A,demo-activity-3,activity,Activity 3,44,50,2026-11-13,Y,2026-11-11 17:26:00
+GBY-0053,CS 213,CS-2A,demo-quiz-4,quiz,Quiz 4,19,20,2026-11-20,Y,2026-11-20 19:10:00
+GBY-0053,CS 213,CS-2A,demo-midterm-exam,exam,Midterm Exam,88,100,2026-11-27,Y,2026-11-27 12:17:00
+GBY-0053,GE 105,CS-2A,demo-quiz-1,quiz,Quiz 1,15,20,2026-10-09,Y,2026-10-08 09:18:00
+GBY-0053,GE 105,CS-2A,demo-activity-1,activity,Activity 1,39,50,2026-10-16,Y,2026-10-16 17:44:00
+GBY-0053,GE 105,CS-2A,demo-quiz-2,quiz,Quiz 2,18,20,2026-10-23,Y,2026-10-22 22:48:00
+GBY-0053,GE 105,CS-2A,demo-activity-2,activity,Activity 2,43,50,2026-10-30,Y,2026-10-28 21:09:00
+GBY-0053,GE 105,CS-2A,demo-quiz-3,quiz,Quiz 3,17,20,2026-11-06,Y,2026-11-04 19:39:00
+GBY-0053,GE 105,CS-2A,demo-activity-3,activity,Activity 3,44,50,2026-11-13,Y,2026-11-11 15:06:00
+GBY-0053,GE 105,CS-2A,demo-quiz-4,quiz,Quiz 4,17,20,2026-11-20,Y,2026-11-19 14:11:00
+GBY-0053,GE 105,CS-2A,demo-midterm-exam,exam,Midterm Exam,82,100,2026-11-27,Y,2026-11-27 14:00:00
+GBY-0053,GE 107,CS-2A,demo-quiz-1,quiz,Quiz 1,19,20,2026-10-09,Y,2026-10-08 21:29:00
+GBY-0053,GE 107,CS-2A,demo-activity-1,activity,Activity 1,44,50,2026-10-16,Y,2026-10-15 15:03:00
+GBY-0053,GE 107,CS-2A,demo-quiz-2,quiz,Quiz 2,16,20,2026-10-23,Y,2026-10-21 13:29:00
+GBY-0053,GE 107,CS-2A,demo-activity-2,activity,Activity 2,49,50,2026-10-30,Y,2026-10-28 19:17:00
+GBY-0053,GE 107,CS-2A,demo-quiz-3,quiz,Quiz 3,19,20,2026-11-06,Y,2026-11-05 12:36:00
+GBY-0053,GE 107,CS-2A,demo-activity-3,activity,Activity 3,49,50,2026-11-13,Y,2026-11-11 15:20:00
+GBY-0053,GE 107,CS-2A,demo-quiz-4,quiz,Quiz 4,19,20,2026-11-20,Y,2026-11-20 15:23:00
+GBY-0053,GE 107,CS-2A,demo-midterm-exam,exam,Midterm Exam,92,100,2026-11-27,Y,2026-11-25 12:21:00
+GBY-0054,CS 211,CS-2A,demo-quiz-1,quiz,Quiz 1,15,20,2026-10-09,Y,2026-10-09 15:30:00
+GBY-0054,CS 211,CS-2A,demo-activity-1,activity,Activity 1,33,50,2026-10-16,Y,2026-10-15 16:53:00
+GBY-0054,CS 211,CS-2A,demo-quiz-2,quiz,Quiz 2,,20,2026-10-23,N,
+GBY-0054,CS 211,CS-2A,demo-activity-2,activity,Activity 2,,50,2026-10-30,N,
+GBY-0054,CS 211,CS-2A,demo-quiz-3,quiz,Quiz 3,,20,2026-11-06,N,
+GBY-0054,CS 211,CS-2A,demo-activity-3,activity,Activity 3,27,50,2026-11-13,Y,2026-11-11 16:19:00
+GBY-0054,CS 211,CS-2A,demo-quiz-4,quiz,Quiz 4,11,20,2026-11-20,Y,2026-11-18 13:16:00
+GBY-0054,CS 211,CS-2A,demo-midterm-exam,exam,Midterm Exam,58,100,2026-11-27,Y,2026-11-26 18:30:00
+GBY-0054,CS 212,CS-2A,demo-quiz-1,quiz,Quiz 1,17,20,2026-10-09,Y,2026-10-09 17:04:00
+GBY-0054,CS 212,CS-2A,demo-activity-1,activity,Activity 1,35,50,2026-10-16,Y,2026-10-16 15:15:00
+GBY-0054,CS 212,CS-2A,demo-quiz-2,quiz,Quiz 2,15,20,2026-10-23,Y,2026-10-22 11:58:00
+GBY-0054,CS 212,CS-2A,demo-activity-2,activity,Activity 2,38,50,2026-10-30,Y,2026-10-29 09:06:00
+GBY-0054,CS 212,CS-2A,demo-quiz-3,quiz,Quiz 3,,20,2026-11-06,N,
+GBY-0054,CS 212,CS-2A,demo-activity-3,activity,Activity 3,34,50,2026-11-13,Y,2026-11-12 21:19:00
+GBY-0054,CS 212,CS-2A,demo-quiz-4,quiz,Quiz 4,9,20,2026-11-20,Y,2026-11-18 20:17:00
+GBY-0054,CS 212,CS-2A,demo-midterm-exam,exam,Midterm Exam,55,100,2026-11-27,Y,2026-11-25 22:39:00
+GBY-0054,CS 213,CS-2A,demo-quiz-1,quiz,Quiz 1,15,20,2026-10-09,Y,2026-10-07 13:02:00
+GBY-0054,CS 213,CS-2A,demo-activity-1,activity,Activity 1,39,50,2026-10-16,Y,2026-10-14 15:35:00
+GBY-0054,CS 213,CS-2A,demo-quiz-2,quiz,Quiz 2,,20,2026-10-23,N,
+GBY-0054,CS 213,CS-2A,demo-activity-2,activity,Activity 2,,50,2026-10-30,N,
+GBY-0054,CS 213,CS-2A,demo-quiz-3,quiz,Quiz 3,13,20,2026-11-06,Y,2026-11-06 13:26:00
+GBY-0054,CS 213,CS-2A,demo-activity-3,activity,Activity 3,32,50,2026-11-13,Y,2026-11-11 16:16:00
+GBY-0054,CS 213,CS-2A,demo-quiz-4,quiz,Quiz 4,,20,2026-11-20,N,
+GBY-0054,CS 213,CS-2A,demo-midterm-exam,exam,Midterm Exam,58,100,2026-11-27,Y,2026-11-25 10:23:00
+GBY-0054,GE 105,CS-2A,demo-quiz-1,quiz,Quiz 1,16,20,2026-10-09,Y,2026-10-07 16:26:00
+GBY-0054,GE 105,CS-2A,demo-activity-1,activity,Activity 1,36,50,2026-10-16,Y,2026-10-15 16:08:00
+GBY-0054,GE 105,CS-2A,demo-quiz-2,quiz,Quiz 2,13,20,2026-10-23,Y,2026-10-23 13:37:00
+GBY-0054,GE 105,CS-2A,demo-activity-2,activity,Activity 2,27,50,2026-10-30,Y,2026-10-29 15:13:00
+GBY-0054,GE 105,CS-2A,demo-quiz-3,quiz,Quiz 3,13,20,2026-11-06,Y,2026-11-05 20:29:00
+GBY-0054,GE 105,CS-2A,demo-activity-3,activity,Activity 3,,50,2026-11-13,N,
+GBY-0054,GE 105,CS-2A,demo-quiz-4,quiz,Quiz 4,10,20,2026-11-20,Y,2026-11-19 13:12:00
+GBY-0054,GE 105,CS-2A,demo-midterm-exam,exam,Midterm Exam,45,100,2026-11-27,Y,2026-11-25 11:27:00
+GBY-0054,GE 107,CS-2A,demo-quiz-1,quiz,Quiz 1,18,20,2026-10-09,Y,2026-10-09 17:36:00
+GBY-0054,GE 107,CS-2A,demo-activity-1,activity,Activity 1,37,50,2026-10-16,Y,2026-10-14 11:36:00
+GBY-0054,GE 107,CS-2A,demo-quiz-2,quiz,Quiz 2,13,20,2026-10-23,Y,2026-10-21 13:24:00
+GBY-0054,GE 107,CS-2A,demo-activity-2,activity,Activity 2,,50,2026-10-30,N,
+GBY-0054,GE 107,CS-2A,demo-quiz-3,quiz,Quiz 3,14,20,2026-11-06,Y,2026-11-05 09:46:00
+GBY-0054,GE 107,CS-2A,demo-activity-3,activity,Activity 3,36,50,2026-11-13,Y,2026-11-11 16:40:00
+GBY-0054,GE 107,CS-2A,demo-quiz-4,quiz,Quiz 4,,20,2026-11-20,N,
+GBY-0054,GE 107,CS-2A,demo-midterm-exam,exam,Midterm Exam,57,100,2026-11-27,Y,2026-11-25 11:10:00
+GBY-0055,CS 211,CS-2A,demo-quiz-1,quiz,Quiz 1,16,20,2026-10-09,Y,2026-10-07 20:45:00
+GBY-0055,CS 211,CS-2A,demo-activity-1,activity,Activity 1,30,50,2026-10-16,Y,2026-10-16 21:48:00
+GBY-0055,CS 211,CS-2A,demo-quiz-2,quiz,Quiz 2,14,20,2026-10-23,Y,2026-10-21 11:47:00
+GBY-0055,CS 211,CS-2A,demo-activity-2,activity,Activity 2,42,50,2026-10-30,Y,2026-10-30 08:31:00
+GBY-0055,CS 211,CS-2A,demo-quiz-3,quiz,Quiz 3,15,20,2026-11-06,Y,2026-11-06 08:57:00
+GBY-0055,CS 211,CS-2A,demo-activity-3,activity,Activity 3,37,50,2026-11-13,Y,2026-11-11 18:40:00
+GBY-0055,CS 211,CS-2A,demo-quiz-4,quiz,Quiz 4,14,20,2026-11-20,Y,2026-11-19 11:07:00
+GBY-0055,CS 211,CS-2A,demo-midterm-exam,exam,Midterm Exam,74,100,2026-11-27,Y,2026-11-25 22:07:00
+GBY-0055,CS 212,CS-2A,demo-quiz-1,quiz,Quiz 1,14,20,2026-10-09,Y,2026-10-07 12:20:00
+GBY-0055,CS 212,CS-2A,demo-activity-1,activity,Activity 1,40,50,2026-10-16,Y,2026-10-14 12:44:00
+GBY-0055,CS 212,CS-2A,demo-quiz-2,quiz,Quiz 2,18,20,2026-10-23,Y,2026-10-21 20:02:00
+GBY-0055,CS 212,CS-2A,demo-activity-2,activity,Activity 2,41,50,2026-10-30,Y,2026-10-30 20:56:00
+GBY-0055,CS 212,CS-2A,demo-quiz-3,quiz,Quiz 3,15,20,2026-11-06,Y,2026-11-04 11:34:00
+GBY-0055,CS 212,CS-2A,demo-activity-3,activity,Activity 3,42,50,2026-11-13,Y,2026-11-12 22:43:00
+GBY-0055,CS 212,CS-2A,demo-quiz-4,quiz,Quiz 4,18,20,2026-11-20,Y,2026-11-19 10:20:00
+GBY-0055,CS 212,CS-2A,demo-midterm-exam,exam,Midterm Exam,91,100,2026-11-27,Y,2026-11-26 22:34:00
+GBY-0055,CS 213,CS-2A,demo-quiz-1,quiz,Quiz 1,15,20,2026-10-09,Y,2026-10-08 14:14:00
+GBY-0055,CS 213,CS-2A,demo-activity-1,activity,Activity 1,37,50,2026-10-16,Y,2026-10-16 21:16:00
+GBY-0055,CS 213,CS-2A,demo-quiz-2,quiz,Quiz 2,15,20,2026-10-23,Y,2026-10-22 11:41:00
+GBY-0055,CS 213,CS-2A,demo-activity-2,activity,Activity 2,43,50,2026-10-30,Y,2026-10-29 09:30:00
+GBY-0055,CS 213,CS-2A,demo-quiz-3,quiz,Quiz 3,14,20,2026-11-06,Y,2026-11-06 09:50:00
+GBY-0055,CS 213,CS-2A,demo-activity-3,activity,Activity 3,38,50,2026-11-13,Y,2026-11-11 21:48:00
+GBY-0055,CS 213,CS-2A,demo-quiz-4,quiz,Quiz 4,18,20,2026-11-20,Y,2026-11-19 21:09:00
+GBY-0055,CS 213,CS-2A,demo-midterm-exam,exam,Midterm Exam,69,100,2026-11-27,Y,2026-11-25 14:49:00
+GBY-0055,GE 105,CS-2A,demo-quiz-1,quiz,Quiz 1,16,20,2026-10-09,Y,2026-10-08 14:38:00
+GBY-0055,GE 105,CS-2A,demo-activity-1,activity,Activity 1,37,50,2026-10-16,Y,2026-10-16 22:51:00
+GBY-0055,GE 105,CS-2A,demo-quiz-2,quiz,Quiz 2,17,20,2026-10-23,Y,2026-10-23 12:20:00
+GBY-0055,GE 105,CS-2A,demo-activity-2,activity,Activity 2,40,50,2026-10-30,Y,2026-10-28 08:19:00
+GBY-0055,GE 105,CS-2A,demo-quiz-3,quiz,Quiz 3,17,20,2026-11-06,Y,2026-11-05 21:19:00
+GBY-0055,GE 105,CS-2A,demo-activity-3,activity,Activity 3,36,50,2026-11-13,Y,2026-11-11 22:50:00
+GBY-0055,GE 105,CS-2A,demo-quiz-4,quiz,Quiz 4,17,20,2026-11-20,Y,2026-11-18 18:57:00
+GBY-0055,GE 105,CS-2A,demo-midterm-exam,exam,Midterm Exam,82,100,2026-11-27,Y,2026-11-26 18:25:00
+GBY-0055,GE 107,CS-2A,demo-quiz-1,quiz,Quiz 1,11,20,2026-10-09,Y,2026-10-08 13:32:00
+GBY-0055,GE 107,CS-2A,demo-activity-1,activity,Activity 1,39,50,2026-10-16,Y,2026-10-14 12:32:00
+GBY-0055,GE 107,CS-2A,demo-quiz-2,quiz,Quiz 2,14,20,2026-10-23,Y,2026-10-21 19:33:00
+GBY-0055,GE 107,CS-2A,demo-activity-2,activity,Activity 2,41,50,2026-10-30,Y,2026-10-30 13:36:00
+GBY-0055,GE 107,CS-2A,demo-quiz-3,quiz,Quiz 3,15,20,2026-11-06,Y,2026-11-04 22:26:00
+GBY-0055,GE 107,CS-2A,demo-activity-3,activity,Activity 3,32,50,2026-11-13,Y,2026-11-12 19:40:00
+GBY-0055,GE 107,CS-2A,demo-quiz-4,quiz,Quiz 4,14,20,2026-11-20,Y,2026-11-18 22:08:00
+GBY-0055,GE 107,CS-2A,demo-midterm-exam,exam,Midterm Exam,78,100,2026-11-27,Y,2026-11-25 17:43:00
+GBY-0056,CS 211,CS-2A,demo-quiz-1,quiz,Quiz 1,14,20,2026-10-09,Y,2026-10-08 20:46:00
+GBY-0056,CS 211,CS-2A,demo-activity-1,activity,Activity 1,36,50,2026-10-16,Y,2026-10-16 22:26:00
+GBY-0056,CS 211,CS-2A,demo-quiz-2,quiz,Quiz 2,15,20,2026-10-23,Y,2026-10-21 14:34:00
+GBY-0056,CS 211,CS-2A,demo-activity-2,activity,Activity 2,37,50,2026-10-30,Y,2026-10-29 20:20:00
+GBY-0056,CS 211,CS-2A,demo-quiz-3,quiz,Quiz 3,17,20,2026-11-06,Y,2026-11-05 18:26:00
+GBY-0056,CS 211,CS-2A,demo-activity-3,activity,Activity 3,30,50,2026-11-13,Y,2026-11-13 19:05:00
+GBY-0056,CS 211,CS-2A,demo-quiz-4,quiz,Quiz 4,,20,2026-11-20,N,
+GBY-0056,CS 211,CS-2A,demo-midterm-exam,exam,Midterm Exam,,100,2026-11-27,N,
+GBY-0056,CS 212,CS-2A,demo-quiz-1,quiz,Quiz 1,12,20,2026-10-09,Y,2026-10-07 18:44:00
+GBY-0056,CS 212,CS-2A,demo-activity-1,activity,Activity 1,37,50,2026-10-16,Y,2026-10-15 19:03:00
+GBY-0056,CS 212,CS-2A,demo-quiz-2,quiz,Quiz 2,15,20,2026-10-23,Y,2026-10-23 16:59:00
+GBY-0056,CS 212,CS-2A,demo-activity-2,activity,Activity 2,34,50,2026-10-30,Y,2026-10-29 15:05:00
+GBY-0056,CS 212,CS-2A,demo-quiz-3,quiz,Quiz 3,15,20,2026-11-06,Y,2026-11-04 09:21:00
+GBY-0056,CS 212,CS-2A,demo-activity-3,activity,Activity 3,33,50,2026-11-13,Y,2026-11-13 10:48:00
+GBY-0056,CS 212,CS-2A,demo-quiz-4,quiz,Quiz 4,,20,2026-11-20,N,
+GBY-0056,CS 212,CS-2A,demo-midterm-exam,exam,Midterm Exam,,100,2026-11-27,N,
+GBY-0056,CS 213,CS-2A,demo-quiz-1,quiz,Quiz 1,17,20,2026-10-09,Y,2026-10-07 10:33:00
+GBY-0056,CS 213,CS-2A,demo-activity-1,activity,Activity 1,37,50,2026-10-16,Y,2026-10-16 12:24:00
+GBY-0056,CS 213,CS-2A,demo-quiz-2,quiz,Quiz 2,15,20,2026-10-23,Y,2026-10-22 18:14:00
+GBY-0056,CS 213,CS-2A,demo-activity-2,activity,Activity 2,35,50,2026-10-30,Y,2026-10-28 21:29:00
+GBY-0056,CS 213,CS-2A,demo-quiz-3,quiz,Quiz 3,18,20,2026-11-06,Y,2026-11-05 18:08:00
+GBY-0056,CS 213,CS-2A,demo-activity-3,activity,Activity 3,43,50,2026-11-13,Y,2026-11-12 22:45:00
+GBY-0056,CS 213,CS-2A,demo-quiz-4,quiz,Quiz 4,,20,2026-11-20,N,
+GBY-0056,CS 213,CS-2A,demo-midterm-exam,exam,Midterm Exam,,100,2026-11-27,N,
+GBY-0056,GE 105,CS-2A,demo-quiz-1,quiz,Quiz 1,14,20,2026-10-09,Y,2026-10-09 13:30:00
+GBY-0056,GE 105,CS-2A,demo-activity-1,activity,Activity 1,43,50,2026-10-16,Y,2026-10-16 21:19:00
+GBY-0056,GE 105,CS-2A,demo-quiz-2,quiz,Quiz 2,15,20,2026-10-23,Y,2026-10-22 14:56:00
+GBY-0056,GE 105,CS-2A,demo-activity-2,activity,Activity 2,42,50,2026-10-30,Y,2026-10-29 13:06:00
+GBY-0056,GE 105,CS-2A,demo-quiz-3,quiz,Quiz 3,17,20,2026-11-06,Y,2026-11-05 17:52:00
+GBY-0056,GE 105,CS-2A,demo-activity-3,activity,Activity 3,35,50,2026-11-13,Y,2026-11-11 19:06:00
+GBY-0056,GE 105,CS-2A,demo-quiz-4,quiz,Quiz 4,,20,2026-11-20,N,
+GBY-0056,GE 105,CS-2A,demo-midterm-exam,exam,Midterm Exam,,100,2026-11-27,N,
+GBY-0057,CS 211,CS-2A,demo-quiz-1,quiz,Quiz 1,17,20,2026-10-09,Y,2026-10-08 09:28:00
+GBY-0057,CS 211,CS-2A,demo-activity-1,activity,Activity 1,43,50,2026-10-16,Y,2026-10-15 12:18:00
+GBY-0057,CS 211,CS-2A,demo-quiz-2,quiz,Quiz 2,,20,2026-10-23,N,
+GBY-0057,CS 211,CS-2A,demo-activity-2,activity,Activity 2,32,50,2026-10-30,Y,2026-10-30 15:32:00
+GBY-0057,CS 211,CS-2A,demo-quiz-3,quiz,Quiz 3,13,20,2026-11-06,Y,2026-11-04 14:16:00
+GBY-0057,CS 211,CS-2A,demo-activity-3,activity,Activity 3,,50,2026-11-13,N,
+GBY-0057,CS 211,CS-2A,demo-quiz-4,quiz,Quiz 4,,20,2026-11-20,N,
+GBY-0057,CS 211,CS-2A,demo-midterm-exam,exam,Midterm Exam,64,100,2026-11-27,Y,2026-11-25 20:21:00
+GBY-0057,CS 212,CS-2A,demo-quiz-1,quiz,Quiz 1,14,20,2026-10-09,Y,2026-10-08 17:23:00
+GBY-0057,CS 212,CS-2A,demo-activity-1,activity,Activity 1,,50,2026-10-16,N,
+GBY-0057,CS 212,CS-2A,demo-quiz-2,quiz,Quiz 2,14,20,2026-10-23,Y,2026-10-22 16:34:00
+GBY-0057,CS 212,CS-2A,demo-activity-2,activity,Activity 2,31,50,2026-10-30,Y,2026-10-29 13:25:00
+GBY-0057,CS 212,CS-2A,demo-quiz-3,quiz,Quiz 3,,20,2026-11-06,N,
+GBY-0057,CS 212,CS-2A,demo-activity-3,activity,Activity 3,25,50,2026-11-13,Y,2026-11-13 19:47:00
+GBY-0057,CS 212,CS-2A,demo-quiz-4,quiz,Quiz 4,,20,2026-11-20,N,
+GBY-0057,CS 212,CS-2A,demo-midterm-exam,exam,Midterm Exam,59,100,2026-11-27,Y,2026-11-27 12:29:00
+GBY-0057,CS 213,CS-2A,demo-quiz-1,quiz,Quiz 1,15,20,2026-10-09,Y,2026-10-09 10:24:00
+GBY-0057,CS 213,CS-2A,demo-activity-1,activity,Activity 1,35,50,2026-10-16,Y,2026-10-15 11:53:00
+GBY-0057,CS 213,CS-2A,demo-quiz-2,quiz,Quiz 2,14,20,2026-10-23,Y,2026-10-21 12:35:00
+GBY-0057,CS 213,CS-2A,demo-activity-2,activity,Activity 2,30,50,2026-10-30,Y,2026-10-28 10:33:00
+GBY-0057,CS 213,CS-2A,demo-quiz-3,quiz,Quiz 3,9,20,2026-11-06,Y,2026-11-06 10:16:00
+GBY-0057,CS 213,CS-2A,demo-activity-3,activity,Activity 3,31,50,2026-11-13,Y,2026-11-11 14:56:00
+GBY-0057,CS 213,CS-2A,demo-quiz-4,quiz,Quiz 4,12,20,2026-11-20,Y,2026-11-19 17:33:00
+GBY-0057,CS 213,CS-2A,demo-midterm-exam,exam,Midterm Exam,38,100,2026-11-27,Y,2026-11-25 15:20:00
+GBY-0057,GE 105,CS-2A,demo-quiz-1,quiz,Quiz 1,20,20,2026-10-09,Y,2026-10-09 16:29:00
+GBY-0057,GE 105,CS-2A,demo-activity-1,activity,Activity 1,45,50,2026-10-16,Y,2026-10-14 18:38:00
+GBY-0057,GE 105,CS-2A,demo-quiz-2,quiz,Quiz 2,13,20,2026-10-23,Y,2026-10-23 14:37:00
+GBY-0057,GE 105,CS-2A,demo-activity-2,activity,Activity 2,36,50,2026-10-30,Y,2026-10-30 09:20:00
+GBY-0057,GE 105,CS-2A,demo-quiz-3,quiz,Quiz 3,11,20,2026-11-06,Y,2026-11-04 13:44:00
+GBY-0057,GE 105,CS-2A,demo-activity-3,activity,Activity 3,,50,2026-11-13,N,
+GBY-0057,GE 105,CS-2A,demo-quiz-4,quiz,Quiz 4,12,20,2026-11-20,Y,2026-11-20 11:51:00
+GBY-0057,GE 105,CS-2A,demo-midterm-exam,exam,Midterm Exam,51,100,2026-11-27,Y,2026-11-25 09:23:00
+GBY-0058,CS 211,CS-2A,demo-quiz-1,quiz,Quiz 1,17,20,2026-10-09,Y,2026-10-08 18:46:00
+GBY-0058,CS 211,CS-2A,demo-activity-1,activity,Activity 1,48,50,2026-10-16,Y,2026-10-14 18:15:00
+GBY-0058,CS 211,CS-2A,demo-quiz-2,quiz,Quiz 2,17,20,2026-10-23,Y,2026-10-22 22:48:00
+GBY-0058,CS 211,CS-2A,demo-activity-2,activity,Activity 2,43,50,2026-10-30,Y,2026-10-29 21:04:00
+GBY-0058,CS 211,CS-2A,demo-quiz-3,quiz,Quiz 3,16,20,2026-11-06,Y,2026-11-04 21:00:00
+GBY-0058,CS 211,CS-2A,demo-activity-3,activity,Activity 3,44,50,2026-11-13,Y,2026-11-11 09:35:00
+GBY-0058,CS 211,CS-2A,demo-quiz-4,quiz,Quiz 4,,20,2026-11-20,N,
+GBY-0058,CS 211,CS-2A,demo-midterm-exam,exam,Midterm Exam,88,100,2026-11-27,Y,2026-11-27 17:14:00
+GBY-0058,CS 212,CS-2A,demo-quiz-1,quiz,Quiz 1,20,20,2026-10-09,Y,2026-10-09 11:37:00
+GBY-0058,CS 212,CS-2A,demo-activity-1,activity,Activity 1,48,50,2026-10-16,Y,2026-10-14 15:39:00
+GBY-0058,CS 212,CS-2A,demo-quiz-2,quiz,Quiz 2,20,20,2026-10-23,Y,2026-10-23 13:09:00
+GBY-0058,CS 212,CS-2A,demo-activity-2,activity,Activity 2,50,50,2026-10-30,Y,2026-10-30 17:55:00
+GBY-0058,CS 212,CS-2A,demo-quiz-3,quiz,Quiz 3,20,20,2026-11-06,Y,2026-11-05 15:00:00
+GBY-0058,CS 212,CS-2A,demo-activity-3,activity,Activity 3,,50,2026-11-13,N,
+GBY-0058,CS 212,CS-2A,demo-quiz-4,quiz,Quiz 4,19,20,2026-11-20,Y,2026-11-20 16:18:00
+GBY-0058,CS 212,CS-2A,demo-midterm-exam,exam,Midterm Exam,100,100,2026-11-27,Y,2026-11-25 18:30:00
+GBY-0058,CS 213,CS-2A,demo-quiz-1,quiz,Quiz 1,16,20,2026-10-09,Y,2026-10-07 12:16:00
+GBY-0058,CS 213,CS-2A,demo-activity-1,activity,Activity 1,46,50,2026-10-16,Y,2026-10-16 16:16:00
+GBY-0058,CS 213,CS-2A,demo-quiz-2,quiz,Quiz 2,17,20,2026-10-23,Y,2026-10-23 11:59:00
+GBY-0058,CS 213,CS-2A,demo-activity-2,activity,Activity 2,40,50,2026-10-30,Y,2026-10-28 20:39:00
+GBY-0058,CS 213,CS-2A,demo-quiz-3,quiz,Quiz 3,15,20,2026-11-06,Y,2026-11-04 20:02:00
+GBY-0058,CS 213,CS-2A,demo-activity-3,activity,Activity 3,43,50,2026-11-13,Y,2026-11-12 20:35:00
+GBY-0058,CS 213,CS-2A,demo-quiz-4,quiz,Quiz 4,13,20,2026-11-20,Y,2026-11-18 15:38:00
+GBY-0058,CS 213,CS-2A,demo-midterm-exam,exam,Midterm Exam,81,100,2026-11-27,Y,2026-11-27 18:19:00
+GBY-0058,GE 105,CS-2A,demo-quiz-1,quiz,Quiz 1,20,20,2026-10-09,Y,2026-10-09 22:23:00
+GBY-0058,GE 105,CS-2A,demo-activity-1,activity,Activity 1,48,50,2026-10-16,Y,2026-10-16 16:12:00
+GBY-0058,GE 105,CS-2A,demo-quiz-2,quiz,Quiz 2,,20,2026-10-23,N,
+GBY-0058,GE 105,CS-2A,demo-activity-2,activity,Activity 2,37,50,2026-10-30,Y,2026-10-29 17:06:00
+GBY-0058,GE 105,CS-2A,demo-quiz-3,quiz,Quiz 3,18,20,2026-11-06,Y,2026-11-05 20:21:00
+GBY-0058,GE 105,CS-2A,demo-activity-3,activity,Activity 3,48,50,2026-11-13,Y,2026-11-12 21:12:00
+GBY-0058,GE 105,CS-2A,demo-quiz-4,quiz,Quiz 4,20,20,2026-11-20,Y,2026-11-20 11:13:00
+GBY-0058,GE 105,CS-2A,demo-midterm-exam,exam,Midterm Exam,96,100,2026-11-27,Y,2026-11-26 15:16:00
+GBY-0059,CS 211,CS-2A,demo-quiz-1,quiz,Quiz 1,17,20,2026-10-09,Y,2026-10-09 21:22:00
+GBY-0059,CS 211,CS-2A,demo-activity-1,activity,Activity 1,41,50,2026-10-16,Y,2026-10-15 20:27:00
+GBY-0059,CS 211,CS-2A,demo-quiz-2,quiz,Quiz 2,15,20,2026-10-23,Y,2026-10-22 22:34:00
+GBY-0059,CS 211,CS-2A,demo-activity-2,activity,Activity 2,38,50,2026-10-30,Y,2026-10-30 17:16:00
+GBY-0059,CS 211,CS-2A,demo-quiz-3,quiz,Quiz 3,17,20,2026-11-06,Y,2026-11-05 21:04:00
+GBY-0059,CS 211,CS-2A,demo-activity-3,activity,Activity 3,41,50,2026-11-13,Y,2026-11-13 17:13:00
+GBY-0059,CS 211,CS-2A,demo-quiz-4,quiz,Quiz 4,17,20,2026-11-20,Y,2026-11-20 20:44:00
+GBY-0059,CS 211,CS-2A,demo-midterm-exam,exam,Midterm Exam,77,100,2026-11-27,Y,2026-11-26 19:24:00
+GBY-0059,CS 212,CS-2A,demo-quiz-1,quiz,Quiz 1,18,20,2026-10-09,Y,2026-10-09 19:35:00
+GBY-0059,CS 212,CS-2A,demo-activity-1,activity,Activity 1,,50,2026-10-16,N,
+GBY-0059,CS 212,CS-2A,demo-quiz-2,quiz,Quiz 2,17,20,2026-10-23,Y,2026-10-22 16:58:00
+GBY-0059,CS 212,CS-2A,demo-activity-2,activity,Activity 2,49,50,2026-10-30,Y,2026-10-28 17:42:00
+GBY-0059,CS 212,CS-2A,demo-quiz-3,quiz,Quiz 3,19,20,2026-11-06,Y,2026-11-06 20:14:00
+GBY-0059,CS 212,CS-2A,demo-activity-3,activity,Activity 3,48,50,2026-11-13,Y,2026-11-13 11:23:00
+GBY-0059,CS 212,CS-2A,demo-quiz-4,quiz,Quiz 4,18,20,2026-11-20,Y,2026-11-20 17:58:00
+GBY-0059,CS 212,CS-2A,demo-midterm-exam,exam,Midterm Exam,81,100,2026-11-27,Y,2026-11-27 10:23:00
+GBY-0059,CS 213,CS-2A,demo-quiz-1,quiz,Quiz 1,18,20,2026-10-09,Y,2026-10-08 08:55:00
+GBY-0059,CS 213,CS-2A,demo-activity-1,activity,Activity 1,43,50,2026-10-16,Y,2026-10-15 15:44:00
+GBY-0059,CS 213,CS-2A,demo-quiz-2,quiz,Quiz 2,20,20,2026-10-23,Y,2026-10-23 15:37:00
+GBY-0059,CS 213,CS-2A,demo-activity-2,activity,Activity 2,41,50,2026-10-30,Y,2026-10-29 09:34:00
+GBY-0059,CS 213,CS-2A,demo-quiz-3,quiz,Quiz 3,19,20,2026-11-06,Y,2026-11-05 17:46:00
+GBY-0059,CS 213,CS-2A,demo-activity-3,activity,Activity 3,46,50,2026-11-13,Y,2026-11-13 09:40:00
+GBY-0059,CS 213,CS-2A,demo-quiz-4,quiz,Quiz 4,19,20,2026-11-20,Y,2026-11-18 20:51:00
+GBY-0059,CS 213,CS-2A,demo-midterm-exam,exam,Midterm Exam,88,100,2026-11-27,Y,2026-11-25 19:40:00
+GBY-0059,GE 105,CS-2A,demo-quiz-1,quiz,Quiz 1,18,20,2026-10-09,Y,2026-10-08 22:12:00
+GBY-0059,GE 105,CS-2A,demo-activity-1,activity,Activity 1,46,50,2026-10-16,Y,2026-10-14 13:40:00
+GBY-0059,GE 105,CS-2A,demo-quiz-2,quiz,Quiz 2,20,20,2026-10-23,Y,2026-10-23 20:18:00
+GBY-0059,GE 105,CS-2A,demo-activity-2,activity,Activity 2,50,50,2026-10-30,Y,2026-10-28 21:35:00
+GBY-0059,GE 105,CS-2A,demo-quiz-3,quiz,Quiz 3,18,20,2026-11-06,Y,2026-11-05 11:43:00
+GBY-0059,GE 105,CS-2A,demo-activity-3,activity,Activity 3,50,50,2026-11-13,Y,2026-11-12 13:30:00
+GBY-0059,GE 105,CS-2A,demo-quiz-4,quiz,Quiz 4,19,20,2026-11-20,Y,2026-11-20 12:52:00
+GBY-0059,GE 105,CS-2A,demo-midterm-exam,exam,Midterm Exam,85,100,2026-11-27,Y,2026-11-27 12:18:00
+GBY-0059,GE 107,CS-2A,demo-quiz-1,quiz,Quiz 1,20,20,2026-10-09,Y,2026-10-08 09:22:00
+GBY-0059,GE 107,CS-2A,demo-activity-1,activity,Activity 1,48,50,2026-10-16,Y,2026-10-15 11:50:00
+GBY-0059,GE 107,CS-2A,demo-quiz-2,quiz,Quiz 2,20,20,2026-10-23,Y,2026-10-22 20:38:00
+GBY-0059,GE 107,CS-2A,demo-activity-2,activity,Activity 2,46,50,2026-10-30,Y,2026-10-30 22:32:00
+GBY-0059,GE 107,CS-2A,demo-quiz-3,quiz,Quiz 3,20,20,2026-11-06,Y,2026-11-04 17:26:00
+GBY-0059,GE 107,CS-2A,demo-activity-3,activity,Activity 3,50,50,2026-11-13,Y,2026-11-12 11:49:00
+GBY-0059,GE 107,CS-2A,demo-quiz-4,quiz,Quiz 4,20,20,2026-11-20,Y,2026-11-20 21:20:00
+GBY-0059,GE 107,CS-2A,demo-midterm-exam,exam,Midterm Exam,89,100,2026-11-27,Y,2026-11-27 14:50:00
+GBY-0060,CS 211,CS-2A,demo-quiz-1,quiz,Quiz 1,18,20,2026-10-09,Y,2026-10-07 16:20:00
+GBY-0060,CS 211,CS-2A,demo-activity-1,activity,Activity 1,42,50,2026-10-16,Y,2026-10-15 21:45:00
+GBY-0060,CS 211,CS-2A,demo-quiz-2,quiz,Quiz 2,17,20,2026-10-23,Y,2026-10-23 10:48:00
+GBY-0060,CS 211,CS-2A,demo-activity-2,activity,Activity 2,40,50,2026-10-30,Y,2026-10-30 22:41:00
+GBY-0060,CS 211,CS-2A,demo-quiz-3,quiz,Quiz 3,,20,2026-11-06,N,
+GBY-0060,CS 211,CS-2A,demo-activity-3,activity,Activity 3,36,50,2026-11-13,Y,2026-11-12 12:17:00
+GBY-0060,CS 211,CS-2A,demo-quiz-4,quiz,Quiz 4,14,20,2026-11-20,Y,2026-11-19 08:13:00
+GBY-0060,CS 211,CS-2A,demo-midterm-exam,exam,Midterm Exam,72,100,2026-11-27,Y,2026-11-26 09:11:00
+GBY-0060,CS 212,CS-2A,demo-quiz-1,quiz,Quiz 1,13,20,2026-10-09,Y,2026-10-08 08:54:00
+GBY-0060,CS 212,CS-2A,demo-activity-1,activity,Activity 1,33,50,2026-10-16,Y,2026-10-16 12:22:00
+GBY-0060,CS 212,CS-2A,demo-quiz-2,quiz,Quiz 2,,20,2026-10-23,N,
+GBY-0060,CS 212,CS-2A,demo-activity-2,activity,Activity 2,34,50,2026-10-30,Y,2026-10-30 12:52:00
+GBY-0060,CS 212,CS-2A,demo-quiz-3,quiz,Quiz 3,14,20,2026-11-06,Y,2026-11-06 18:01:00
+GBY-0060,CS 212,CS-2A,demo-activity-3,activity,Activity 3,28,50,2026-11-13,Y,2026-11-12 10:56:00
+GBY-0060,CS 212,CS-2A,demo-quiz-4,quiz,Quiz 4,12,20,2026-11-20,Y,2026-11-18 20:49:00
+GBY-0060,CS 212,CS-2A,demo-midterm-exam,exam,Midterm Exam,62,100,2026-11-27,Y,2026-11-25 15:26:00
+GBY-0060,CS 213,CS-2A,demo-quiz-1,quiz,Quiz 1,17,20,2026-10-09,Y,2026-10-09 18:25:00
+GBY-0060,CS 213,CS-2A,demo-activity-1,activity,Activity 1,43,50,2026-10-16,Y,2026-10-15 12:22:00
+GBY-0060,CS 213,CS-2A,demo-quiz-2,quiz,Quiz 2,15,20,2026-10-23,Y,2026-10-22 20:36:00
+GBY-0060,CS 213,CS-2A,demo-activity-2,activity,Activity 2,39,50,2026-10-30,Y,2026-10-28 14:21:00
+GBY-0060,CS 213,CS-2A,demo-quiz-3,quiz,Quiz 3,14,20,2026-11-06,Y,2026-11-06 16:14:00
+GBY-0060,CS 213,CS-2A,demo-activity-3,activity,Activity 3,28,50,2026-11-13,Y,2026-11-11 21:40:00
+GBY-0060,CS 213,CS-2A,demo-quiz-4,quiz,Quiz 4,,20,2026-11-20,N,
+GBY-0060,CS 213,CS-2A,demo-midterm-exam,exam,Midterm Exam,57,100,2026-11-27,Y,2026-11-27 18:19:00
+GBY-0060,GE 105,CS-2A,demo-quiz-1,quiz,Quiz 1,16,20,2026-10-09,Y,2026-10-09 08:59:00
+GBY-0060,GE 105,CS-2A,demo-activity-1,activity,Activity 1,39,50,2026-10-16,Y,2026-10-15 08:43:00
+GBY-0060,GE 105,CS-2A,demo-quiz-2,quiz,Quiz 2,,20,2026-10-23,N,
+GBY-0060,GE 105,CS-2A,demo-activity-2,activity,Activity 2,40,50,2026-10-30,Y,2026-10-30 16:33:00
+GBY-0060,GE 105,CS-2A,demo-quiz-3,quiz,Quiz 3,12,20,2026-11-06,Y,2026-11-06 19:50:00
+GBY-0060,GE 105,CS-2A,demo-activity-3,activity,Activity 3,35,50,2026-11-13,Y,2026-11-12 21:36:00
+GBY-0060,GE 105,CS-2A,demo-quiz-4,quiz,Quiz 4,14,20,2026-11-20,Y,2026-11-18 17:16:00
+GBY-0060,GE 105,CS-2A,demo-midterm-exam,exam,Midterm Exam,55,100,2026-11-27,Y,2026-11-27 21:29:00

@@ -40,13 +40,16 @@
 
     function add(caseGr, category, when) {
         var open = caseGr.getValue('active') === '1' || caseGr.getValue('active') === 'true';
+        var status = 'Closed';
+        if (open) status = !caseGr.getValue('assigned_to') ? 'Awaiting assignment' :
+            ((caseGr.getValue('concern_acknowledged_on') || '') >= when ? 'Reviewed' : 'With the adviser');
         data.concerns.push({
             at: when,
             student: caseGr.student.user.getDisplayValue() || caseGr.student.getDisplayValue(),
             studentId: caseGr.student.student_id.toString(),
             topic: TOPIC[category] || 'Concern',
             sent: new GlideDateTime(when).getLocalDate().getByFormat('MMM d, yyyy'),
-            status: open ? 'With the adviser' : 'Closed',
+            status: status,
             open: open,
         });
     }

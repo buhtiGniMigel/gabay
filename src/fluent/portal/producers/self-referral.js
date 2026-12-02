@@ -36,6 +36,6 @@
     current.setValue('short_description', 'Self-referral: ' + topic);
     if (s.getValue('adviser')) current.setValue('assigned_to', s.getValue('adviser'));
 
-    gs.addInfoMessage('Thank you for reaching out. Your adviser will contact you soon.');
+    gs.addInfoMessage(s.getValue('adviser') ? 'Thank you for reaching out. Your request was received.' : 'Thank you for reaching out. Your request is awaiting assignment.');
     producer.portal_redirect = '?id=x_2252533_gabay_support_plan';
 })();
