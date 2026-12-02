@@ -7,7 +7,7 @@
 //   new x_2252533_gabay.ProgramStats().run({ dryRun: true })  // compute only, writes nothing
 //   new x_2252533_gabay.ProgramStats().backfillFromSnapshots(8) // past weeks, from Risk Snapshot history
 //
-// Re-running on the same day updates that day's rows (no duplicates).
+// Published daily snapshots are immutable. Unpublished rows can be retried.
 var ProgramStats = Class.create();
 
 ProgramStats.prototype = {
@@ -19,9 +19,39 @@ ProgramStats.prototype = {
 
     run: function (options) {
         options = options || {};
-        var dryRun = !!options.dryRun;
         var term = RiskScoringEngine.activeTerm();
         var statDate = this._today();
+        if (options.dryRun) return this._run(term, statDate, true);
+
+        var snapshot = new GlideRecord(this.P + 'program_stat');
+        snapshot.addQuery('term', term);
+        snapshot.addQuery('stat_date', statDate);
+        snapshot.addQuery('is_latest', true);
+        snapshot.setLimit(1);
+        snapshot.query();
+        if (snapshot.hasNext()) return this._skipped(statDate, 'Today’s published snapshot is already available.');
+
+        var run = new GlideRecord(this.P + 'program_stat_run');
+        run.initialize();
+        run.setValue('run_key', 'publish');
+        var runId = run.insert();
+        if (!runId) return this._skipped(statDate, 'Another reporting job holds the publication lock. Review the job if it stopped unexpectedly.');
+        try {
+            // Recheck after obtaining the unique lock in case another job just published.
+            snapshot.query();
+            if (snapshot.hasNext()) return this._skipped(statDate, 'Today’s published snapshot is already available.');
+            return this._run(term, statDate, false);
+        } finally {
+            run.deleteRecord();
+        }
+    },
+
+    _skipped: function (statDate, message) {
+        gs.info('GABAY ProgramStats ' + statDate + ': ' + message);
+        return { statDate: statDate, dryRun: false, programs: 0, created: 0, updated: 0, failures: 0, rows: [], skipped: true, message: message };
+    },
+
+    _run: function (term, statDate, dryRun) {
         var now = new GlideDateTime();
         var weekAgo = new GlideDateTime();
         weekAgo.addSeconds(-7 * 24 * 3600);
@@ -102,6 +132,7 @@ ProgramStats.prototype = {
         for (var ap in stats) stats[ap].median_review_days_all = medianAll;
 
         // 3. Referrals that were sent to a counselor (drafts are the adviser's work in progress)
+        var firstContactHours = {};
         var ref = new GlideRecord(this.P + 'referral');
         ref.addNotNullQuery('sent_on');
         ref.addQuery('at_risk_case.term', term);
@@ -112,16 +143,31 @@ ProgramStats.prototype = {
                 rr.referrals_open++;
                 var due = ref.getValue('due_date');
                 if (due && new GlideDateTime(due).compareTo(now) < 0) rr.referrals_overdue++;
+                var checkIn = ref.getValue('next_check_in_on');
+                if (checkIn && new GlideDateTime(checkIn).compareTo(now) <= 0) rr.check_ins_due++;
+                if (!ref.getValue('first_contact_on')) rr.awaiting_first_contact++;
             }
+            var firstContact = ref.getValue('first_contact_on');
+            if (firstContact) {
+                if (!firstContactHours[rr.program]) firstContactHours[rr.program] = [];
+                firstContactHours[rr.program].push(Math.max(0, (new GlideDateTime(firstContact).getNumericValue() -
+                    new GlideDateTime(ref.getValue('sent_on')).getNumericValue()) / 3600000));
+            }
+            if (ref.getValue('intervention_delivered_on')) rr.support_delivered++;
+            if (ref.getValue('resolution_basis') === 'no_support_needed' && ref.getValue('outcome') === 'resolved') rr.closed_without_support++;
             var outcome = ref.getValue('outcome') || '';
             if (outcome === 'resolved') rr.outcome_resolved++;
             else if (outcome === 'ongoing') rr.outcome_ongoing++;
             else if (outcome === 'declined') rr.outcome_declined++;
             else if (outcome === 'no_show') rr.outcome_no_show++;
         }
+        for (var contactProgram in firstContactHours) {
+            stats[contactProgram].median_first_contact_hours = this._median(firstContactHours[contactProgram]);
+        }
 
         // 4. Write (upsert one row per program for today)
         var summary = { statDate: statDate, dryRun: dryRun, programs: 0, created: 0, updated: 0, failures: 0, rows: [] };
+        var savedIds = [];
         for (var p in stats) {
             summary.programs++;
             summary.rows.push(stats[p]);
@@ -138,7 +184,7 @@ ProgramStats.prototype = {
             out.setValue('program', p);
             out.setValue('term', term);
             out.setValue('computed_on', now.getValue());
-            out.setValue('is_latest', true);
+            if (isNew) out.setValue('is_latest', false);
             out.setValue('from_snapshots', false);
             for (var f in stats[p]) {
                 if (f === 'program') continue;
@@ -149,19 +195,25 @@ ProgramStats.prototype = {
             if (!ok) {
                 summary.failures++;
                 gs.error('GABAY ProgramStats: could not write row for program ' + p + ': ' + (out.getLastErrorMessage() || 'no message'));
-            } else if (isNew) summary.created++;
-            else summary.updated++;
+            } else {
+                savedIds.push(String(ok));
+                if (isNew) summary.created++;
+                else summary.updated++;
+            }
         }
         // Only today's rows are "latest" (dashboards read is_latest=true). Skipped if any write failed,
         // so a bad run never leaves a program without a latest row.
         if (!dryRun && !summary.failures) {
             var old = new GlideRecord(this.P + 'program_stat');
             old.addQuery('is_latest', true);
-            old.addQuery('stat_date', '!=', statDate).addOrCondition('term', '!=', term).addOrCondition('term', 'ISEMPTY', '');
-            old.query();
-            while (old.next()) {
-                old.setValue('is_latest', false);
-                old.update();
+            if (savedIds.length) old.addQuery('sys_id', 'NOT IN', savedIds.join(','));
+            old.setValue('is_latest', false);
+            old.updateMultiple();
+            if (savedIds.length) {
+                var published = new GlideRecord(this.P + 'program_stat');
+                published.addQuery('sys_id', 'IN', savedIds.join(','));
+                published.setValue('is_latest', true);
+                published.updateMultiple();
             }
         }
         gs.info('GABAY ProgramStats ' + statDate + (dryRun ? ' (dry run)' : '') + ': ' + summary.programs +
@@ -282,7 +334,8 @@ ProgramStats.prototype = {
                 cases_open: 0, cases_awaiting_review: 0, cases_needs_info: 0, cases_opened_7d: 0,
                 cases_confirmed: 0, cases_dismissed: 0, cases_reviewed: 0, median_review_days: null,
                 median_review_days_all: null,
-                referrals_open: 0, referrals_overdue: 0,
+                referrals_open: 0, referrals_overdue: 0, check_ins_due: 0, awaiting_first_contact: 0,
+                median_first_contact_hours: null, support_delivered: 0, closed_without_support: 0,
                 outcome_resolved: 0, outcome_ongoing: 0, outcome_declined: 0, outcome_no_show: 0,
             };
         }

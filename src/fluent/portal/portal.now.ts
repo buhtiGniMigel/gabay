@@ -9,7 +9,7 @@ import {
     SPWidget,
     SPPage,
 } from '@servicenow/sdk/core'
-import { student, faculty, gabay_admin } from '../security/roles.now'
+import { student, faculty, adviser, gabay_admin } from '../security/roles.now'
 
 // Phase 7c: Service Portal for students and faculty. Pages open in the standard portal:
 //   /sp?id=x_2252533_gabay_support_plan   student: "Your support plan"
@@ -20,6 +20,23 @@ import { student, faculty, gabay_admin } from '../security/roles.now'
 // Baseline instance records (queried on dev392788, 2026-11-28)
 const SERVICE_CATALOG = 'e0d08b13c3330100c8b837659bba8fb4' // sc_catalog "Service Catalog"
 const SC_CAT_ITEM_WIDGET = '3c29786e87133200e0ef0cf888cb0bdf' // sp_widget "SC Catalog Item" (widget-sc-cat-item-v2)
+
+const referralQueueWidget = SPWidget({
+    $id: Now.ID['spw_referral_queue'], name: 'GABAY Referrals awaiting first contact', id: 'x_2252533_gabay_referral_queue_widget',
+    serverScript: Now.include('./referral-queue/server.js'), htmlTemplate: Now.include('./referral-queue/template.html'),
+    controllerAs: 'c', hasPreview: false,
+})
+
+SPPage({
+    pageId: 'x_2252533_gabay_referral_queue', title: 'Referrals awaiting first contact', roles: [adviser, gabay_admin],
+    containers: [{
+        $id: Now.ID['spc_referral_queue'], name: 'Referral queue', semanticTag: 'main', order: 1,
+        rows: [{ $id: Now.ID['spr_referral_queue'], order: 1, columns: [{
+            $id: Now.ID['spcol_referral_queue'], size: 12, order: 1,
+            instances: [{ $id: Now.ID['spi_referral_queue'], id: 'x_2252533_gabay_spi_referral_queue', widget: referralQueueWidget, order: 1 }],
+        }] }],
+    }],
+})
 
 // One open case per student: the producers call this to add a submission to an open case.
 ScriptInclude({

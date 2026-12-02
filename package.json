@@ -13,8 +13,10 @@
         "types": "now-sdk dependencies"
     },
     "devDependencies": {
+        "@playwright/test": "^1.65.2",
         "@servicenow/glide": "27.0.5",
         "@servicenow/sdk": "4.14.3",
+        "@types/node": "^26.6.11",
         "exceljs": "4.4.0",
         "typescript": "5.5.4"
     }

@@ -57,6 +57,7 @@ export const x_2252533_gabay_risk_snapshot = Table({
         }),
         // Plain text on purpose: a frozen record of which rules fired, even if rules are edited later.
         triggered_rules: MultiLineTextColumn({ label: 'Triggered rules', maxLength: 4000 }),
+        course_evidence_coverage: MultiLineTextColumn({ label: 'Evidence by enrolled class', maxLength: 8000, readOnly: true }),
     },
     index: [{ name: 'gabay_daily_snapshot_unique', element: ['student', 'term', 'snapshot_day'], unique: true }],
 })
@@ -92,7 +93,10 @@ Form({
                 },
                 {
                     layout: 'one-column',
-                    elements: [{ field: 'triggered_rules', type: 'table_field' }],
+                    elements: [
+                        { field: 'triggered_rules', type: 'table_field' },
+                        { field: 'course_evidence_coverage', type: 'table_field' },
+                    ],
                 },
             ],
         },

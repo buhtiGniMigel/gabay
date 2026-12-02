@@ -97,6 +97,7 @@ GabayUpload.prototype = {
         b.setValue('upload_type', type);
         b.setValue('term', term);
         b.setValue('status', 'processing');
+        b.setValue('validation_only', options.validationOnly === true);
         b.setValue('uploaded_by', userId);
         b.setValue('file_name', fileName);
         var id = b.insert();
@@ -164,18 +165,55 @@ GabayUpload.prototype = {
     },
 
     _batchSummary: function (b) {
+        var status = b.getValue('status');
+        var message = b.getValue('message') || '';
+        var label = b.getDisplayValue('status');
+        if (this.isStalled(b)) {
+            status = 'needs_review';
+            label = 'Needs review';
+            message = 'An administrator should review this upload. Some lines may already have been saved.';
+        }
         return {
             sys_id: b.getUniqueValue(), number: b.getValue('number'), type: b.getValue('upload_type'),
             type_label: b.getDisplayValue('upload_type'), term: b.getValue('term'), file_name: b.getValue('file_name'),
-            status: b.getValue('status'), status_label: b.getDisplayValue('status'),
+            status: status, status_label: label, validation_only: ['1', 'true'].indexOf(b.getValue('validation_only')) !== -1,
             uploaded_by: b.getDisplayValue('uploaded_by'), created: b.getDisplayValue('sys_created_on'),
             total: parseInt(b.getValue('rows_total'), 10) || 0, created_n: parseInt(b.getValue('rows_created'), 10) || 0,
             updated: parseInt(b.getValue('rows_updated'), 10) || 0, unchanged: parseInt(b.getValue('rows_unchanged'), 10) || 0,
             rejected: parseInt(b.getValue('rows_rejected'), 10) || 0,
             students_created: parseInt(b.getValue('students_created'), 10) || 0,
             students_updated: parseInt(b.getValue('students_updated'), 10) || 0,
-            message: b.getValue('message') || '',
+            message: message,
         };
+    },
+
+    isStalled: function (batch) {
+        if (batch.getValue('status') !== 'processing' || !batch.getValue('processing_token')) return false;
+        var cutoff = new GlideDateTime();
+        cutoff.addSeconds(-1800);
+        return batch.getValue('sys_updated_on') < cutoff.getValue();
+    },
+
+    closeStalledBatch: function (batchId) {
+        if (!this.isAdmin(gs.getUserID())) return { ok: false, message: 'Only a GABAY administrator can close an interrupted upload.' };
+        var batch = new GlideRecord(this.P + 'upload_batch');
+        if (!batch.get(batchId) || !this.isStalled(batch)) return { ok: false, message: 'This upload is no longer awaiting review.' };
+
+        var finishedOn = new GlideDateTime().getValue();
+        var close = new GlideRecord(this.P + 'upload_batch');
+        close.addQuery('sys_id', batchId);
+        close.addQuery('status', 'processing');
+        close.addQuery('processing_token', batch.getValue('processing_token'));
+        close.addQuery('sys_updated_on', batch.getValue('sys_updated_on'));
+        close.addQuery('sys_mod_count', batch.getValue('sys_mod_count'));
+        close.setValue('status', 'failed');
+        close.setValue('finished_on', finishedOn);
+        close.setValue('message', 'An administrator closed this interrupted upload after review. Some lines may already be saved. Submit the original or corrected file as a new upload.');
+        close.updateMultiple();
+        if (!batch.get(batchId) || batch.getValue('status') !== 'failed' || batch.getValue('finished_on') !== finishedOn) {
+            return { ok: false, message: 'The upload changed during review. Refresh and inspect its latest status.' };
+        }
+        return { ok: true, message: 'Interrupted upload closed. Submit the original or corrected file as a new upload.' };
     },
 
     // ================================================================== background processing
@@ -198,12 +236,20 @@ GabayUpload.prototype = {
         try {
             return this._process(b);
         } catch (e) {
+            if (!this._ownsClaim(b)) return null;
             var msg = (e && e.gabayUser) ? e.message : 'Processing stopped because of a system error: ' + e +
                 '. Nothing after the error was saved. Ask a GABAY admin to check the system log.';
             gs.error('GABAY upload ' + b.getValue('number') + ' failed: ' + e + (e && e.stack ? '\n' + e.stack : ''));
             this._finish(b, 'failed', msg);
             return { status: 'failed', message: msg };
         }
+    },
+
+    _ownsClaim: function (batch) {
+        var token = batch.getValue('processing_token');
+        if (!token) return false;
+        var saved = new GlideRecord(this.P + 'upload_batch');
+        return saved.get(batch.getUniqueValue()) && saved.getValue('status') === 'processing' && saved.getValue('processing_token') === token;
     },
 
     _process: function (b) {
@@ -218,10 +264,21 @@ GabayUpload.prototype = {
         var ctx = this._context(b, type, uploader);
         var result = { errors: [], rows: [], studentsCreated: 0, studentsUpdated: 0 };
 
-        // 1. check every line (roster lines also create or update the user and the Student)
+        // 1. Check every line against the current roster and source records.
         if (type === 'roster') this._checkRoster(file.rows, ctx, result);
         else if (type === 'attendance') this._checkAttendance(file.rows, ctx, result);
         else this._checkAssessments(file.rows, ctx, result);
+        if (!this._ownsClaim(b)) return null;
+
+        if (['1', 'true'].indexOf(b.getValue('validation_only')) !== -1) {
+            for (var j = 0; j < result.errors.length; j++) this._saveError(b, result.errors[j]);
+            b.setValue('rows_total', file.rows.length);
+            b.setValue('rows_rejected', result.errors.length);
+            var previewStatus = result.errors.length ? 'partial' : 'complete';
+            var previewMessage = result.rows.length + ' lines passed validation. Select Upload to apply the file.';
+            this._finish(b, previewStatus, previewMessage);
+            return { status: previewStatus, message: previewMessage };
+        }
 
         // 2. staging rows in a new import set
         var set = new GlideRecord('sys_import_set');
@@ -251,6 +308,7 @@ GabayUpload.prototype = {
         set.update();
 
         // 3. load into the target tables
+        if (!this._ownsClaim(b)) return null;
         var counts;
         if (gs.getProperty('x_2252533_gabay.upload.direct_write', 'false') === 'true') {
             b.setValue('method', 'direct');
@@ -265,6 +323,7 @@ GabayUpload.prototype = {
         }
 
         // 4. rejected lines and totals
+        if (!this._ownsClaim(b)) return null;
         for (var e = 0; e < result.errors.length; e++) this._saveError(b, result.errors[e]);
         b.setValue('rows_total', file.rows.length);
         b.setValue('rows_created', counts.created);
@@ -703,10 +762,20 @@ GabayUpload.prototype = {
     },
 
     // "1st Sem AY 2026-2027" -> Aug 1 2026 to Jan 31 2027; "2nd Sem ..." -> Jan 1 to Jun 30 2027;
-    // "Summer AY 2026-2027" -> Jun 1 to Aug 31 2027. Any other term name: no date window check.
+    // "Summer AY 2026-2027" -> Jun 1 to Aug 31 2027. A custom active term needs configured dates.
     _termWindow: function (term) {
+        if (term === GabayUpload.activeTerm()) {
+            var start = gs.getProperty(this.P.slice(0, -1) + '.active_term_start', '');
+            var end = gs.getProperty(this.P.slice(0, -1) + '.active_term_end', '');
+            if (start || end) {
+                start = this._date(start);
+                end = this._date(end);
+                if (!start || !end || start > end) this._userError('The active term needs a valid start and end date. Ask a GABAY admin.');
+                return [start, end];
+            }
+        }
         var m = String(term).match(/^(1st|2nd)\s+Sem\s+AY\s+(\d{4})-(\d{4})$/i) || String(term).match(/^(Summer)\s+AY\s+(\d{4})-(\d{4})$/i);
-        if (!m) return null;
+        if (!m) this._userError('Set the active term dates or use the standard semester term name.');
         var y1 = m[2], y2 = m[3], kind = m[1].toLowerCase();
         if (kind === '1st') return [y1 + '-08-01', y2 + '-01-31'];
         if (kind === '2nd') return [y2 + '-01-01', y2 + '-06-30'];

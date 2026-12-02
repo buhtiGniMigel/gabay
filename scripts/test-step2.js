@@ -13,6 +13,7 @@ var P = 'x_2252533_gabay_';
 function caseOf(studentId) {
     var c = new GlideRecord(P + 'at_risk_case');
     c.addQuery('student.student_id', studentId);
+    c.addQuery('student.user.email', 'ENDSWITH', '@example.com');
     c.addQuery('active', true);
     c.orderByDesc('sys_created_on');
     c.setLimit(1);
@@ -37,7 +38,13 @@ if (STAGE_NAME === 'send' || STAGE_NAME === 'resolve') {
         r.get(r.getUniqueValue());
         gs.info('send: ' + res.ok + ' - ' + res.message + ' | sent_on=' + r.getValue('sent_on') + ' due_date=' + r.getValue('due_date') +
             ' (followup_minutes=' + gs.getProperty('x_2252533_gabay.followup_minutes') + ')');
+    } else if (!r.getValue('sent_on')) {
+        gs.info('ABORT: send the test referral before resolving it.');
     } else {
+        r.setValue('first_contact_on', r.getValue('first_contact_on') || r.getValue('sent_on'));
+        r.setValue('intervention_delivered_on', new GlideDateTime().getValue());
+        r.setValue('intervention_summary', 'TEST: first tutoring session held.');
+        r.setValue('resolution_basis', 'support_delivered');
         r.setValue('outcome', 'resolved');
         r.setValue('outcome_notes', 'TEST: first tutoring session held.');
         var ok = r.update();

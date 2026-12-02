@@ -195,6 +195,7 @@ GabayAI.prototype = {
             payload: {
                 referral_token: 'R-' + new GlideDigest().getSHA256Hex(r.getUniqueValue()).substring(0, 8).toLowerCase(),
                 service: service,
+                as_of: caseCtx.payload.as_of,
                 current: caseCtx.payload.current,
             },
         };
@@ -221,9 +222,9 @@ GabayAI.prototype = {
         }
         var note = null;
         try { note = JSON.parse(call.text).note; } catch (e) { note = null; }
-        if (typeof note !== 'string' || note.replace(/\s/g, '').length < 40) {
-            this._log(r, pv, ctx, 'Model output has no usable note.\n' + call.text, call.latency, 'error', call.model);
-            return this._fallbackNote(r, ctx, pv, 'Model output has no usable note.');
+        if (typeof note !== 'string' || note.length > 3600 || note.replace(/\s/g, '').length < 40 || !this._groundedNumbers(note, ctx.payload)) {
+            this._log(r, pv, ctx, 'Model output has no usable note grounded in the supplied figures.\n' + call.text, call.latency, 'error', call.model);
+            return this._fallbackNote(r, ctx, pv, 'The AI draft could not be validated against the referral evidence.');
         }
         var logId = this._log(r, pv, ctx, call.text, call.latency, 'success', call.model);
         return this._saveNote(r, note.trim(), 'generated', logId, 'AI referral note drafted (' + call.model + ', prompt v' + pv +

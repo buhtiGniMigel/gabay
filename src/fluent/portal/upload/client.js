@@ -6,7 +6,7 @@ api.controller = function ($scope, $timeout) {
     c.notice = '';
     c.open = null; // batch whose rejected lines are shown
     var poll = null;
-    var requestId = '';
+    var requests = {};
 
     c.download = function (key) {
         c.server.get({ action: 'template', key: key }).then(function (r) {
@@ -25,32 +25,39 @@ api.controller = function ($scope, $timeout) {
     c.fileChosen = function (input) {
         $scope.$apply(function () {
             c.form.file = input.files && input.files[0] ? input.files[0] : null;
-            requestId = '';
+            requests = {};
             c.error = '';
         });
     };
 
-    c.upload = function () {
+    c.upload = function (preview) {
+        if (c.busy) return;
         c.error = ''; c.notice = '';
         var f = c.form.file;
         if (!f) { c.error = 'Choose a .csv or .xlsx file first.'; return; }
         if (!/\.(csv|xlsx)$/i.test(f.name)) { c.error = 'Upload a .csv or .xlsx file made from the GABAY template.'; return; }
         if (f.size > 5 * 1024 * 1024) { c.error = 'The file is larger than 5 MB. Split it by section.'; return; }
-        if (!requestId) requestId = window.crypto.randomUUID();
+        var type = c.form.type;
+        var term = c.form.term;
+        var requestKey = JSON.stringify([preview === true, type, term]);
+        if (!requests[requestKey]) requests[requestKey] = window.crypto.randomUUID();
         c.busy = true;
         var reader = new FileReader();
         reader.onload = function () {
             var base64 = String(reader.result).split(',')[1] || '';
-            c.server.get({ action: 'upload', type: c.form.type, term: c.form.term, fileName: f.name, base64: base64, requestId: requestId }).then(function (r) {
+            c.server.get({ action: 'upload', type: type, term: term, fileName: f.name, base64: base64,
+                requestId: requests[requestKey], validationOnly: preview === true }).then(function (r) {
                 c.busy = false;
                 c.data.batches = r.data.batches;
                 var res = r.data.result || {};
                 if (!res.ok) { c.error = res.error || 'The upload did not go through.'; return; }
                 c.notice = res.number + ' received. GABAY is checking it now; this list updates by itself.';
-                c.form.file = null;
-                requestId = '';
-                var el = document.getElementById('gabay-upload-file');
-                if (el) el.value = '';
+                if (!preview) {
+                    c.form.file = null;
+                    requests = {};
+                    var el = document.getElementById('gabay-upload-file');
+                    if (el) el.value = '';
+                }
                 watch();
             }, function () { c.busy = false; c.error = 'The upload did not go through. Please try again.'; });
         };
@@ -61,6 +68,19 @@ api.controller = function ($scope, $timeout) {
     c.show = function (b) {
         if (c.open && c.open.sys_id === b.sys_id) { c.open = null; return; }
         c.server.get({ action: 'detail', batchId: b.sys_id }).then(function (r) { c.open = r.data.detail; c.data.batches = r.data.batches; });
+    };
+
+    c.closeStalled = function (batch) {
+        if (c.busy || !confirm('Close ' + batch.number + '? Confirm in the system log that its upload worker has stopped. Any imported records will be kept.')) return;
+        c.busy = true;
+        c.error = ''; c.notice = '';
+        c.server.get({ action: 'close_stalled', batchId: batch.sys_id }).then(function (response) {
+            c.busy = false;
+            c.data.batches = response.data.batches;
+            var result = response.data.result || {};
+            if (result.ok) c.notice = result.message;
+            else c.error = result.message || 'The batch could not be closed.';
+        }, function () { c.busy = false; c.error = 'The batch could not be closed. Refresh and try again.'; });
     };
 
     c.rebuild = function () {

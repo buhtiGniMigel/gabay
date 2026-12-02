@@ -35,7 +35,7 @@ export const x_2252533_gabay_at_risk_case = Table({
         open_case_key: StringColumn({ label: 'Open case key', maxLength: 80, readOnly: true }),
         program_at_open: StringColumn({ label: 'Program at opening', maxLength: 100, readOnly: true }),
         concern_received_on: DateTimeColumn({ label: 'Latest concern received', readOnly: true }),
-        concern_acknowledged_on: DateTimeColumn({ label: 'Concern acknowledged', readOnly: true }),
+        concern_acknowledged_on: DateTimeColumn({ label: 'Concerns acknowledged through', readOnly: true }),
         source: ChoiceColumn({
             label: 'Source',
             dropdown: 'dropdown_without_none',
@@ -75,6 +75,7 @@ export const x_2252533_gabay_at_risk_case = Table({
         // Copied from the latest snapshot by the risk scan, so lists can sort on it (Priority, then score).
         risk_score: IntegerColumn({ label: 'Risk score', min: 0, max: 100, readOnly: true }),
         risk_evidence: MultiLineTextColumn({ label: 'Latest scan evidence', maxLength: 4000, readOnly: true }),
+        course_evidence_coverage: MultiLineTextColumn({ label: 'Evidence by enrolled class', maxLength: 8000, readOnly: true }),
         ai_summary_evidence_on: DateTimeColumn({ label: 'Summary based on scan from', readOnly: true }),
         ai_queued_on: DateTimeColumn({ label: 'AI work queued on', readOnly: true, default: 'javascript:gs.nowDateTime();' }),
         ai_summary_log: ReferenceColumn({ label: 'Summary audit entry', referenceTable: 'x_2252533_gabay_ai_log', readOnly: true }),
@@ -198,6 +199,7 @@ Form({
                     layout: 'one-column',
                     elements: [
                         { field: 'risk_evidence', type: 'table_field' },
+                        { field: 'course_evidence_coverage', type: 'table_field' },
                         { field: 'description', type: 'table_field' },
                         { field: 'concern_received_on', type: 'table_field' },
                         { field: 'concern_acknowledged_on', type: 'table_field' },
@@ -280,5 +282,5 @@ List({
     parent: 'x_2252533_gabay_at_risk_case',
     relationship: 'x_2252533_gabay_referral.at_risk_case',
     view: default_view,
-    columns: ['number', 'service', 'state', 'outcome', 'sent_on'],
+    columns: ['number', 'service', 'assigned_to', 'outcome', 'first_contact_on', 'next_check_in_on'],
 })

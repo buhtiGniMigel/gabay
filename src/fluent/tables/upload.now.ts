@@ -6,6 +6,7 @@ import {
     IntegerColumn,
     ChoiceColumn,
     DateTimeColumn,
+    BooleanColumn,
     MultiLineTextColumn,
     Form,
     List,
@@ -62,6 +63,7 @@ export const x_2252533_gabay_upload_batch = Table({
             readOnly: true,
         }),
         file_name: StringColumn({ label: 'File name', maxLength: 255, readOnly: true }),
+        validation_only: BooleanColumn({ label: 'Validation preview', default: false, readOnly: true }),
         rows_total: IntegerColumn({ label: 'Lines read', readOnly: true }),
         rows_created: IntegerColumn({ label: 'Created', readOnly: true }),
         rows_updated: IntegerColumn({ label: 'Updated', readOnly: true }),
@@ -104,6 +106,7 @@ Form({
                         { field: 'upload_type', type: 'table_field' },
                         { field: 'term', type: 'table_field' },
                         { field: 'file_name', type: 'table_field' },
+                        { field: 'validation_only', type: 'table_field' },
                         { field: 'uploaded_by', type: 'table_field' },
                     ],
                     rightElements: [

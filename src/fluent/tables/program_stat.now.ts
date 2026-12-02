@@ -8,8 +8,15 @@ import {
     DecimalColumn,
     BooleanColumn,
     Form,
+    List,
     default_view,
 } from '@servicenow/sdk/core'
+
+export const x_2252533_gabay_program_stat_run = Table({
+    name: 'x_2252533_gabay_program_stat_run', label: 'Program Stats Run',
+    schema: { run_key: StringColumn({ label: 'Publication lock', maxLength: 20, mandatory: true }) },
+    index: [{ name: 'gabay_program_stat_run_unique', element: ['run_key'], unique: true }],
+})
 
 // Phase 7a: one row per program per day, written by the nightly "GABAY - Nightly program stats" job.
 // Counts only. On purpose there is NO reference to a student, case, referral or user and no free text,
@@ -55,12 +62,22 @@ export const x_2252533_gabay_program_stat = Table({
         // Referrals (sent to a counselor)
         referrals_open: IntegerColumn({ label: 'Referrals open', min: 0 }),
         referrals_overdue: IntegerColumn({ label: 'Referrals past follow-up due', min: 0 }),
+        check_ins_due: IntegerColumn({ label: 'Check-ins due', min: 0 }),
+        awaiting_first_contact: IntegerColumn({ label: 'Awaiting first contact', min: 0 }),
+        median_first_contact_hours: DecimalColumn({ label: 'Median hours to first contact' }),
+        support_delivered: IntegerColumn({ label: 'Referrals with documented support', min: 0 }),
+        closed_without_support: IntegerColumn({ label: 'Resolved without support', min: 0 }),
         outcome_resolved: IntegerColumn({ label: 'Outcome: resolved', min: 0 }),
         outcome_ongoing: IntegerColumn({ label: 'Outcome: ongoing', min: 0 }),
         outcome_declined: IntegerColumn({ label: 'Outcome: declined by student', min: 0 }),
         outcome_no_show: IntegerColumn({ label: 'Outcome: no show', min: 0 }),
     },
     index: [{ name: 'gabay_program_term_day_unique', element: ['term', 'program', 'stat_date'], unique: true }],
+})
+
+List({
+    table: 'x_2252533_gabay_program_stat', view: default_view,
+    columns: ['program', 'term', 'stat_date', 'computed_on', 'cases_open', 'awaiting_first_contact', 'check_ins_due', 'support_delivered'],
 })
 
 Form({
@@ -132,12 +149,17 @@ Form({
                     leftElements: [
                         { field: 'referrals_open', type: 'table_field' },
                         { field: 'referrals_overdue', type: 'table_field' },
+                        { field: 'awaiting_first_contact', type: 'table_field' },
+                        { field: 'median_first_contact_hours', type: 'table_field' },
+                        { field: 'check_ins_due', type: 'table_field' },
                         { field: 'outcome_resolved', type: 'table_field' },
                     ],
                     rightElements: [
                         { field: 'outcome_ongoing', type: 'table_field' },
                         { field: 'outcome_declined', type: 'table_field' },
                         { field: 'outcome_no_show', type: 'table_field' },
+                        { field: 'support_delivered', type: 'table_field' },
+                        { field: 'closed_without_support', type: 'table_field' },
                     ],
                 },
             ],

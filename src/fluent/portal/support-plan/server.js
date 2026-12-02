@@ -12,6 +12,7 @@
     data.earlier = [];
     data.requests = [];
     data.services = [];
+    var now = new GlideDateTime().getValue();
 
     var TOPIC = {
         coursework: 'My classes or coursework',
@@ -28,7 +29,10 @@
 
     function referralStatus(r) {
         var outcome = r.getValue('outcome') || '';
-        if (outcome === 'resolved') return { label: 'Completed', note: 'This support is complete.' };
+        if (outcome === 'resolved' && r.getValue('resolution_basis') === 'support_delivered') {
+            return { label: 'Completed', note: 'This support is complete.' };
+        }
+        if (outcome === 'resolved') return { label: 'Closed', note: 'This referral is closed. You can ask for support again anytime.' };
         if (outcome === 'declined') return { label: 'Closed', note: 'You chose not to continue. You can ask for support again anytime.' };
         if (outcome === 'no_show') return { label: 'Closed', note: 'We missed you at your check-in. You can ask for support again anytime.' };
         if (outcome === 'ongoing') return { label: 'In progress', note: 'You and your counselor are still meeting.' };
@@ -50,6 +54,7 @@
         r.query();
         while (r.next()) {
             var st = referralStatus(r);
+            var checkIn = r.getValue('next_check_in_on');
             var item = {
                 service: r.service.name.toString(),
                 office: r.service.office.toString(),
@@ -59,8 +64,14 @@
                 status: st.label,
                 note: st.note,
             };
-            if (r.getValue('active') === '1' || r.getValue('active') === 'true') data.current.push(item);
-            else data.earlier.push(item);
+            if (isActive(r)) {
+                if (checkIn > now && ['1', 'true'].indexOf(r.getValue('share_next_check_in')) !== -1) {
+                    var local = new GlideDateTime(checkIn);
+                    local.addSeconds(8 * 3600);
+                    item.checkIn = local.getValue().substring(0, 16) + ' (Manila time)';
+                }
+                data.current.push(item);
+            } else data.earlier.push(item);
         }
 
         // Requests this student sent through "Ask for support"
@@ -71,11 +82,11 @@
         c.setLimit(10);
         c.query();
         while (c.next()) {
-            addRequest(c.getValue('concern_category'), c.getValue('opened_at'), isActive(c));
+            addRequest(c.getValue('concern_category'), c.getValue('opened_at'), c);
         }
 
         // Requests added to a case that was already open (one open case per student): the student's
-        // own Case Notes with source = self. Only the case's open/closed flag is read for the status.
+        // own Case Notes with source = self. The parent supplies only the public status.
         var n = new GlideRecord(P + 'case_note');
         n.addQuery('author', me);
         n.addQuery('source', 'self');
@@ -84,9 +95,8 @@
         n.query();
         while (n.next()) {
             var nc = new GlideRecord(P + 'at_risk_case');
-            nc.setWorkflow(false); // the case may not be one the student opened; read its active flag only
-            var caseOpen = nc.get(n.getValue('at_risk_case')) && isActive(nc);
-            addRequest(n.getValue('concern_category'), n.getValue('sys_created_on'), caseOpen);
+            nc.setWorkflow(false); // the case may not be one the student opened
+            if (nc.get(n.getValue('at_risk_case'))) addRequest(n.getValue('concern_category'), n.getValue('sys_created_on'), nc);
         }
         data.requests.sort(function (a, b) { return a.at < b.at ? 1 : -1; });
         data.requests = data.requests.slice(0, 10);
@@ -96,13 +106,27 @@
         return gr.getValue('active') === '1' || gr.getValue('active') === 'true';
     }
 
-    function addRequest(category, when, open) {
+    function addRequest(category, when, record) {
+        var status = 'Closed';
+        var note = 'You can ask for support again anytime.';
+        if (isActive(record)) {
+            if (!record.getValue('assigned_to')) {
+                status = 'Awaiting assignment';
+                note = 'The intake team will assign someone to review your request.';
+            } else if ((record.getValue('concern_acknowledged_on') || '') >= when) {
+                status = 'Reviewed';
+                note = 'Your adviser has acknowledged this request.';
+            } else {
+                status = 'Received';
+                note = 'Your request is waiting for your adviser to review it.';
+            }
+        }
         data.requests.push({
             at: when,
             topic: TOPIC[category] || 'Support request',
             sent: day(when),
-            status: open ? 'Received' : 'Closed',
-            note: open ? 'Your adviser will reach out to you soon.' : 'Your adviser has followed up on this request.',
+            status: status,
+            note: note,
         });
     }
 

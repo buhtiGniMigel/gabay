@@ -199,10 +199,12 @@ GabayLifecycle.prototype = {
     },
 
     acknowledgeConcern: function (c) {
-        if (!this._canManageCase(c) || !c.getValue('concern_received_on')) return false;
+        var received = c.getValue('concern_received_on');
+        if (!this._canManageCase(c) || !received) return false;
         var check = new GlideRecord(this.P + 'at_risk_case');
-        if (!check.get(c.getUniqueValue()) || check.getValue('concern_received_on') !== c.getValue('concern_received_on')) return false;
-        check.setValue('concern_acknowledged_on', new GlideDateTime().getValue());
+        if (!check.get(c.getUniqueValue()) || check.getValue('concern_received_on') !== received ||
+            (check.getValue('concern_acknowledged_on') || '') >= received) return false;
+        check.setValue('concern_acknowledged_on', received);
         return !!check.update();
     },
 
@@ -292,6 +294,135 @@ GabayLifecycle.prototype = {
             { ok: false, message: 'The referral could not be created. Refresh the case and check for an existing follow-up.' };
     },
 
+    // Validate the counselor's record without imposing new requirements on older closed referrals.
+    validateIntervention: function (current, previous) {
+        var firstContact = current.getValue('first_contact_on') || '';
+        var deliveredOn = current.getValue('intervention_delivered_on') || '';
+        var support = String(current.getValue('intervention_summary') || '').trim();
+        var nextCheckIn = current.getValue('next_check_in_on') || '';
+        var share = ['1', 'true'].indexOf(current.getValue('share_next_check_in')) >= 0;
+        var basis = current.getValue('resolution_basis') || '';
+        var outcome = current.getValue('outcome') || '';
+        var changed = function (field) {
+            return (current.getValue(field) || '') !== (previous ? previous.getValue(field) || '' : '');
+        };
+        var resolved = outcome === 'resolved';
+        var checkInChanged = changed('next_check_in_on');
+        var shareChanged = changed('share_next_check_in') && (share || previous);
+        var ownerChanged = changed('assigned_to');
+        var interventionChanged = changed('first_contact_on') || changed('intervention_delivered_on') ||
+            changed('intervention_summary') || checkInChanged || shareChanged || changed('resolution_basis');
+        var closingDetailsChanged = resolved && (changed('outcome') || (basis === 'no_support_needed' && changed('outcome_notes')));
+        var checkInOwnerChanged = nextCheckIn && ownerChanged && !this._isFinalReferralOutcome(outcome);
+        if (!interventionChanged && !closingDetailsChanged && !checkInOwnerChanged) return '';
+
+        var sent = current.getValue('sent_on');
+        if (!sent) return 'Record intervention details after the referral is sent to the counselor.';
+        var now = new GlideDateTime().getValue();
+        if (share && (shareChanged || checkInChanged) && (!nextCheckIn || nextCheckIn <= now || this._isFinalReferralOutcome(outcome))) {
+            return 'Choose a future check-in on an open referral before sharing it with the student.';
+        }
+        if (firstContact && (firstContact < sent || firstContact > now)) return 'First student contact must be between the referral send time and now.';
+        if (deliveredOn && (!firstContact || deliveredOn < firstContact || deliveredOn > now || !support)) {
+            return 'Record first contact, a support delivery time, and what support was delivered.';
+        }
+        if (nextCheckIn && checkInChanged) {
+            if (this._isFinalReferralOutcome(outcome)) return 'Schedule the next check-in on an open referral.';
+            if (nextCheckIn <= now) return 'Set the next check-in for a future time.';
+        }
+        if (nextCheckIn && !this._isFinalReferralOutcome(outcome) && (checkInChanged || ownerChanged || (share && shareChanged)) &&
+            !this.validCounselor(current.getValue('assigned_to'))) return 'Assign an active GABAY counselor to own the next check-in.';
+        if (basis && !resolved && changed('resolution_basis')) return 'Choose a resolution basis when marking the referral Resolved.';
+        if (!resolved) return '';
+        if (basis === 'support_delivered') return deliveredOn ? '' : 'Record the support delivered and its date before resolving the referral.';
+        if (basis === 'no_support_needed') {
+            if (deliveredOn || support) return 'Choose Support delivered when the record contains delivered support.';
+            return String(current.getValue('outcome_notes') || '').trim() ? '' : 'Explain in Outcome notes why the referral is closing without delivered support.';
+        }
+        return 'Choose a resolution basis before marking the referral Resolved.';
+    },
+
+    recordCounselorAction: function (submitted, action) {
+        var referral = new GlideRecord(this.P + 'referral');
+        if (!referral.get(submitted.getUniqueValue()) || !referral.canWrite() || !referral.getValue('sent_on') ||
+            referral.getValue('active') !== '1' || (!gs.hasRole(this.P.slice(0, -1) + '.admin') &&
+                (!gs.hasRole(this.P.slice(0, -1) + '.counselor') || referral.getValue('assigned_to') !== gs.getUserID()))) {
+            return 'This action is available on an open referral you are assigned to.';
+        }
+        var now = new GlideDateTime().getValue();
+        if (action === 'acknowledge') {
+            if (referral.getValue('referral_acknowledged_on')) return 'This referral was already acknowledged.';
+            referral.setValue('referral_acknowledged_on', now);
+        } else {
+            var scheduled = referral.getValue('next_check_in_on');
+            if (!scheduled || scheduled !== submitted.getValue('next_check_in_on')) return 'Refresh the referral and use its saved check-in time.';
+            if (action !== 'complete' && action !== 'missed') return 'Choose a valid check-in result.';
+            if (action === 'missed' && scheduled > now) return 'A check-in can be marked missed once its scheduled time has passed.';
+            referral.setValue('next_check_in_on', '');
+            referral.setValue('share_next_check_in', false);
+            referral.setValue('check_in_result', action === 'complete' ? 'completed' : 'missed');
+            referral.work_notes = 'Check-in ' + (action === 'complete' ? 'completed' : 'missed') + '. Scheduled for ' + scheduled + ' UTC.';
+        }
+        return referral.update() ? '' : 'The referral could not be updated. Refresh and try again.';
+    },
+
+    recordCheckInChange: function (current, previous) {
+        var before = previous.getValue('next_check_in_on') || '';
+        var after = current.getValue('next_check_in_on') || '';
+        var closed = previous.getValue('active') === '1' && current.getValue('active') !== '1';
+        if ((!before && !after) || (before === after && !closed)) return;
+        var eventType = 'cancelled';
+        if (after && !closed) eventType = before ? 'rescheduled' : 'scheduled';
+        if (before && !after && !closed) {
+            var result = current.getValue('check_in_result');
+            if (result === 'completed' || result === 'missed') eventType = result;
+        }
+        var event = new GlideRecord(this.P + 'check_in_event');
+        event.initialize();
+        event.setValue('referral', current.getUniqueValue());
+        event.setValue('event_type', eventType);
+        if (eventType === 'rescheduled') event.setValue('previous_time', before);
+        event.setValue('scheduled_time', eventType === 'scheduled' || eventType === 'rescheduled' ? after : before);
+        event.setValue('recorded_by', gs.getUserID());
+        if (!event.insert()) gs.error('GABAY: could not record check-in history for ' + current.getValue('number') + '.');
+    },
+
+    remindDueCheckIns: function () {
+        var ref = new GlideRecord(this.P + 'referral');
+        ref.addQuery('active', true);
+        ref.addNotNullQuery('sent_on');
+        ref.addNotNullQuery('next_check_in_on');
+        ref.addQuery('next_check_in_on', '<=', new GlideDateTime().getValue());
+        ref.orderBy('next_check_in_on');
+        ref.query();
+        var sent = 0;
+        while (sent < 50 && ref.next()) {
+            var scheduled = ref.getValue('next_check_in_on');
+            var prior = ref.getValue('check_in_reminder_claim') || '';
+            if (prior.indexOf(scheduled + '|') === 0 || !this.validCounselor(ref.getValue('assigned_to'))) continue;
+            var token = scheduled + '|' + gs.generateGUID();
+            var claim = new GlideRecord(this.P + 'referral');
+            claim.addQuery('sys_id', ref.getUniqueValue());
+            claim.addQuery('active', true);
+            claim.addQuery('next_check_in_on', scheduled);
+            if (prior) claim.addQuery('check_in_reminder_claim', prior);
+            else claim.addNullQuery('check_in_reminder_claim');
+            claim.setWorkflow(false);
+            claim.setValue('check_in_reminder_claim', token);
+            claim.updateMultiple();
+            var confirmed = new GlideRecord(this.P + 'referral');
+            if (confirmed.get(ref.getUniqueValue()) && confirmed.getValue('active') === '1' &&
+                confirmed.getValue('next_check_in_on') === scheduled && confirmed.getValue('check_in_reminder_claim') === token) {
+                gs.eventQueue(this.P.slice(0, -1) + '.checkin.due', confirmed);
+                sent++;
+            }
+        }
+    },
+
+    _isFinalReferralOutcome: function (outcome) {
+        return ['resolved', 'declined', 'no_show'].indexOf(outcome) >= 0;
+    },
+
     // Before-update rule on Referral when outcome changes.
     applyOutcome: function (current, previous) {
         var S = GabayLifecycle.STATE;
@@ -299,7 +430,7 @@ GabayLifecycle.prototype = {
         if (!current.getValue('sent_on')) return 'Record an outcome only after the referral has been sent.';
         if (['resolved', 'ongoing', 'declined', 'no_show'].indexOf(outcome) < 0) return 'An outcome cannot be cleared. Select a valid outcome.';
         var prior = previous && previous.getValue('outcome');
-        if (['resolved', 'declined', 'no_show'].indexOf(prior) >= 0 && prior !== outcome) {
+        if (this._isFinalReferralOutcome(prior) && prior !== outcome) {
             var reason = String(current.getValue('outcome_correction_reason') || '').trim();
             if (!gs.hasRole('x_2252533_gabay.admin') || !reason) return 'A GABAY admin must enter a correction reason before changing a final outcome.';
             var parent = current.at_risk_case.getRefRecord();

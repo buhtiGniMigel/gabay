@@ -17,20 +17,21 @@
     <form class="gabay-form" ng-submit="c.upload()" novalidate>
       <div class="form-group">
         <label for="gabay-upload-type">Template</label>
-        <select id="gabay-upload-type" class="form-control" ng-model="c.form.type">
+        <select id="gabay-upload-type" class="form-control" ng-model="c.form.type" ng-disabled="c.busy">
           <option ng-repeat="t in c.data.templates" value="{{t.key}}">{{t.label}}</option>
         </select>
       </div>
       <div class="form-group">
         <label for="gabay-upload-term">Term</label>
-        <input id="gabay-upload-term" class="form-control" type="text" maxlength="40" ng-model="c.form.term">
+        <input id="gabay-upload-term" class="form-control" type="text" maxlength="40" ng-model="c.form.term" ng-disabled="c.busy || !c.data.isAdmin">
       </div>
       <div class="form-group">
         <label for="gabay-upload-file">File (.xlsx or .csv)</label>
-        <input id="gabay-upload-file" class="form-control" type="file" accept=".csv,.xlsx"
+        <input id="gabay-upload-file" class="form-control" type="file" accept=".csv,.xlsx" ng-disabled="c.busy"
                onchange="angular.element(this).scope().c.fileChosen(this)">
       </div>
       <div class="gabay-actions">
+        <button type="button" class="btn btn-default" ng-disabled="c.busy" ng-click="c.upload(true)">Preview validation</button>
         <button type="submit" class="btn btn-primary" ng-disabled="c.busy">{{c.busy ? 'Uploading...' : 'Upload'}}</button>
         <button type="button" class="btn btn-default" ng-if="c.data.isAdmin" ng-disabled="c.busy" ng-click="c.rebuild()"
                 title="Admins: recreate weekly risk snapshots from the uploaded dates">Rebuild risk history</button>
@@ -48,16 +49,19 @@
       <li class="list-group-item" ng-repeat="b in c.data.batches">
         <div class="gabay-row">
           <div>
-            <strong>{{b.number}}</strong> {{b.type_label}} <span class="text-muted">{{b.file_name}}</span>
+            <strong>{{b.number}}</strong> {{b.type_label}} <span ng-if="b.validation_only">preview</span> <span class="text-muted">{{b.file_name}}</span>
             <div class="text-muted">{{b.term}}. Uploaded {{b.created}}<span ng-if="c.data.isAdmin"> by {{b.uploaded_by}}</span>.</div>
-            <div ng-if="b.status === 'complete' || b.status === 'partial'">
+            <div ng-if="b.validation_only && (b.status === 'complete' || b.status === 'partial')">{{b.message}} {{b.rejected}} rejected.</div>
+            <div ng-if="!b.validation_only && (b.status === 'complete' || b.status === 'partial')">
               {{b.total}} lines: {{b.created_n}} created, {{b.updated}} updated, {{b.unchanged}} unchanged,
               <span ng-class="{'gabay-bad': b.rejected}">{{b.rejected}} rejected</span>.
             </div>
-            <div class="gabay-bad" ng-if="b.status === 'failed'">{{b.message}}</div>
+            <div class="gabay-bad" ng-if="b.status === 'failed' || b.status === 'needs_review'">{{b.message}}</div>
           </div>
           <div class="gabay-side">
-            <span class="gabay-status" ng-class="{'gabay-status--active': b.status === 'processing', 'gabay-status--failed': b.status === 'failed'}">{{b.status_label}}</span>
+            <span class="gabay-status" ng-class="{'gabay-status--active': b.status === 'processing', 'gabay-status--failed': b.status === 'failed' || b.status === 'needs_review'}">{{b.status_label}}</span>
+            <button type="button" class="btn btn-link btn-sm" ng-if="c.data.isAdmin && b.status === 'needs_review'"
+                    ng-disabled="c.busy" ng-click="c.closeStalled(b)">Close interrupted upload</button>
             <button type="button" class="btn btn-link btn-sm" ng-if="b.rejected" ng-click="c.show(b)">
               {{c.open.sys_id === b.sys_id ? 'Hide' : 'Show'}} rejected lines
             </button>

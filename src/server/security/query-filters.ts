@@ -192,6 +192,14 @@ export function filterReferral(current: GlideRecord): void {
     applyOr(current, c)
 }
 
+export function filterCheckInEvent(current: GlideRecord): void {
+    if (!shouldFilter()) return
+    const conditions: Condition[] = []
+    if (isAdviser()) conditions.push(['referral.at_risk_case.student.adviser', '=', gs.getUserID()])
+    if (isCounselor()) conditions.push(['referral', 'IN', idList(counselorReferralIds())])
+    applyOr(current, conditions)
+}
+
 export function filterCaseNote(current: GlideRecord): void {
     if (!shouldFilter()) return
     const c: Condition[] = []

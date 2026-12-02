@@ -6,6 +6,7 @@ import {
     filterCase,
     filterByEnrollmentAdviser,
     filterReferral,
+    filterCheckInEvent,
     filterCaseNote,
 } from '../../server/security/query-filters'
 
@@ -90,4 +91,10 @@ BusinessRule({
     action: ['query'],
     order: 100,
     script: filterCaseNote,
+})
+
+BusinessRule({
+    $id: Now.ID['br_query_check_in_event'], name: 'GABAY - Restrict Check-in Timeline query',
+    table: 'x_2252533_gabay_check_in_event', when: 'before', action: ['query'], order: 100,
+    script: filterCheckInEvent,
 })

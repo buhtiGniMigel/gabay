@@ -86,8 +86,7 @@ GabayPortal.prototype = {
         // An empty category on a scan case gets the portal one, so lists can filter on it.
         if (!c.getValue('concern_category') && category) c.setValue('concern_category', category);
 
-        c.setValue('concern_received_on', new GlideDateTime().getValue());
-        c.setValue('concern_acknowledged_on', '');
+        c.setValue('concern_received_on', note.getValue('sys_created_on') || new GlideDateTime().getValue());
         c.work_notes = sourceLabel + ' (' + categoryLabel + ') added from the portal by ' + gs.getUserDisplayName() +
             '. See Case Notes.';
         if (!c.update()) gs.error('GabayPortal: submission saved, but case ' + c.getValue('number') + ' needs its intake status refreshed.');

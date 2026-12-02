@@ -17,9 +17,12 @@
     if (action === 'template') {
         data.file = new x_2252533_gabay.GabayTemplates().get(input.key);
     } else if (action === 'upload') {
-        data.result = up.createBatch(input.type, input.term, input.fileName, input.base64, me, { requestId: input.requestId });
+        data.result = up.createBatch(input.type, input.term, input.fileName, input.base64, me,
+            { requestId: input.requestId, validationOnly: input.validationOnly === true });
     } else if (action === 'detail') {
         data.detail = up.batchDetail(input.batchId, me);
+    } else if (action === 'close_stalled' && data.isAdmin) {
+        data.result = up.closeStalledBatch(input.batchId);
     } else if (action === 'rebuild' && data.isAdmin) {
         var r = new x_2252533_gabay.RiskScoringEngine(input.term || data.defaultTerm).rebuildHistory();
         data.rebuild = r.message;

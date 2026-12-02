@@ -205,7 +205,7 @@ RiskScoringEngine.prototype = {
             students[st.getUniqueValue()] = {
                 id: st.getUniqueValue(), student_id: st.getValue('student_id'),
                 name: st.user.getDisplayValue() || st.getValue('student_id'),
-                adviser: st.getValue('adviser'), program: st.getValue('program'), att: [], asm: [],
+                adviser: st.getValue('adviser'), program: st.getValue('program'), enrolled: 0, classes: [], att: [], asm: [],
             };
         }
 
@@ -214,7 +214,12 @@ RiskScoringEngine.prototype = {
         en.addQuery('term', this.term);
         en.query();
         while (en.next()) {
-            if (students[en.getValue('student')]) enrollToStudent[en.getUniqueValue()] = en.getValue('student');
+            var student = students[en.getValue('student')];
+            if (!student) continue;
+            var enrollment = en.getUniqueValue();
+            enrollToStudent[enrollment] = student.id;
+            student.enrolled++;
+            student.classes.push({ id: enrollment, code: en.getValue('course_code'), section: en.getValue('section') });
         }
 
         var at = new GlideRecord(this.P + 'attendance');
@@ -222,7 +227,7 @@ RiskScoringEngine.prototype = {
         at.query();
         while (at.next()) {
             var sa = enrollToStudent[at.getValue('enrollment')];
-            if (sa) students[sa].att.push({ date: at.getValue('class_date'), status: at.getValue('status') });
+            if (sa) students[sa].att.push({ enrollment: at.getValue('enrollment'), date: at.getValue('class_date'), status: at.getValue('status') });
         }
 
         var as = new GlideRecord(this.P + 'assessment');
@@ -233,6 +238,7 @@ RiskScoringEngine.prototype = {
             if (!sb) continue;
             var sub = as.getValue('submitted');
             students[sb].asm.push({
+                enrollment: as.getValue('enrollment'),
                 due: as.getValue('due_date'),
                 submitted: sub === '1' || sub === 'true',
                 submitted_on: as.getValue('submitted_on'),
@@ -250,12 +256,19 @@ RiskScoringEngine.prototype = {
         var periodEnd = this.utcRangeFor(asOf)[1];
         var all = { n: 0, ok: 0 }, recent = { n: 0, ok: 0 }, earlier = { n: 0, ok: 0 };
         var latestAttendance = '', latestAssessment = '';
+        var attendanceCoverage = {}, assessmentCoverage = {};
         for (var i = 0; i < s.att.length; i++) {
             var a = s.att[i];
             if (!a.date || a.date > asOf || a.status === 'excused') continue;
             var ok = (a.status === 'present' || a.status === 'late') ? 1 : 0;
             var bucket = a.date >= recentFrom ? recent : earlier;
             all.n++; all.ok += ok; bucket.n++; bucket.ok += ok;
+            if (a.enrollment) {
+                var attendance = attendanceCoverage[a.enrollment] || { count: 0, latest: '' };
+                attendance.count++;
+                if (a.date > attendance.latest) attendance.latest = a.date;
+                attendanceCoverage[a.enrollment] = attendance;
+            }
             if (a.date > latestAttendance) latestAttendance = a.date;
         }
 
@@ -273,6 +286,12 @@ RiskScoringEngine.prototype = {
                 (x.due >= recentFrom ? pctRecent : pctEarlier).push(pct);
             }
             if (x.due > latestAssessment) latestAssessment = x.due;
+            if (x.enrollment) {
+                var assessments = assessmentCoverage[x.enrollment] || { count: 0, latest: '' };
+                assessments.count++;
+                if (x.due > assessments.latest) assessments.latest = x.due;
+                assessmentCoverage[x.enrollment] = assessments;
+            }
         }
 
         var attAll = this._rate(all), attRecent = this._rate(recent), attEarlier = this._rate(earlier);
@@ -298,11 +317,29 @@ RiskScoringEngine.prototype = {
             assessment_count: pctAll.length + missed,
             latest_attendance: latestAttendance,
             latest_assessment: latestAssessment,
+            enrolled_classes: s.enrolled || 0,
+            attendance_classes: Object.keys(attendanceCoverage).length,
+            assessment_classes: Object.keys(assessmentCoverage).length,
+            course_evidence_coverage: this._courseCoverage(s.classes || [], attendanceCoverage, assessmentCoverage),
             detail: {
                 attRecent: this._round1(attRecent), attEarlier: this._round1(attEarlier),
                 scoreRecent: this._round1(scRecent), scoreEarlier: this._round1(scEarlier),
             },
         };
+    },
+
+    _courseCoverage: function (classes, attendance, assessments) {
+        var lines = classes.map(function (course) {
+            var a = attendance[course.id];
+            var q = assessments[course.id];
+            return course.code + (course.section ? ' (' + course.section + ')' : '') + ' — ' +
+                (a ? 'Attendance records used ' + a.count + ' (latest ' + a.latest + ')' : 'No attendance records used') + ' | ' +
+                (q ? 'Due assessments used ' + q.count + ' (latest ' + q.latest + ')' : 'No due assessments used');
+        }).sort();
+        if (!lines.length) return 'No enrolled classes were found for this term.';
+        var display = lines.join('\n');
+        if (display.length <= 8000) return display;
+        return display.substring(0, display.lastIndexOf('\n', 7900)) + '\nAdditional enrolled classes are listed on the student record.';
     },
 
     _score: function (ind) {
@@ -386,6 +423,7 @@ RiskScoringEngine.prototype = {
         gr.setValue('risk_score', res.score === null ? '' : res.score);
         gr.setValue('risk_level', res.level);
         gr.setValue('triggered_rules', res.text);
+        gr.setValue('course_evidence_coverage', ind.course_evidence_coverage || '');
         var id = exists ? gr.update() : gr.insert(); // both return the sys_id, or null when blocked
         return { id: id || null, created: !exists };
     },
@@ -416,6 +454,8 @@ RiskScoringEngine.prototype = {
             'Missed submissions: ' + ind.missed_submissions + '\n' +
             'Coverage: ' + ind.attendance_count + ' class meetings (latest ' + (ind.latest_attendance || 'unavailable') + '), ' +
             ind.assessment_count + ' due assessments (latest due ' + (ind.latest_assessment || 'unavailable') + ').\n' +
+            (ind.enrolled_classes ? 'Class coverage: attendance in ' + ind.attendance_classes + ' of ' + ind.enrolled_classes +
+                ' enrolled classes; assessments in ' + ind.assessment_classes + ' of ' + ind.enrolled_classes + '.\n' : '') +
             (res.score === null ? '' : 'Trend: ' + ind.trend + '\n') + '\n' + res.text +
             (res.review ? '\nRecent attendance alone warrants adviser review.' : '');
         var c = new GlideRecord(this.P + 'at_risk_case');
@@ -433,12 +473,14 @@ RiskScoringEngine.prototype = {
             // An absence of new evidence must not silently de-prioritize a case already under review.
             var priority = res.score === null ? c.getValue('priority') : this.priorityFor(res.level, res.score);
             if (prevSnap === snapId && previousEvidence === evidence && prevLevel === res.level &&
+                (c.getValue('course_evidence_coverage') || '') === (ind.course_evidence_coverage || '') &&
                 c.getValue('priority') === priority && (c.getValue('risk_score') || '') === (res.score === null ? '' : String(res.score))) return 'unchanged';
             c.setValue('latest_snapshot', snapId);
             c.setValue('risk_level', res.level);
             c.setValue('priority', priority);
             c.setValue('risk_score', res.score === null ? '' : res.score);
             c.setValue('risk_evidence', evidence);
+            c.setValue('course_evidence_coverage', ind.course_evidence_coverage || '');
             if (changed) {
                 if (c.getValue('ai_status') !== 'processing') c.setValue('ai_status', 'pending');
                 if (!c.getValue('ai_queued_on')) c.setValue('ai_queued_on', new GlideDateTime().getValue());
@@ -451,7 +493,7 @@ RiskScoringEngine.prototype = {
         }
         if (res.level === 'low' || (res.score === null && !res.review)) return 'none';
 
-        // An explicit close after a failed referral stands until the underlying evidence changes.
+        // A documented closure stands until the underlying evidence changes.
         var closed = new GlideRecord(this.P + 'at_risk_case');
         closed.addQuery('student', s.id);
         closed.addQuery('term', this.term);
@@ -459,9 +501,11 @@ RiskScoringEngine.prototype = {
         closed.orderByDesc('sys_updated_on');
         closed.setLimit(1);
         closed.query();
-        if (closed.next() && closed.getValue('state') === '4' && closed.getValue('follow_up_note')) {
+        if (closed.next() && (closed.getValue('state') === '3' ||
+            (closed.getValue('state') === '4' && closed.getValue('follow_up_note')))) {
             var closedEvidence = closed.getValue('risk_evidence') || '';
-            if (closedEvidence.replace(/^[^\n]*\n/, '') === evidence.replace(/^[^\n]*\n/, '')) return 'none';
+            var compared = function (value) { return value.replace(/^[^\n]*\n/, '').replace(/^Class coverage: [^\n]*\n/m, ''); };
+            if (compared(closedEvidence) === compared(evidence)) return 'none';
         }
 
         var dup = new GlideRecord(this.P + 'at_risk_case');
@@ -484,6 +528,7 @@ RiskScoringEngine.prototype = {
             (res.review ? 'needs an adviser attendance review' : 'flagged ' + res.level.toUpperCase() + ', score ' + res.score));
         c.setValue('description', evidence);
         c.setValue('risk_evidence', evidence);
+        c.setValue('course_evidence_coverage', ind.course_evidence_coverage || '');
         return c.insert() ? 'created' : 'failed';
     },
 

@@ -1,6 +1,6 @@
 import '@servicenow/sdk/global'
 import { ScriptInclude, BusinessRule, UiAction } from '@servicenow/sdk/core'
-import { adviser, gabay_admin } from '../security/roles.now'
+import { adviser, counselor, gabay_admin } from '../security/roles.now'
 
 // Phase 6 step 1: case lifecycle rules. The routing step (confirmed -> create referral) is the
 // "GABAY - Adviser decision" flow in src/fluent/flows; validation lives here so it also applies to
@@ -110,6 +110,28 @@ BusinessRule({
 })
 
 BusinessRule({
+    $id: Now.ID['br_referral_intervention'],
+    name: 'GABAY - Validate intervention follow-through',
+    table: 'x_2252533_gabay_referral',
+    when: 'before',
+    action: ['insert', 'update'],
+    order: 90,
+    active: true,
+    script: `(function executeRule(current, previous) {
+    var msg = new x_2252533_gabay.GabayLifecycle().validateIntervention(current, previous);
+    ${ABORT_ON_MESSAGE}
+    if (!msg && !current.next_check_in_on.nil() && current.next_check_in_on.changes()) current.setValue('check_in_result', '');
+})(current, previous);`,
+})
+
+BusinessRule({
+    $id: Now.ID['br_referral_check_in_history'], name: 'GABAY - Record check-in timeline',
+    table: 'x_2252533_gabay_referral', when: 'after', action: ['update'], order: 250, active: true,
+    filterCondition: 'next_check_in_onVALCHANGES^ORactiveVALCHANGES',
+    script: 'new x_2252533_gabay.GabayLifecycle().recordCheckInChange(current, previous);',
+})
+
+BusinessRule({
     $id: Now.ID['br_referral_outcome'],
     name: 'GABAY - Apply referral outcome',
     table: 'x_2252533_gabay_referral',
@@ -176,6 +198,35 @@ action.setRedirectURL(current);`,
     order: 100,
 })
 
+const CAN_ACT_ON_REFERRAL = 'current.active == true && !current.sent_on.nil() && current.canWrite()'
+
+UiAction({
+    $id: Now.ID['ua_acknowledge_referral'], table: 'x_2252533_gabay_referral', name: 'Acknowledge referral',
+    actionName: 'gabay_acknowledge_referral', roles: [counselor, gabay_admin], active: true, showUpdate: true, form: { showButton: true },
+    condition: `${CAN_ACT_ON_REFERRAL} && current.referral_acknowledged_on.nil()`,
+    script: `var msg = new x_2252533_gabay.GabayLifecycle().recordCounselorAction(current, 'acknowledge');
+if (msg) gs.addErrorMessage(msg); else gs.addInfoMessage('Referral acknowledged.');
+action.setRedirectURL(current);`,
+})
+
+UiAction({
+    $id: Now.ID['ua_complete_check_in'], table: 'x_2252533_gabay_referral', name: 'Complete check-in',
+    actionName: 'gabay_complete_check_in', roles: [counselor, gabay_admin], active: true, showUpdate: true, form: { showButton: true },
+    condition: `${CAN_ACT_ON_REFERRAL} && !current.next_check_in_on.nil()`,
+    script: `var msg = new x_2252533_gabay.GabayLifecycle().recordCounselorAction(current, 'complete');
+if (msg) gs.addErrorMessage(msg); else gs.addInfoMessage('Check-in completed.');
+action.setRedirectURL(current);`,
+})
+
+UiAction({
+    $id: Now.ID['ua_missed_check_in'], table: 'x_2252533_gabay_referral', name: 'Mark check-in missed',
+    actionName: 'gabay_missed_check_in', roles: [counselor, gabay_admin], active: true, showUpdate: true, form: { showButton: true },
+    condition: `${CAN_ACT_ON_REFERRAL} && !current.next_check_in_on.nil() && current.getValue('next_check_in_on') <= gs.nowDateTime()`,
+    script: `var msg = new x_2252533_gabay.GabayLifecycle().recordCounselorAction(current, 'missed');
+if (msg) gs.addErrorMessage(msg); else gs.addInfoMessage('Check-in marked missed.');
+action.setRedirectURL(current);`,
+})
+
 UiAction({
     $id: Now.ID['ua_case_refer_again'],
     table: 'x_2252533_gabay_at_risk_case',
@@ -226,7 +277,7 @@ UiAction({
     $id: Now.ID['ua_acknowledge_concern'], table: 'x_2252533_gabay_at_risk_case',
     name: 'Acknowledge latest concern', actionName: 'gabay_acknowledge_concern', active: true,
     roles: [adviser, gabay_admin], showUpdate: true,
-    condition: '!current.concern_received_on.nil() && current.concern_acknowledged_on.nil() && current.canWrite()',
+    condition: "!current.concern_received_on.nil() && (current.getValue('concern_acknowledged_on') || '') < current.getValue('concern_received_on') && current.canWrite()",
     form: { showButton: true }, order: 120,
     script: `if (new x_2252533_gabay.GabayLifecycle().acknowledgeConcern(current)) gs.addInfoMessage('Latest concern acknowledged.');
 else gs.addErrorMessage('Refresh the case before acknowledging its latest concern.');

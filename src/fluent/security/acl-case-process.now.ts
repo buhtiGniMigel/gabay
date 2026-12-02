@@ -34,6 +34,7 @@ Acl({ $id: Now.ID['acl_case_read_fields'], type: 'record', table: T_CASE, field:
 Acl({ $id: Now.ID['acl_case_write_admin'], type: 'record', table: T_CASE, operation: 'write', roles: [gabay_admin] })
 Acl({ $id: Now.ID['acl_case_write_adviser'], type: 'record', table: T_CASE, operation: 'write', roles: [adviser], script: ADVISER_VIA_STUDENT, description: 'Adviser updates cases of own advisees' })
 Acl({ $id: Now.ID['acl_case_write_fields'], type: 'record', table: T_CASE, field: '*', operation: 'write', roles: [gabay_admin, adviser] })
+Acl({ $id: Now.ID['acl_case_course_evidence_write'], type: 'record', table: T_CASE, field: 'course_evidence_coverage', operation: 'write', roles: [gabay_admin] })
 Acl({ $id: Now.ID['acl_case_create'], type: 'record', table: T_CASE, operation: 'create', roles: [gabay_admin] })
 Acl({ $id: Now.ID['acl_case_create_fields'], type: 'record', table: T_CASE, field: '*', operation: 'create', roles: [gabay_admin] })
 Acl({ $id: Now.ID['acl_case_delete'], type: 'record', table: T_CASE, operation: 'delete', roles: [gabay_admin] })
@@ -70,6 +71,15 @@ Acl({ $id: Now.ID['acl_ref_case_write'], type: 'record', table: T_REF, field: 'a
 Acl({ $id: Now.ID['acl_ref_service_write'], type: 'record', table: T_REF, field: 'service', operation: 'write', roles: [gabay_admin, adviser] })
 Acl({ $id: Now.ID['acl_ref_final_note_write'], type: 'record', table: T_REF, field: 'final_note', operation: 'write', roles: [gabay_admin, adviser] })
 Acl({ $id: Now.ID['acl_ref_outcome_correction_write'], type: 'record', table: T_REF, field: 'outcome_correction_reason', operation: 'write', roles: [gabay_admin] })
+Acl({ $id: Now.ID['acl_ref_first_contact_write'], type: 'record', table: T_REF, field: 'first_contact_on', operation: 'write', roles: [gabay_admin, counselor] })
+Acl({ $id: Now.ID['acl_ref_intervention_time_write'], type: 'record', table: T_REF, field: 'intervention_delivered_on', operation: 'write', roles: [gabay_admin, counselor] })
+Acl({ $id: Now.ID['acl_ref_intervention_summary_write'], type: 'record', table: T_REF, field: 'intervention_summary', operation: 'write', roles: [gabay_admin, counselor] })
+Acl({ $id: Now.ID['acl_ref_next_check_in_write'], type: 'record', table: T_REF, field: 'next_check_in_on', operation: 'write', roles: [gabay_admin, counselor] })
+Acl({ $id: Now.ID['acl_ref_share_check_in_write'], type: 'record', table: T_REF, field: 'share_next_check_in', operation: 'write', roles: [gabay_admin, counselor] })
+Acl({ $id: Now.ID['acl_ref_acknowledged_write'], type: 'record', table: T_REF, field: 'referral_acknowledged_on', operation: 'write', roles: [gabay_admin] })
+Acl({ $id: Now.ID['acl_ref_check_in_reminder_write'], type: 'record', table: T_REF, field: 'check_in_reminder_claim', operation: 'write', roles: [gabay_admin] })
+Acl({ $id: Now.ID['acl_ref_check_in_result_write'], type: 'record', table: T_REF, field: 'check_in_result', operation: 'write', roles: [gabay_admin] })
+Acl({ $id: Now.ID['acl_ref_resolution_basis_write'], type: 'record', table: T_REF, field: 'resolution_basis', operation: 'write', roles: [gabay_admin, counselor] })
 Acl({ $id: Now.ID['acl_ref_assigned_to_write'], type: 'record', table: T_REF, field: 'assigned_to', operation: 'write', roles: [gabay_admin, adviser] })
 Acl({ $id: Now.ID['acl_ref_ai_draft_write'], type: 'record', table: T_REF, field: 'ai_draft_note', operation: 'write', roles: [gabay_admin], description: 'AI field: read-only except GABAY admin and system' })
 Acl({ $id: Now.ID['acl_ref_ai_status_write'], type: 'record', table: T_REF, field: 'ai_status', operation: 'write', roles: [gabay_admin], description: 'AI field: read-only except GABAY admin and system' })
@@ -78,6 +88,18 @@ Acl({ $id: Now.ID['acl_ref_sent_on_write'], type: 'record', table: T_REF, field:
 Acl({ $id: Now.ID['acl_ref_work_notes_read'], type: 'record', table: T_REF, field: 'work_notes', operation: 'read', roles: [gabay_admin, adviser, counselor] })
 Acl({ $id: Now.ID['acl_ref_work_notes_write'], type: 'record', table: T_REF, field: 'work_notes', operation: 'write', roles: [gabay_admin, adviser, counselor] })
 Acl({ $id: Now.ID['acl_ref_journal_read'], type: 'record', table: T_REF, field: 'comments_and_work_notes', operation: 'read', roles: [gabay_admin, adviser, counselor] })
+
+// ---------- Check-in timeline ----------
+const T_CHECK_IN = 'x_2252533_gabay_check_in_event'
+Acl({ $id: Now.ID['acl_check_in_event_read_admin'], type: 'record', table: T_CHECK_IN, operation: 'read', roles: [gabay_admin] })
+Acl({ $id: Now.ID['acl_check_in_event_read_adviser'], type: 'record', table: T_CHECK_IN, operation: 'read', roles: [adviser],
+    script: 'answer = String(current.referral.at_risk_case.student.adviser) === gs.getUserID();' })
+Acl({ $id: Now.ID['acl_check_in_event_read_counselor'], type: 'record', table: T_CHECK_IN, operation: 'read', roles: [counselor],
+    script: "answer = String(current.referral.assigned_to) === gs.getUserID() && !current.referral.sent_on.nil();" })
+Acl({ $id: Now.ID['acl_check_in_event_read_fields'], type: 'record', table: T_CHECK_IN, field: '*', operation: 'read', roles: [gabay_admin, adviser, counselor] })
+Acl({ $id: Now.ID['acl_check_in_event_no_create'], type: 'record', table: T_CHECK_IN, operation: 'create', script: 'answer = false;' })
+Acl({ $id: Now.ID['acl_check_in_event_no_write'], type: 'record', table: T_CHECK_IN, operation: 'write', script: 'answer = false;' })
+Acl({ $id: Now.ID['acl_check_in_event_no_delete'], type: 'record', table: T_CHECK_IN, operation: 'delete', script: 'answer = false;' })
 
 // ---------- Case Note ----------
 const T_NOTE = 'x_2252533_gabay_case_note'
