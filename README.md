@@ -2,6 +2,10 @@
 
 GABAY is a ServiceNow app for early student support. It scores academic evidence with configurable rules, helps advisers draft referrals, and tracks counselor follow-through. The [design](docs/plan.md) and [manual QA checklist](docs/qa-checklist.md) describe the workflows and test roles.
 
+For the team rehearsal, start with the [presentation QA runbook](docs/presentation-qa-runbook.md). It includes test accounts, a signed-in demo walkthrough, and feature-by-feature scenarios.
+
+For teacher test data, use the [authorized upload templates and independent AI test prompts](docs/qa-ai-test-pack.md).
+
 ## Build and deploy to a development instance
 
 1. Install the locked dependencies with `npm ci`.

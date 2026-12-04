@@ -196,7 +196,7 @@ export const pageIntroWidget = SPWidget({
     $id: Now.ID['spw_page_intro'],
     name: 'GABAY page intro',
     id: 'x_2252533_gabay_page_intro',
-    description: 'Heading, short explanation, optional back link and urgent-help note.',
+    description: 'Heading, short explanation, optional links and urgent-help note.',
     htmlTemplate: Now.include('./page-intro/template.html'),
     customCss: Now.include('./page-intro/style.scss'),
     optionSchema: [
@@ -204,6 +204,8 @@ export const pageIntroWidget = SPWidget({
         { name: 'text', label: 'Text', type: 'string', section: 'Presentation' },
         { name: 'back_url', label: 'Back link URL', type: 'string', section: 'Presentation' },
         { name: 'back_label', label: 'Back link label', type: 'string', section: 'Presentation' },
+        { name: 'action_url', label: 'Action link URL', type: 'string', section: 'Presentation' },
+        { name: 'action_label', label: 'Action link label', type: 'string', section: 'Presentation' },
         { name: 'show_urgent_help', label: 'Show urgent help note', type: 'boolean', section: 'Behavior', defaultValue: 'false' },
         // Filled in Portal Designer (instance options) once confirmed; a bracketed placeholder shows until then.
         { name: 'tawag_paglaum', label: 'Tawag Paglaum-Centro Bisaya numbers', type: 'string', section: 'Data' },
@@ -334,6 +336,8 @@ SPPage({
                                     widgetParameters: {
                                         heading: 'Raise a concern',
                                         text: 'Noticed a student in your class who might need support? Let their adviser know. The adviser reviews it within 3 business days and decides the next step with the student.',
+                                        action_url: '?id=x_2252533_gabay_upload',
+                                        action_label: 'Upload class records',
                                         show_urgent_help: 'true',
                                     },
                                 },
@@ -402,6 +406,8 @@ SPPage({
                                     widgetParameters: {
                                         heading: 'Upload class records',
                                         text: 'GABAY only knows what you upload: your class roster, attendance and assessment scores. Use the templates below. Each upload is checked line by line; you will see what was saved and the reason for any line that was not.',
+                                        back_url: '?id=x_2252533_gabay_raise_concern',
+                                        back_label: 'Raise a concern',
                                     },
                                 },
                                 { $id: Now.ID['spi_upload'], id: 'x_2252533_gabay_spi_upload', widget: uploadWidget, order: 2 },
