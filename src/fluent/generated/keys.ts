@@ -1154,6 +1154,10 @@ declare global {
                         table: 'sys_app_module'
                         id: '1b92a69ddacb4074b67b41a89b8973b6'
                     }
+                    module_upload_class_records: {
+                        table: 'sys_app_module'
+                        id: '42fdd8ca31504716a2f2b84fcfa6044b'
+                    }
                     notif_case_ready: {
                         table: 'sysevent_email_action'
                         id: 'b9e19d6d8cb74449be7fce4a4458f7dd'

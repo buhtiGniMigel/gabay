@@ -1,5 +1,7 @@
 # GABAY manual QA checklist
 
+For the current presentation release, start with the [presentation QA runbook](presentation-qa-runbook.md). The phase checks below retain historical sample counts and setup details.
+
 For a groupmate testing GABAY on the PDI (https://dev392788.service-now.com) without having seen the
 project before. Work top to bottom. Every test says **who to be**, **where to click**, and **what you
 should see**. Tick each box; if a result differs, note the step number and what you saw.
@@ -311,7 +313,7 @@ still to do. Design: docs/upload-plan.md. Sample files:
 `docs/samples/` (60 fake students, made by `node scripts/make-samples.mjs`). Test Faculty owns IT-2A,
 **Test Faculty B** (`gabay.faculty.b`) owns CS-2A.
 
-- [ ] **8.1 Page access.** Impersonate **Test Faculty**, open `/sp?id=x_2252533_gabay_upload`. Expect the page
+- [ ] **8.1 Page access.** Impersonate **Test Faculty**, open **All → GABAY → Upload Class Records**. Expect the page
   "Upload class records" with three template buttons, the upload form and "Your uploads". Impersonate
   **Juan Dela Cruz** and **Test Adviser A**: the page is not available to them.
 - [ ] **8.2 Templates.** As Test Faculty, click each template button. Each downloads an .xlsx with a

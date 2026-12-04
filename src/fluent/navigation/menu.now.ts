@@ -1,6 +1,6 @@
 import '@servicenow/sdk/global'
 import { ApplicationMenu, Record } from '@servicenow/sdk/core'
-import { adviser, counselor, program_head, gabay_admin } from '../security/roles.now'
+import { adviser, counselor, faculty, program_head, gabay_admin } from '../security/roles.now'
 
 // Navigator menu. The case modules carry the default sort: Priority (1 - Critical first), then
 // Risk score high to low. A user's own sort choice on the list still overrides it, as usual.
@@ -11,7 +11,7 @@ export const gabayMenu = ApplicationMenu({
     title: 'GABAY',
     hint: 'AI-assisted student at-risk referral',
     description: 'At-risk cases, referrals and configuration for GABAY.',
-    roles: [adviser, counselor, program_head, gabay_admin],
+    roles: [adviser, counselor, faculty, program_head, gabay_admin],
     active: true,
     order: 100,
 })
@@ -105,7 +105,17 @@ export const moduleProgramStats = Record({
     },
 })
 
-// Phase 8: every teacher upload, with totals and rejected lines (admins). Faculty use the portal page.
+Record({
+    $id: Now.ID['module_upload_class_records'], table: 'sys_app_module',
+    data: {
+        title: 'Upload Class Records', application: gabayMenu, link_type: 'DIRECT',
+        query: '/sp?id=x_2252533_gabay_upload',
+        hint: 'Download templates, preview validation, and upload rosters, attendance, and assessments',
+        roles: ['x_2252533_gabay.faculty', 'x_2252533_gabay.admin'], active: true, order: 790,
+    },
+})
+
+// Administrative history of uploads, including totals and rejected lines.
 export const moduleUploadBatches = Record({
     $id: Now.ID['module_upload_batches'],
     table: 'sys_app_module',
